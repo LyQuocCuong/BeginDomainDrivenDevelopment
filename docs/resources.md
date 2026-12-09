@@ -1,0 +1,152 @@
+# Tài liệu tham khảo
+
+> Mọi link dưới đây đã được kiểm tra còn hoạt động vào **2026-12-09** (curl HTTP 200 + đúng tiêu đề) trừ mục có ghi ngày khác.
+> ⭐ = nên đọc trước. Khi thêm link mới: kiểm tra còn sống, ghi ngày, đặt đúng nhóm, rồi gắn vào mục 📚 của lab liên quan.
+
+## Sách nền tảng (không có link miễn phí — tra cứu khi cần)
+
+| Sách | Tác giả | Nên đọc khi |
+|---|---|---|
+| ⭐ *Learning Domain-Driven Design* (O'Reilly, 2021) | Vlad Khononov | Người mới — dễ đọc nhất, cả strategic + tactical + EventStorming |
+| *Domain-Driven Design: Tackling Complexity in the Heart of Software* (2003, "Blue Book") | Eric Evans | Sách gốc; đọc Part II (building blocks) và Part IV (strategic) |
+| *Implementing Domain-Driven Design* (2013, "Red Book") | Vaughn Vernon | Cách làm thực tế: aggregate, event, context map |
+| *Domain-Driven Design Distilled* (2016) | Vaughn Vernon | Tóm tắt ~150 trang, đọc trong 1 cuối tuần |
+| *Patterns, Principles, and Practices of Domain-Driven Design* (2015) | Scott Millett, Nick Tune | Rất nhiều ví dụ C# |
+| *Clean Architecture* (2017) | Robert C. Martin | Dependency rule, boundaries |
+| *Introducing EventStorming* (Leanpub) | Alberto Brandolini | Lab 02 |
+| *Unit Testing Principles, Practices, and Patterns* (2020) | Vladimir Khorikov | Lab 20 — test domain model đúng cách |
+
+## Tổng quan DDD
+
+- ⭐ [DDD Reference](https://www.domainlanguage.com/ddd/reference/) — Eric Evans, bản tóm tắt chính thức mọi pattern (PDF miễn phí). *(Lab 00, 03, 04, 08)*
+- ⭐ [Domain Driven Design](https://martinfowler.com/bliki/DomainDrivenDesign.html) — Martin Fowler, DDD là gì trong 1 trang. *(Lab 00)*
+- [Anemic Domain Model](https://martinfowler.com/bliki/AnemicDomainModel.html) — Fowler, vì sao model "chỉ có getter/setter" là anti-pattern. *(Lab 00, 08)*
+- [Evans Classification](https://martinfowler.com/bliki/EvansClassification.html) — Entity / Value Object / Service. *(Lab 06, 07, 10)*
+- [DDD Part 1: Strategic DDD](https://vaadin.com/blog/ddd-part-1-strategic-domain-driven-design) — Vaadin, giải thích strategic design dễ hiểu. *(Lab 03, 04)*
+- [Khalil Stemmler — DDD articles](https://khalilstemmler.com/articles/categories/domain-driven-design/) — loạt bài DDD dễ đọc (ví dụ TypeScript). *(tham khảo chung)*
+- [awesome-ddd](https://github.com/heynickc/awesome-ddd) — danh sách tài nguyên DDD được cộng đồng duy trì. *(tham khảo chung)*
+
+## Strategic Design (Module 0)
+
+- ⭐ [Ubiquitous Language](https://martinfowler.com/bliki/UbiquitousLanguage.html) — Fowler. *(Lab 01)*
+- ⭐ [Bounded Context](https://martinfowler.com/bliki/BoundedContext.html) — Fowler. *(Lab 01, 03)*
+- ⭐ [EventStorming](https://www.eventstorming.com/) — Alberto Brandolini, trang chính thức. *(Lab 02)*
+- ⭐ [EventStorming Glossary & Cheat Sheet](https://github.com/ddd-crew/eventstorming-glossary-cheat-sheet) — DDD Crew, màu sticky & ký hiệu. *(Lab 02)*
+- [DDD Starter Modelling Process](https://github.com/ddd-crew/ddd-starter-modelling-process) — DDD Crew, 8 bước từ Align → Code. *(Lab 02, 03, 36)*
+- ⭐ [Core Domain Charts](https://github.com/ddd-crew/core-domain-charts) — DDD Crew, phân loại core/supporting/generic. *(Lab 03)*
+- ⭐ [Bounded Context Canvas](https://github.com/ddd-crew/bounded-context-canvas) — DDD Crew. *(Lab 03)*
+- ⭐ [Context Mapping](https://github.com/ddd-crew/context-mapping) — DDD Crew, các pattern quan hệ + ký hiệu. *(Lab 04)*
+- [Using domain analysis to model microservices](https://learn.microsoft.com/en-us/azure/architecture/microservices/model/domain-analysis) — Azure Architecture Center, ví dụ drone delivery. *(Lab 03, 04)*
+- [Identify microservice boundaries](https://learn.microsoft.com/en-us/azure/architecture/microservices/model/microservice-boundaries) — Azure Architecture Center. *(Lab 35)*
+
+## Tactical Design (Module 1)
+
+- ⭐ [Effective Aggregate Design (3 phần, PDF)](https://www.dddcommunity.org/library/vernon_2011/) — Vaughn Vernon, 4 quy tắc thiết kế aggregate. *(Lab 08, 09)*
+- ⭐ [DDD_Aggregate](https://martinfowler.com/bliki/DDD_Aggregate.html) — Fowler. *(Lab 08)*
+- [Aggregate Design Canvas](https://github.com/ddd-crew/aggregate-design-canvas) — DDD Crew. *(Lab 09)*
+- ⭐ [Value Object](https://martinfowler.com/bliki/ValueObject.html) — Fowler. *(Lab 06)*
+- [Using tactical DDD to design microservices](https://learn.microsoft.com/en-us/azure/architecture/microservices/model/tactical-ddd) — Azure Architecture Center, tổng quan các building block. *(Lab 06–12)*
+- Vladimir Khorikov — Enterprise Craftsmanship:
+  - ⭐ [Value Object: a better implementation](https://enterprisecraftsmanship.com/posts/value-object-better-implementation/) *(Lab 06)*
+  - [Nesting a Value Object inside an Entity](https://enterprisecraftsmanship.com/posts/nesting-value-object-inside-entity/) *(Lab 06, 16)*
+  - ⭐ [Entity Base Class](https://enterprisecraftsmanship.com/posts/entity-base-class/) *(Lab 07)*
+  - [Link to an aggregate: reference or Id?](https://enterprisecraftsmanship.com/posts/link-to-an-aggregate-reference-or-id/) *(Lab 09)*
+  - ⭐ [Always-Valid Domain Model](https://enterprisecraftsmanship.com/posts/always-valid-domain-model/) *(Lab 08, 13)*
+  - ⭐ [Domain services vs Application services](https://enterprisecraftsmanship.com/posts/domain-vs-application-services/) *(Lab 10, 14)*
+  - ⭐ [Domain model purity vs completeness (DDD Trilemma)](https://enterprisecraftsmanship.com/posts/domain-model-purity-completeness/) *(Lab 10, 26)*
+  - ⭐ [Error handling: Exception or Result?](https://enterprisecraftsmanship.com/posts/error-handling-exception-or-result/) *(Lab 13)*
+  - [Validation and DDD](https://enterprisecraftsmanship.com/posts/validation-and-ddd/) *(Lab 13, 15)*
+  - [Domain events: simple and reliable solution](https://enterprisecraftsmanship.com/posts/domain-events-simple-reliable-solution/) *(Lab 12, 28)*
+  - [Specification pattern: C# implementation](https://enterprisecraftsmanship.com/posts/specification-pattern-c-implementation/) *(Lab 23)*
+- ⭐ [Domain Events – Salvation](https://udidahan.com/2009/06/14/domain-events-salvation/) — Udi Dahan (2009). *(Lab 12)*
+- ⭐ [A better domain events pattern](https://lostechies.com/jimmybogard/2014/05/13/a-better-domain-events-pattern/) — Jimmy Bogard (2014). *(Lab 12)*
+- [C# records](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/record) — Microsoft Learn, value equality của `record`. *(Lab 06, 07)*
+- [Best practices for exceptions](https://learn.microsoft.com/en-us/dotnet/standard/design-guidelines/exceptions) — Microsoft Learn. *(Lab 13)*
+
+## Microsoft eBook: .NET Microservices — Architecture for Containerized .NET Applications (chương DDD & CQRS)
+
+- ⭐ [Tackle business complexity with DDD and CQRS](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/) — trang mục lục chương. *(Lab 05, 14)*
+- ⭐ [Design a DDD-oriented microservice](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/ddd-oriented-microservice) — các layer trong một service DDD. *(Lab 05)*
+- [Design a microservice domain model](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/microservice-domain-model) *(Lab 07, 08)*
+- [Seedwork (base classes & interfaces)](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/seedwork-domain-model-base-classes-interfaces) *(Lab 07)*
+- ⭐ [Implement value objects](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/implement-value-objects) *(Lab 06, 16)*
+- ⭐ [Use enumeration classes instead of enum types](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/enumeration-classes-over-enum-types) *(Lab 22)*
+- [Validations in the domain model layer](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/domain-model-layer-validations) *(Lab 13, 15)*
+- ⭐ [Domain events: design and implementation](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/domain-events-design-implementation) *(Lab 12)*
+- [Design the infrastructure persistence layer](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/infrastructure-persistence-layer-design) *(Lab 16)*
+- ⭐ [Implement the persistence layer with EF Core](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/infrastructure-persistence-layer-implementation-entity-framework-core) *(Lab 16)*
+- [Apply simplified CQRS and DDD patterns](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/apply-simplified-microservice-cqrs-ddd-patterns) *(Lab 14)*
+- ⭐ [Implement reads/queries in a CQRS microservice](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/cqrs-microservice-reads) *(Lab 17)*
+- ⭐ [Implement the application layer using the Web API](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/microservice-application-layer-implementation-web-api) *(Lab 14, 15)*
+- [Subscribing to events (integration events, outbox)](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/multi-container-microservice-net-applications/subscribe-events) *(Lab 28)*
+- [dotnet/eShop](https://github.com/dotnet/eShop) — app mẫu chính thức của Microsoft (Ordering dùng DDD). *(Lab 05, 16)*
+
+## Clean Architecture
+
+- ⭐ [The Clean Architecture](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html) — Robert C. Martin (2012). *(Lab 05)*
+- ⭐ [Common web application architectures](https://learn.microsoft.com/en-us/dotnet/architecture/modern-web-apps-azure/common-web-application-architectures) — Microsoft, Clean/Onion architecture trên ASP.NET Core. *(Lab 05)*
+- [jasontaylordev/CleanArchitecture](https://github.com/jasontaylordev/CleanArchitecture) — template phổ biến nhất. *(Lab 05, 14)*
+- [ardalis/CleanArchitecture](https://github.com/ardalis/CleanArchitecture) — template của Steve Smith. *(Lab 05)*
+- [NetArchTest](https://github.com/BenMorris/NetArchTest) — viết architecture test. *(Lab 05, 27)*
+
+## Application & Infrastructure (Module 2)
+
+- [CQRS](https://martinfowler.com/bliki/CQRS.html) — Fowler (kèm cảnh báo khi nào không nên). *(Lab 14, 17)*
+- ⭐ [CQRS pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/cqrs) — Azure Architecture Center. *(Lab 14, 17)*
+- [AutoMapper and MediatR commercial editions launch today](https://www.jimmybogard.com/automapper-and-mediatr-commercial-editions-launch-today/) — Jimmy Bogard, điều kiện license MediatR. *(Lab 14)*
+- [FluentValidation docs](https://docs.fluentvalidation.net/en/latest/) *(Lab 15)*
+- [EF Core — Owned entity types](https://learn.microsoft.com/en-us/ef/core/modeling/owned-entities) *(Lab 16)*
+- [EF Core — Complex types](https://learn.microsoft.com/en-us/ef/core/modeling/complex-types) *(Lab 16)*
+- [EF Core — Value conversions](https://learn.microsoft.com/en-us/ef/core/modeling/value-conversions) *(Lab 16)*
+- [EF Core — Backing fields](https://learn.microsoft.com/en-us/ef/core/modeling/backing-field) *(Lab 16)*
+- ⭐ [EF Core — Handling concurrency conflicts](https://learn.microsoft.com/en-us/ef/core/saving/concurrency) *(Lab 18)*
+- [Handle errors in ASP.NET Core (ProblemDetails, IExceptionHandler)](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/error-handling) *(Lab 19)*
+- [RFC 9457 – Problem Details for HTTP APIs](https://datatracker.ietf.org/doc/html/rfc9457) *(Lab 19)*
+- ⭐ [Integration tests in ASP.NET Core](https://learn.microsoft.com/en-us/aspnet/core/test/integration-tests) *(Lab 20)*
+- [Testcontainers for .NET](https://dotnet.testcontainers.org/) *(Lab 20)*
+
+## Design Patterns (Module 3)
+
+- [refactoring.guru — State](https://refactoring.guru/design-patterns/state) *(Lab 21)*
+- ⭐ [Stateless (GitHub)](https://github.com/dotnet-state-machine/stateless) *(Lab 21)*
+- [refactoring.guru — Strategy](https://refactoring.guru/design-patterns/strategy) *(Lab 22)*
+- [refactoring.guru — Factory Method](https://refactoring.guru/design-patterns/factory-method) *(Lab 11, 22)*
+- [Ardalis.SmartEnum (GitHub)](https://github.com/ardalis/SmartEnum) *(Lab 22)*
+- ⭐ [Specifications (Evans & Fowler, PDF)](https://martinfowler.com/apsupp/spec.pdf) *(Lab 23)*
+- [refactoring.guru — Composite](https://refactoring.guru/design-patterns/composite) *(Lab 23)*
+- [refactoring.guru — Chain of Responsibility](https://refactoring.guru/design-patterns/chain-of-responsibility) *(Lab 24)*
+- [refactoring.guru — Decorator](https://refactoring.guru/design-patterns/decorator) *(Lab 25)*
+- [Scrutor (GitHub)](https://github.com/khellang/Scrutor) *(Lab 25)*
+- [refactoring.guru — Visitor and Double Dispatch](https://refactoring.guru/design-patterns/visitor-double-dispatch) *(Lab 26)*
+- [refactoring.guru — Builder](https://refactoring.guru/design-patterns/builder) *(Lab 11, 20)*
+- [refactoring.guru — Adapter](https://refactoring.guru/design-patterns/adapter) · [Facade](https://refactoring.guru/design-patterns/facade) *(Lab 30)*
+
+## Integration (Module 4)
+
+- ⭐ [kgrzybek/modular-monolith-with-ddd](https://github.com/kgrzybek/modular-monolith-with-ddd) — Kamil Grzybek, ví dụ đầy đủ nhất. *(Lab 27)*
+- [Kamil Grzybek blog](https://www.kamilgrzybek.com/) — loạt bài modular monolith. *(Lab 27)*
+- ⭐ [Transactional outbox](https://microservices.io/patterns/data/transactional-outbox.html) — Chris Richardson. *(Lab 28)*
+- [Idempotent consumer](https://microservices.io/patterns/communication-style/idempotent-consumer.html) *(Lab 28, 29)*
+- [Wolverine — Durable messaging (outbox/inbox)](https://wolverinefx.net/guide/durability/) *(Lab 29)*
+- [Wolverine — RabbitMQ transport](https://wolverinefx.net/guide/messaging/transports/rabbitmq/) *(Lab 29)*
+- [MassTransit v9 announcement](https://masstransit.io/introduction/v9-announcement) — vì sao lab không dùng MassTransit v9. *(Lab 29)*
+- ⭐ [Anti-corruption Layer pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/anti-corruption-layer) *(Lab 30)*
+- ⭐ [Saga pattern (Azure)](https://learn.microsoft.com/en-us/azure/architecture/patterns/saga) *(Lab 31)*
+- [Saga (microservices.io)](https://microservices.io/patterns/data/saga.html) *(Lab 31)*
+- [Wolverine — Sagas](https://wolverinefx.net/guide/durability/sagas.html) *(Lab 31)*
+- [Life Beyond Distributed Transactions: An Implementation Primer](https://www.jimmybogard.com/life-beyond-transactions-implementation-primer/) — Jimmy Bogard. *(Lab 28, 31)*
+
+## Advanced (Module 5)
+
+- ⭐ [Event Sourcing](https://martinfowler.com/eaaDev/EventSourcing.html) — Fowler. *(Lab 32)*
+- ⭐ [Event Sourcing pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/event-sourcing) — Azure. *(Lab 32, 33)*
+- [Marten as Event Store](https://martendb.io/events/) *(Lab 32, 33)*
+- ⭐ [Strangler Fig Application](https://martinfowler.com/bliki/StranglerFigApplication.html) — Fowler. *(Lab 34)*
+- [Strangler Fig pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/strangler-fig) — Azure. *(Lab 34)*
+- [What is Aspire?](https://aspire.dev/get-started/what-is-aspire/) — trang mới của .NET Aspire (link Learn cũ redirect về đây). *(Lab 35)*
+- [Milan Jovanović blog](https://milanjovanovic.tech/blog) — nhiều bài .NET + DDD/Clean Architecture ngắn gọn. *(tham khảo chung)*
+
+## Link đã kiểm tra nhưng KHÔNG dùng (để khỏi kiểm lại)
+
+- `jimmybogard.com/a-better-domain-events-pattern/` → 404 (dùng bản lostechies ở trên).
+- `infoq.com/minibooks/domain-driven-design-quickly/` → 405 với client tự động (có thể mở bằng trình duyệt; chưa dùng).
