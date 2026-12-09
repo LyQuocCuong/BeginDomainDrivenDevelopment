@@ -1,0 +1,24 @@
+@host = http://localhost:5080
+
+### Products (stock of iPhone = 1)
+GET {{host}}/api/products
+
+### SF-1001 bug 1: order 3 iPhones although only 1 is in stock
+POST {{host}}/api/orders
+Content-Type: application/json
+
+{ "customerEmail": "an@example.com", "shippingAddress": "1 Le Loi, Q1, HCMC", "couponCode": null,
+  "items": [ { "productId": 1, "quantity": 3 } ] }
+
+### SF-1001 bug 2: coupon SALE10 on 1 AirPods (expected 4,530,000)
+POST {{host}}/api/orders
+Content-Type: application/json
+
+{ "customerEmail": "binh@example.com", "shippingAddress": "2 Tran Hung Dao, HN", "couponCode": "SALE10",
+  "items": [ { "productId": 2, "quantity": 1 } ] }
+
+### SF-1001 bug 3: cancel then ship
+POST {{host}}/api/orders/2/cancel
+
+###
+POST {{host}}/api/admin/orders/2/ship
