@@ -4,8 +4,8 @@
 
 ## Trạng thái hiện tại
 
-- **Giai đoạn:** dựng khung repo (CLAUDE.md, SPEC, resources) — 2026-12-09.
-- **Bước tiếp theo:** tạo Jira Epic "DDD" + 37 story, trang Confluence cha "DDD"; soạn Module 0 (Lab 00–04).
+- **Giai đoạn:** khung repo + Jira (Epic + 37 story) + trang Confluence cha đã xong — 2026-12-10.
+- **Bước tiếp theo:** soạn Module 0 (Lab 00–04).
 
 ## Bảng tiến độ
 
@@ -54,8 +54,27 @@ Ký hiệu: ⬜ chưa làm · 🟨 đã soạn (solution build/test xanh), chờ
 ## Atlassian
 
 - Site: `henryit.atlassian.net` · cloudId `92c1001b-bcfa-49c1-ba09-80f0d1ce60ac`
-- Jira project `TECH` · Epic "DDD": _(chưa tạo)_
-- Confluence space `TECH` (id `6750210`) · trang cha "DDD": _(chưa tạo)_
+- Jira project `TECH` · **Epic `TECH-175` "DDD"** (tạo 2026-12-10)
+- Confluence space `TECH` (id `6750210`) · **trang cha "DDD" id `222494721`**
+  (https://henryit.atlassian.net/wiki/spaces/TECH/pages/222494721/DDD)
+
+Jira Story (Claude chỉ tạo; **người học tự cập nhật trạng thái**) — quy luật: **Lab NN = TECH-(176+NN)**:
+00 TECH-176 · 01 TECH-177 · 02 TECH-178 · 03 TECH-179 · 04 TECH-180 · 05 TECH-181 · 06 TECH-182 · 07 TECH-183 ·
+08 TECH-184 · 09 TECH-185 · 10 TECH-186 · 11 TECH-187 · 12 TECH-188 · 13 TECH-189 · 14 TECH-190 · 15 TECH-191 ·
+16 TECH-192 · 17 TECH-193 · 18 TECH-194 · 19 TECH-195 · 20 TECH-196 · 21 TECH-197 · 22 TECH-198 · 23 TECH-199 ·
+24 TECH-200 · 25 TECH-201 · 26 TECH-202 · 27 TECH-203 · 28 TECH-204 · 29 TECH-205 · 30 TECH-206 · 31 TECH-207 ·
+32 TECH-208 · 33 TECH-209 · 34 TECH-210 · 35 TECH-211 · 36 TECH-212
+
+Confluence — 1 trang con / module (tạo sau khi implement xong module):
+
+| Module | Labs | Confluence page |
+|---|---|---|
+| 0 | 00–04 | _(chưa tạo)_ |
+| 1 | 05–13 | _(chưa tạo)_ |
+| 2 | 14–20 | _(chưa tạo)_ |
+| 3 | 21–26 | _(chưa tạo)_ |
+| 4 | 27–31 | _(chưa tạo)_ |
+| 5 | 32–36 | _(chưa tạo)_ |
 
 ## Phiên bản package (kiểm tra 2026-12-09, bản stable tương thích net10.0)
 
