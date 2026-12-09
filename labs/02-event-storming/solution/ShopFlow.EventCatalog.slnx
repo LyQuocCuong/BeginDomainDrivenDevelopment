@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ShopFlow.EventCatalog/ShopFlow.EventCatalog.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ShopFlow.EventCatalog.Tests/ShopFlow.EventCatalog.Tests.csproj" />
+  </Folder>
+</Solution>
