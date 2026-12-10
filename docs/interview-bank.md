@@ -28,3 +28,40 @@
 | 04 | Open Host Service khác Published Language thế nào? |
 | 04 | Conformist vs ACL — chọn thế nào? |
 | 04 | Làm sao để upstream đổi mà downstream không vỡ? |
+| 05 | Clean Architecture là gì? Dependency Rule nói gì? |
+| 05 | Onion, Hexagonal (Ports & Adapters), Clean Architecture khác nhau ở đâu? |
+| 05 | Composition root là gì, vì sao chỉ có một? |
+| 05 | Làm sao bảo đảm kiến trúc không bị phá theo thời gian? |
+| 06 | Value Object là gì? Khác Entity thế nào? |
+| 06 | Primitive obsession là gì? Ví dụ thực tế? |
+| 06 | `record` hay base class `ValueObject` — chọn thế nào? |
+| 06 | Vì sao Value Object phải bất biến? |
+| 07 | Entity bằng nhau khi nào? |
+| 07 | Strongly-typed ID có lợi gì? Chi phí? |
+| 07 | Guid v4, Guid v7 hay identity của DB? |
+| 08 | Aggregate là gì? Aggregate root làm nhiệm vụ gì? |
+| 08 | Invariant là gì? Cho ví dụ. |
+| 08 | Vì sao không expose `List<T>` của aggregate ra ngoài? |
+| 08 | "Tell, don't ask" là gì? |
+| 09 | Bốn quy tắc thiết kế aggregate của Vaughn Vernon? |
+| 09 | Vì sao tham chiếu aggregate khác bằng ID? |
+| 09 | Aggregate lớn gây vấn đề gì? |
+| 09 | Một use case cần sửa hai aggregate — làm sao? |
+| 10 | Domain service khác application service thế nào? |
+| 10 | Khi nào tạo domain service? |
+| 10 | DDD trilemma (purity, completeness, performance) là gì? |
+| 10 | Double dispatch trong DDD là gì? |
+| 11 | Factory trong DDD dùng khi nào? |
+| 11 | Tạo aggregate từ aggregate khác (`Cart.Checkout`) — ưu nhược? |
+| 11 | Register khác Reconstitute thế nào? |
+| 11 | Test Data Builder giải quyết vấn đề gì? |
+| 12 | Domain event là gì? Đặt tên thế nào? |
+| 12 | "Collect then dispatch" vs static `DomainEvents.Raise`? |
+| 12 | Phát domain event trước hay sau commit? |
+| 12 | Domain event khác integration event thế nào? |
+| 12 | Handler của domain event đặt ở layer nào? |
+| 13 | Exception hay Result cho lỗi nghiệp vụ? |
+| 13 | Nhược điểm của Result pattern? |
+| 13 | Mã lỗi để làm gì khi đã có message? |
+| 13 | Invariant bị vi phạm thì throw hay Result? |
+| 13 | Ánh xạ lỗi domain sang HTTP ở đâu? |

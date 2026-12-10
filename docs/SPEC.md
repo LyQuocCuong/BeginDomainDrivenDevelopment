@@ -231,17 +231,20 @@ Code: solution `ShopFlow` (Clean Architecture) — Module 1 chỉ làm **Domain*
 - Code: start = 1 project gộp; solution = 4 project + 3 test project, `ArchitectureTests` (Domain không phụ thuộc
   Application/Infrastructure/EF Core; Application không phụ thuộc Infrastructure).
 - B&F: thêm `using Microsoft.EntityFrameworkCore` vào Domain → architecture test đỏ.
+- **Đã làm thêm (2026-12-10):** Break & Fix thực tế: thêm package EF Core **và dùng** `[Index]` trên `Order` (chỉ `using` suông thì NetArchTest không bắt được vì không có tham chiếu IL).
 
 **Lab 06 — `06-value-objects`: "Tổng tiền lệch vài đồng, nhầm VND với USD"**
 - L: Value Object (không identity, bất biến, so sánh theo giá trị, tự validate), primitive obsession, `Money` (amount +
   currency, làm tròn, cộng khác tiền tệ → lỗi), `Address`, `Email`, `Quantity`, `Sku`; `record` vs base class
   `ValueObject`; side-effect-free functions.
 - B&F: `Money` có `public set` → sửa giá trị của một biến dùng chung → tổng tiền 2 đơn cùng đổi.
+- **Đã làm thêm (2026-12-10):** Break & Fix kiểm bằng `ValueObjectConventionTests` (không setter kể cả `init`, override Equals, không phải value type). `Address` kế thừa base `ValueObject`, các VO còn lại là `record`.
 
 **Lab 07 — `07-entities-identity`: "Truyền nhầm `CustomerId` vào chỗ `OrderId`"**
 - L: Entity (identity + vòng đời), equality theo Id, base class `Entity<TId>`, **strongly-typed ID** (`readonly record
   struct OrderId(Guid Value)`), sinh ID (Guid v7 `Guid.CreateVersion7()` vs DB identity), entity vs VO — cách quyết định.
 - B&F: so sánh entity bằng reference → 2 instance cùng Id coi là khác → bug trong `HashSet`.
+- **Đã làm thêm (2026-12-10):** Thêm `Customer` + `CustomerId`. Break & Fix: xoá equality khỏi `Entity<TId>` → 2 test HashSet đỏ (bug cộng điểm 2 lần). Test thứ tự Guid v7 dùng timestamp tường minh để không flaky.
 
 **Lab 08 — `08-aggregates-invariants`: "Đơn đã giao vẫn sửa được dòng hàng"**
 - L: Aggregate, Aggregate Root, invariant, consistency boundary, đóng gói (private setter, `IReadOnlyCollection`, chỉ sửa
@@ -249,6 +252,7 @@ Code: solution `ShopFlow` (Clean Architecture) — Module 1 chỉ làm **Domain*
 - Order: `AddLine`, `RemoveLine`, `ChangeQuantity`, `Place`, `Cancel`, `MarkPaid`, `Ship`; invariants: tối đa 20 dòng,
   1 SKU = 1 dòng, không sửa sau khi Placed, tổng > 0, cùng currency.
 - B&F: `order.Lines.Add(...)` từ ngoài → phá invariant; sửa bằng encapsulation.
+- **Đã làm thêm (2026-12-10):** `MarkPaid` đổi thành `ConfirmPayment(Money)` (số tiền phải khớp). Trạng thái: Draft → AwaitingPayment → Paid → Shipped / Cancelled.
 
 **Lab 09 — `09-aggregate-design-rules`: "Aggregate Customer ôm hết Orders → chậm & lỗi concurrency"**
 - L: 4 quy tắc của Vaughn Vernon (bảo vệ invariant thật trong boundary; aggregate nhỏ; tham chiếu aggregate khác bằng ID;
@@ -256,6 +260,7 @@ Code: solution `ShopFlow` (Clean Architecture) — Module 1 chỉ làm **Domain*
 - Code: start = `Customer` chứa `List<Order>` + `Cart`; solution = `Customer`, `Order`, `Cart` tách aggregate, tham chiếu
   `CustomerId`; rule "khách tối đa 3 đơn chưa thanh toán" chuyển ra domain service/policy (lab sau dùng).
 - B&F: đo số object load khi thêm 1 dòng hàng (test đếm) → thấy aggregate lớn tốn kém.
+- **Đã làm thêm (2026-12-10):** Thêm aggregate `Cart` (CartItem không có giá); tài liệu `aggregate-design-canvas-*.md`; test `ObjectGraph` đếm object (god Customer 30 đơn = 343 object, 1 Order = 12). Policy 3 đơn chưa trả chuyển sang Lab 10.
 
 **Lab 10 — `10-domain-services`: "Logic tính giá dùng cả Product, Customer và Coupon thì đặt ở đâu?"**
 - L: Domain Service (stateless, nghiệp vụ không thuộc tự nhiên về entity nào, tên theo UL) vs Application Service
@@ -263,12 +268,14 @@ Code: solution `ShopFlow` (Clean Architecture) — Module 1 chỉ làm **Domain*
   (DDD trilemma); truyền domain service vào method của aggregate.
 - Code: `PricingService.CalculateOrderTotal(order, customerTier, coupon)`, `IUniqueSkuChecker`.
 - B&F: nhét tính giá vào `OrderController`/Application → logic trùng ở 2 use case, lệch kết quả.
+- **Đã làm thêm (2026-12-10):** Không làm `IUniqueSkuChecker`. Thay vào đó: `PricingService.Quote(...)` → `PriceQuote` (Coupon, CustomerTier, phí ship), `UnpaidOrdersPolicy` (tối đa 3 đơn chưa trả), `Order.Place(pricing, tier, coupon, today)` (double dispatch), `TimeProvider` + FakeTimeProvider trong test.
 
 **Lab 11 — `11-factories`: "Tạo Order phức tạp, constructor 12 tham số"**
 - L: Factory trong DDD (che giấu logic tạo phức tạp, đảm bảo aggregate hợp lệ ngay khi tạo): static factory method
   (`Order.Create`), Factory class/Domain service tạo aggregate từ aggregate khác (`Cart.Checkout()` → `Order`),
   reconstitution (EF Core dùng constructor private), Builder (để test, sang Lab 20).
 - B&F: `new Order()` public + set từng thuộc tính → tạo được Order không có dòng hàng/địa chỉ.
+- **Đã làm thêm (2026-12-10):** Không có `Order.Create`; factory chính là `Cart.Checkout(Email, PriceList)` + use case `CheckoutCart` + port `ICatalogPrices`. `Customer.Register` vs `Reconstitute`. Test Data Builder `OrderBuilder` giới thiệu ngay ở Lab 11 (Lab 20 dùng tiếp).
 
 **Lab 12 — `12-domain-events`: "Đặt hàng xong phải gửi mail và cộng điểm"**
 - L: Domain Event (thì quá khứ, bất biến, thuộc UL), aggregate **raise** (lưu vào danh sách) vs **dispatch** (sau khi lưu
@@ -276,12 +283,14 @@ Code: solution `ShopFlow` (Clean Architecture) — Module 1 chỉ làm **Domain*
   domain event vs integration event (Lab 28).
 - Code: `IDomainEvent`, `AggregateRoot.Raise()`, `OrderPlaced`, `OrderCancelled`, dispatcher in-memory (test).
 - B&F: gửi mail ngay trong `Order.Place()` → domain phụ thuộc hạ tầng + gửi mail dù lưu thất bại.
+- **Đã làm thêm (2026-12-10):** Thêm `OrderPaid`, `OrderShipped`, `CustomerRegistered`; `AggregateRoot.PullDomainEvents()`. Phát **sau** khi lưu thành công (cách Khorikov) qua `DomainEventDispatcher` (reflection, Lab 14 viết lại). Handler: mail xác nhận (port `IEmailSender`), xoá giỏ khi `OrderPlaced`, cộng điểm khi `OrderPaid` (`Customer.LoyaltyPoints`).
 
 **Lab 13 — `13-errors-result-pattern`: "API trả 500 cho lỗi nghiệp vụ"**
 - L: phân loại lỗi (vi phạm invariant / lỗi nghiệp vụ dự kiến / lỗi hạ tầng), Exception vs `Result<T>`, guard clauses,
   danh mục `DomainError` (code + message), khi nào throw khi nào return.
 - Code: `Result`, `Result<T>`, `Error`, `OrderErrors.CannotModifyPlacedOrder`; refactor method của Order.
 - B&F: dùng exception cho luồng nghiệp vụ thường xuyên (hết hàng) → khó đọc, chậm, bắt lẫn lộn.
+- **Đã làm thêm (2026-12-10):** `Error(Code, Message, ErrorType)` với `ErrorType` Validation/NotFound/Conflict → 400/404/409 (`ErrorHttpMapping` ở Api); danh mục `OrderErrors`, `CartErrors`, `CustomerErrors`; VO vẫn throw khi input sai định dạng (Lab 15 chặn trước). Break & Fix thực tế: `PriceList.PriceOf` throw khi sản phẩm ngừng bán (chưa có tồn kho ở Module 1).
 
 ### Module 2 — Application & Infrastructure (Clean Architecture đầy đủ, Lab 14–20)
 

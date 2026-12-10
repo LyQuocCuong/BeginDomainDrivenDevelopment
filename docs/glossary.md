@@ -34,6 +34,21 @@
 | Anticorruption Layer (ACL) | Lớp dịch ở phía downstream, cách ly model bên ngoài | 04, 30 |
 | Open Host Service · Published Language | API chung của upstream · định dạng trao đổi có tài liệu, có version | 04 |
 | Separate Ways | Không tích hợp, mỗi bên tự làm | 04 |
+| Clean Architecture · Dependency Rule | Phụ thuộc chỉ hướng vào trong: Api → Infrastructure → Application → Domain | 05 |
+| Port · Adapter · Composition Root | Interface ở trong (`IOrderRepository`, `IEmailSender`) · hiện thực ở ngoài · nơi duy nhất nối chúng (`Program.cs`) | 05 |
+| Value Object | Không identity, bất biến, so sánh theo giá trị, tự validate (`Money`, `Sku`, `Email`) | 06 |
+| Primitive Obsession | Dùng `decimal`/`string` cho khái niệm nghiệp vụ → nhầm VND/USD, email sai | 06 |
+| Entity · Strongly-typed ID | Có identity + vòng đời, bằng nhau theo Id · `OrderId(Guid)` thay cho `Guid` trần | 07 |
+| Aggregate · Aggregate Root · Invariant | Cụm object nhất quán, chỉ sửa qua root; luật luôn đúng sau mọi command | 08 |
+| Consistency Boundary | Phạm vi một transaction: 1 transaction = 1 aggregate | 08, 09 |
+| Eventual Consistency | Aggregate khác được cập nhật sau (qua domain event) | 09, 12 |
+| Domain Service · Application Service | Nghiệp vụ không thuộc entity nào (`PricingService`) · điều phối use case, không chứa luật | 10 |
+| Double Dispatch | Truyền domain service vào method của aggregate: `order.Place(pricing, …)` | 10, 26 |
+| Factory · Reconstitution | Tạo aggregate hợp lệ ngay (`Cart.Checkout`) · dựng lại object đã tồn tại từ DB (`Customer.Reconstitute`) | 11 |
+| Test Data Builder | `OrderBuilder.AnOrder().Paid().Build()` — tạo dữ liệu test qua method domain | 11, 20 |
+| Raise · Dispatch (domain event) | Aggregate ghi lại event · application phát tới handler sau khi lưu | 12 |
+| Integration Event | Event vượt ranh giới service qua broker, là hợp đồng có version | 12, 28 |
+| Result pattern · Error code | Lỗi dự kiến trả về như giá trị (`Result`) với mã ổn định (`order.not_paid`) | 13 |
 
 ## 2. Ubiquitous Language của ShopFlow
 

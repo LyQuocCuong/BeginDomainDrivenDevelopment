@@ -4,8 +4,8 @@
 
 ## Trạng thái hiện tại
 
-- **Giai đoạn:** Module 0 (Lab 00–04) đã soạn xong: code start/solution, README, QUIZ — 2026-12-10.
-- **Bước tiếp theo:** soạn Module 1 (Lab 05–13) — bắt đầu codebase Clean Architecture tiến hoá liên tục.
+- **Giai đoạn:** Module 0 (Lab 00–04) và Module 1 (Lab 05–13) đã soạn xong: code start/solution, README, QUIZ, Confluence — 2026-12-10.
+- **Bước tiếp theo:** soạn Module 2 (Lab 14–20) — start Lab 14 = solution Lab 13 (186 test xanh) + TODO.
 
 ## Bảng tiến độ
 
@@ -16,15 +16,15 @@
 | 02 | Event Storming | 🟨 |
 | 03 | Subdomains & Bounded Contexts | 🟨 |
 | 04 | Context Mapping | 🟨 |
-| 05 | Clean Architecture skeleton | ⬜ |
-| 06 | Value Objects | ⬜ |
-| 07 | Entities & Identity | ⬜ |
-| 08 | Aggregates & Invariants | ⬜ |
-| 09 | Aggregate design rules | ⬜ |
-| 10 | Domain Services | ⬜ |
-| 11 | Factories | ⬜ |
-| 12 | Domain Events | ⬜ |
-| 13 | Errors & Result pattern | ⬜ |
+| 05 | Clean Architecture skeleton | 🟨 |
+| 06 | Value Objects | 🟨 |
+| 07 | Entities & Identity | 🟨 |
+| 08 | Aggregates & Invariants | 🟨 |
+| 09 | Aggregate design rules | 🟨 |
+| 10 | Domain Services | 🟨 |
+| 11 | Factories | 🟨 |
+| 12 | Domain Events | 🟨 |
+| 13 | Errors & Result pattern | 🟨 |
 | 14 | CQRS & use cases | ⬜ |
 | 15 | Pipeline behaviors | ⬜ |
 | 16 | Repository & UoW với EF Core | ⬜ |
@@ -70,7 +70,7 @@ Confluence — 1 trang con / module (tạo sau khi implement xong module):
 | Module | Labs | Confluence page |
 |---|---|---|
 | 0 | 00–04 | `222625794` "DDD Module 0 – Why DDD & Strategic Design" (https://henryit.atlassian.net/wiki/spaces/TECH/pages/222625794) |
-| 1 | 05–13 | _(chưa tạo)_ |
+| 1 | 05–13 | `222691330` "DDD Module 1 – Tactical DDD & Clean Architecture" (https://henryit.atlassian.net/wiki/spaces/TECH/pages/222691330) |
 | 2 | 14–20 | _(chưa tạo)_ |
 | 3 | 21–26 | _(chưa tạo)_ |
 | 4 | 27–31 | _(chưa tạo)_ |
@@ -84,6 +84,8 @@ Confluence — 1 trang con / module (tạo sau khi implement xong module):
 | Microsoft.EntityFrameworkCore / .Sqlite / .Design | 10.0.16 |
 | Npgsql.EntityFrameworkCore.PostgreSQL | 10.0.4 |
 | Microsoft.AspNetCore.Mvc.Testing / OpenApi | 10.0.16 |
+| Microsoft.Extensions.DependencyInjection (+ .Abstractions, Logging.Abstractions) | 10.0.16 |
+| Microsoft.Extensions.TimeProvider.Testing | 10.11.1 (dòng 10.x cho .NET 10; bản mới nhất 11.1.0) |
 | xunit.v3 | 4.0.4 |
 | xunit.runner.visualstudio | 4.0.2 |
 | Microsoft.NET.Test.Sdk | 18.13.0 |
@@ -106,6 +108,8 @@ Confluence — 1 trang con / module (tạo sau khi implement xong module):
 | 2026-12-09 | License: MediatR ≥ 13 và MassTransit v9 cần license key (thương mại) → không dùng trong code lab; tự viết dispatcher (Lab 14), dùng Wolverine + Marten (MIT). Nguồn: jimmybogard.com (MediatR community edition < $5M doanh thu), masstransit.io/introduction/v9-announcement. |
 | 2026-12-10 | Test chạy bằng **Microsoft.Testing.Platform** (`global.json` → `"test": {"runner": "Microsoft.Testing.Platform"}`): .NET 10 SDK + xUnit v3 báo lỗi VSTest nếu thiếu. Version package tập trung ở `Directory.Packages.props`, cấu hình chung ở `Directory.Build.props` (gốc repo). |
 | 2026-12-10 | Module 0 là các mini-solution độc lập (mỗi lab một `.slnx`); code "tiến hoá liên tục" (start N ≈ solution N-1) bắt đầu từ Lab 05. Lab 02 thêm event catalog + test đặt tên event; Lab 03 dùng namespace làm context + NetArchTest; Lab 04 tách project thật (Contracts/OHS, ACL `PayGate.Sdk`). |
+| 2026-12-10 | Module 1: codebase `ShopFlow.*` 4 project + 3 test project, tiến hoá từ Lab 05. `start/` = solution của lab đó với phần mới bị stub (`NotImplementedException("TODO Lab NN")` hoặc throw thay vì return), test giữ nguyên → đỏ. Break & Fix của mỗi lab được chạy thử trên bản copy trước khi viết README. |
+| 2026-12-10 | Lab 12 phát domain event **sau** khi lưu thành công (Khorikov), dispatcher reflection tự viết; Lab 16 giữ nguyên thứ tự "lưu rồi phát", Lab 28 thêm Outbox. Lab 13: lỗi dự kiến = `Result`/`Error(Code, Message, ErrorType)`; VO vẫn throw cho input sai định dạng (Lab 15 validate trước). |
 | 2026-12-09 | DB: Lab 00 legacy dùng SQLite (không cần Docker); từ Lab 16 dùng PostgreSQL trong Docker (Rancher Desktop của người học). |
 
 ## Việc còn mở
