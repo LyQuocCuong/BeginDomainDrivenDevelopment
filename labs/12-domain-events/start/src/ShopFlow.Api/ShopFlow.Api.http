@@ -1,0 +1,22 @@
+@host = http://localhost:5090
+
+### Place an order — Nguyen An (Regular), under 500.000 đ → shipping 30.000 đ
+POST {{host}}/orders
+Content-Type: application/json
+
+{ "customerId": "0193f0aa-0000-7000-8000-000000000001", "lines": [ { "sku": "CASE-01", "quantity": 2, "unitPrice": 150000 } ] }
+
+### Tran Linh (Gold) with coupon WELCOME10 — 10% beats the 5% Gold discount, free shipping
+POST {{host}}/orders
+Content-Type: application/json
+
+{ "customerId": "0193f0aa-0000-7000-8000-000000000002", "lines": [ { "sku": "APP-PRO2", "quantity": 1, "unitPrice": 5000000 } ], "couponCode": "WELCOME10" }
+
+### Expired coupon → 400
+POST {{host}}/orders
+Content-Type: application/json
+
+{ "customerId": "0193f0aa-0000-7000-8000-000000000002", "lines": [ { "sku": "APP-PRO2", "quantity": 1, "unitPrice": 5000000 } ], "couponCode": "BLACKFRIDAY" }
+
+### Get it (paste the id) — see discount, shippingFee, amountDue
+GET {{host}}/orders/00000000-0000-0000-0000-000000000000
