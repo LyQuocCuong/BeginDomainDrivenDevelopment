@@ -1,0 +1,81 @@
+using System.Reflection;
+using NetArchTest.Rules;
+
+namespace ShopFlow.ArchitectureTests;
+
+/// <summary>
+/// The Dependency Rule of Clean Architecture: source code dependencies point only inwards.
+/// Api → Infrastructure → Application → Domain. Domain depends on nothing.
+/// </summary>
+public class LayerDependencyTests
+{
+    private const string Domain = "ShopFlow.Domain";
+    private const string Application = "ShopFlow.Application";
+    private const string Infrastructure = "ShopFlow.Infrastructure";
+    private const string Api = "ShopFlow.Api";
+
+    // Loaded by name so this file compiles even before the layers exist (Lab 05 start).
+    private static Assembly Layer(string name) => Assembly.Load(name);
+
+    [Fact]
+    public void Domain_does_not_depend_on_any_other_layer()
+    {
+        var result = Types.InAssembly(Layer(Domain))
+            .ShouldNot().HaveDependencyOnAny(Application, Infrastructure, Api)
+            .GetResult();
+
+        result.IsSuccessful.ShouldBeTrue(Offenders(result));
+    }
+
+    [Fact]
+    public void Domain_does_not_depend_on_frameworks()
+    {
+        var result = Types.InAssembly(Layer(Domain))
+            .ShouldNot().HaveDependencyOnAny("Microsoft.EntityFrameworkCore", "Microsoft.AspNetCore",
+                "Microsoft.Extensions", "System.Net.Http")
+            .GetResult();
+
+        result.IsSuccessful.ShouldBeTrue(Offenders(result));
+    }
+
+    [Fact]
+    public void Domain_project_references_no_other_ShopFlow_project()
+    {
+        Layer(Domain).GetReferencedAssemblies().Select(a => a.Name)
+            .Where(n => n!.StartsWith("ShopFlow", StringComparison.Ordinal))
+            .ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Application_does_not_depend_on_infrastructure_or_api()
+    {
+        var result = Types.InAssembly(Layer(Application))
+            .ShouldNot().HaveDependencyOnAny(Infrastructure, Api, "Microsoft.EntityFrameworkCore", "Microsoft.AspNetCore")
+            .GetResult();
+
+        result.IsSuccessful.ShouldBeTrue(Offenders(result));
+    }
+
+    [Fact]
+    public void Infrastructure_does_not_depend_on_api()
+    {
+        var result = Types.InAssembly(Layer(Infrastructure))
+            .ShouldNot().HaveDependencyOn(Api)
+            .GetResult();
+
+        result.IsSuccessful.ShouldBeTrue(Offenders(result));
+    }
+
+    [Fact]
+    public void Repository_ports_live_in_the_domain_and_adapters_in_infrastructure()
+    {
+        var port = Layer(Domain).GetType("ShopFlow.Domain.Ordering.IOrderRepository");
+        port.ShouldNotBeNull();
+        port.IsInterface.ShouldBeTrue();
+
+        Layer(Infrastructure).GetTypes().ShouldContain(t => port.IsAssignableFrom(t) && !t.IsInterface);
+    }
+
+    private static string Offenders(NetArchTest.Rules.TestResult result) =>
+        "Offending types: " + string.Join(", ", result.FailingTypeNames ?? []);
+}
