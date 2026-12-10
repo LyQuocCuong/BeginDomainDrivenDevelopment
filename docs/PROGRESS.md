@@ -5,7 +5,7 @@
 ## Trạng thái hiện tại
 
 - **Giai đoạn:** Module 0 (Lab 00–04) đã soạn xong: code start/solution, README, QUIZ — 2026-12-10.
-- **Bước tiếp theo:** trang Confluence Module 0 (nếu chưa có ở bảng dưới), rồi soạn Module 1 (Lab 05–13).
+- **Bước tiếp theo:** soạn Module 1 (Lab 05–13) — bắt đầu codebase Clean Architecture tiến hoá liên tục.
 
 ## Bảng tiến độ
 
@@ -69,7 +69,7 @@ Confluence — 1 trang con / module (tạo sau khi implement xong module):
 
 | Module | Labs | Confluence page |
 |---|---|---|
-| 0 | 00–04 | _(chưa tạo)_ |
+| 0 | 00–04 | `222625794` "DDD Module 0 – Why DDD & Strategic Design" (https://henryit.atlassian.net/wiki/spaces/TECH/pages/222625794) |
 | 1 | 05–13 | _(chưa tạo)_ |
 | 2 | 14–20 | _(chưa tạo)_ |
 | 3 | 21–26 | _(chưa tạo)_ |
