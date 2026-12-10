@@ -130,7 +130,7 @@
 - [Wolverine — Durable messaging (outbox/inbox)](https://wolverinefx.net/guide/durability/) *(Lab 29)*
 - [Wolverine — RabbitMQ transport](https://wolverinefx.net/guide/messaging/transports/rabbitmq/) *(Lab 29)*
 - [MassTransit v9 announcement](https://masstransit.io/introduction/v9-announcement) — vì sao lab không dùng MassTransit v9. *(Lab 29)*
-- ⭐ [Anti-corruption Layer pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/anti-corruption-layer) *(Lab 30)*
+- ⭐ [Anti-corruption Layer pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/anti-corruption-layer) *(Lab 04, 30)*
 - ⭐ [Saga pattern (Azure)](https://learn.microsoft.com/en-us/azure/architecture/patterns/saga) *(Lab 31)*
 - [Saga (microservices.io)](https://microservices.io/patterns/data/saga.html) *(Lab 31)*
 - [Wolverine — Sagas](https://wolverinefx.net/guide/durability/sagas.html) *(Lab 31)*

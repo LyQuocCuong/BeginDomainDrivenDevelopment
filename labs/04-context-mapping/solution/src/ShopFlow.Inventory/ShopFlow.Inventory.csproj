@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\ShopFlow.Inventory.Contracts\ShopFlow.Inventory.Contracts.csproj" />
+  </ItemGroup>
+</Project>

@@ -11,3 +11,45 @@
 | Domain Model | Mô hình (khái niệm + luật) của domain, thể hiện bằng code | 00 |
 | Anemic Domain Model | Model chỉ có dữ liệu (getter/setter), luật nằm ở service/controller — anti-pattern | 00 |
 | Big Ball of Mud | Hệ thống không có cấu trúc rõ ràng, mọi thứ phụ thuộc lẫn nhau | 00 |
+| Transaction Script | Mỗi use case là một thủ tục thao tác trên dữ liệu (Fowler, PoEAA) | 00 |
+| Characterization Test | Test ghi lại hành vi hiện tại của code legacy, kể cả bug — lưới an toàn khi refactor | 00 |
+| Strategic / Tactical Design | Strategic: chia hệ thống (context, ngôn ngữ). Tactical: building block trong một context | 00 |
+| Domain Expert | Người hiểu nghiệp vụ (PO, trưởng kho, kế toán…), cùng dev xây model | 01 |
+| Ubiquitous Language | Ngôn ngữ chung, chặt chẽ giữa dev và domain expert, dùng ở mọi nơi kể cả code; đúng trong một context | 01 |
+| Polyseme | Một từ nhiều nghĩa ở các phần khác nhau của business ("Product", "Customer") | 01, 03 |
+| Event Storming | Workshop cộng tác (Brandolini) khám phá domain bằng sticky note quanh domain event | 02 |
+| Domain Event | Việc đã xảy ra mà domain expert quan tâm, thì quá khứ (*Order placed*) | 02, 12 |
+| Command | Yêu cầu làm gì đó, có thể bị từ chối (*Place order*) | 02, 14 |
+| Policy | Phản ứng tự động "hễ X xảy ra thì làm Y" | 02 |
+| Read Model | Thông tin người dùng cần nhìn để ra quyết định | 02, 17 |
+| Hotspot | Mâu thuẫn / câu hỏi mở đánh dấu trong workshop | 02 |
+| Pivotal Event | Vài event quan trọng nhất chia timeline thành giai đoạn | 02 |
+| Subdomain | Một mảng nghiệp vụ (problem space): core / supporting / generic | 03 |
+| Core Domain | Subdomain tạo khác biệt cạnh tranh — đầu tư nhiều nhất | 03 |
+| Bounded Context | Ranh giới (solution space) trong đó một model và một ngôn ngữ nhất quán | 03 |
+| Bounded Context Canvas | Mẫu một trang mô tả một context (DDD Crew) | 03 |
+| Context Map | Sơ đồ các context và quan hệ tích hợp giữa chúng | 04 |
+| Upstream / Downstream | Bên ảnh hưởng / bên bị ảnh hưởng trong một quan hệ | 04 |
+| Partnership · Shared Kernel · Customer–Supplier · Conformist | Các pattern quan hệ giữa context (xem Lab 04) | 04 |
+| Anticorruption Layer (ACL) | Lớp dịch ở phía downstream, cách ly model bên ngoài | 04, 30 |
+| Open Host Service · Published Language | API chung của upstream · định dạng trao đổi có tài liệu, có version | 04 |
+| Separate Ways | Không tích hợp, mỗi bên tự làm | 04 |
+
+## 2. Ubiquitous Language của ShopFlow
+
+> Bản đầy đủ theo context nằm trong lab: Ordering — `labs/01-ubiquitous-language/solution/docs/glossary-ordering.md`;
+> event của toàn công ty — `labs/02-event-storming/solution/docs/event-storming-board.md`.
+
+| Thuật ngữ | Context | Nghĩa | Không dùng |
+|---|---|---|---|
+| Order / Order Line | Ordering | Đơn hàng của khách / một dòng: SKU × số lượng × đơn giá lúc đặt | OrderData, item data |
+| Draft · Awaiting Payment · Paid · Cancelled | Ordering | Trạng thái đơn (Lab 01; mở rộng ở Lab 21) | "confirmed", "deleted", số |
+| Place · Confirm Payment · Cancel · Refund | Ordering | Động từ nghiệp vụ trên đơn | submit, process, delete |
+| SKU | Shared Kernel | Mã mặt hàng — khoá chung duy nhất giữa các context | code |
+| Stock Item · On Hand · Reserved · Available | Inventory | Tồn thực tế, đã giữ cho đơn, còn hứa được | Quantity (mơ hồ) |
+| Reservation | Inventory | Giữ hàng cho một đơn, có hạn | lock |
+| Shippable Item · Packed Weight · Chargeable Weight | Shipping | Kiện hàng, cân nặng đã đóng thùng, cân nặng tính phí (max thực / quy đổi) | WeightKg (mơ hồ) |
+| Price List Entry · List Price · Sale Price · Bulky Surcharge | Pricing | Giá niêm yết, giá khuyến mãi, phụ phí cồng kềnh | — |
+| Product (Catalog) | Catalog | Nội dung hiển thị: tên, mô tả, thương hiệu, đã đăng bán | — |
+| Promotion · Coupon · Redeem | Promotions | Chương trình khuyến mãi, mã giảm giá, dùng mã | — |
+| Loyalty Points · Membership Tier · Earn · Claw back | Loyalty | Điểm thưởng, hạng thành viên, cộng điểm, thu hồi điểm | — |

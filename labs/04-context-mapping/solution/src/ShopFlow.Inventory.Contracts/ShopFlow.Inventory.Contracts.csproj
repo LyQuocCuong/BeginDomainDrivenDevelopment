@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Published Language of Inventory: small, versioned, owned by the Inventory team, no dependency on its internals. -->
+</Project>

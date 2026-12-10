@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <!-- Customer-Supplier with Inventory: only its published contract. -->
+    <ProjectReference Include="..\ShopFlow.Inventory.Contracts\ShopFlow.Inventory.Contracts.csproj" />
+    <!-- Generic subdomain bought from a vendor: used ONLY inside ShopFlow.Ordering.AntiCorruption. -->
+    <ProjectReference Include="..\PayGate.Sdk\PayGate.Sdk.csproj" />
+  </ItemGroup>
+</Project>

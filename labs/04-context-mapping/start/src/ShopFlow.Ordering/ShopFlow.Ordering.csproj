@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <!-- TODO Lab 04: Ordering should only know Inventory's published contract, not the whole Inventory project. -->
+    <ProjectReference Include="..\ShopFlow.Inventory\ShopFlow.Inventory.csproj" />
+    <ProjectReference Include="..\PayGate.Sdk\PayGate.Sdk.csproj" />
+  </ItemGroup>
+</Project>

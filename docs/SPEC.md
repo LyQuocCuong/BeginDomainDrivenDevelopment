@@ -196,7 +196,9 @@ Ký hiệu: **T** = ticket · **L** = kiến thức · **B&F** = Break & Fix · 
 - L: Event Storming Big Picture → Process Level → Design Level; domain event (quá khứ), command, actor, policy
   ("whenever… then…"), read model, external system, hotspot, pivotal event; từ sticky note ra aggregate.
 - D: start = transcript phỏng vấn 4 domain expert + template board; solution = board hoàn chỉnh (bảng timeline + Mermaid),
-  danh sách hotspot, pivotal events, ứng viên aggregate & bounded context.
+  danh sách hotspot, pivotal events, ứng viên aggregate & bounded context. *(Đã làm thêm:)* `ShopFlow.EventCatalog` —
+  start = event "từ database" (`OrderUpdated`, `CreateOrder`…), solution = event theo namespace khu vực + `[Pivotal]`;
+  `EventNamingTests` (thì quá khứ, cấm từ CRUD, đúng 4 pivotal, ≥ 4 khu vực).
 - B&F: viết event ở thì hiện tại / dạng CRUD ("OrderUpdated") → mất thông tin nghiệp vụ → sửa thành event có ý nghĩa.
 
 **Lab 03 — `03-subdomains-bounded-contexts`: "Một model `Product` phải gánh mọi thứ"**
@@ -205,6 +207,8 @@ Ký hiệu: **T** = ticket · **L** = kiến thức · **B&F** = Break & Fix · 
   niệm nhiều model; Bounded Context Canvas; heuristic tìm ranh giới.
 - Code: start = `Product` khổng lồ dùng chung; solution = `Catalog.Product`, `Inventory.StockItem`,
   `Shipping.ShippableItem`, `Pricing.PriceListEntry` (namespace riêng, dữ liệu riêng) + canvas cho Ordering & Inventory.
+  *(Đã làm thêm:)* Shared Kernel `Sku`, `Storefront.ProductPage` ghép dữ liệu 3 context, NetArchTest canh phụ thuộc,
+  `subdomains.md` có Core Domain Chart (Mermaid quadrantChart).
 - B&F: thêm thuộc tính của Shipping vào `Catalog.Product` → test kiến trúc (namespace dependency) báo đỏ.
 
 **Lab 04 — `04-context-mapping`: "Đội Kho đổi API làm sập trang đặt hàng"**
@@ -212,7 +216,9 @@ Ký hiệu: **T** = ticket · **L** = kiến thức · **B&F** = Break & Fix · 
 - L: Context Map; Partnership, Shared Kernel, Customer–Supplier, Conformist, Anticorruption Layer, Open Host Service,
   Published Language, Separate Ways, Big Ball of Mud; upstream/downstream; team topology.
 - D: context map của ShopFlow (Mermaid) + bảng quan hệ + quyết định; code nhỏ: `Contracts` (Published Language) giữa
-  Inventory → Ordering và ACL tối giản bọc mã lỗi cổng thanh toán.
+  Inventory → Ordering và ACL tối giản bọc mã lỗi cổng thanh toán. *(Đã làm:)* project `ShopFlow.Inventory.Contracts`
+  (`StockAvailabilityV1`, `IStockAvailability`), `InventoryOpenHostService`, `PayGate.Sdk` giả lập vendor,
+  `ShopFlow.Ordering.AntiCorruption.PayGate` (Adapter + Translator), test JSON ghim Published Language.
 - B&F: Ordering dùng thẳng DTO của Inventory → đổi field → compile/test vỡ; thêm contract + translator.
 
 ### Module 1 — Tactical Design: các khối cơ bản ở Domain layer (Lab 05–13)

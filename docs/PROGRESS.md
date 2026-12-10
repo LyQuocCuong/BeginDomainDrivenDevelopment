@@ -4,18 +4,18 @@
 
 ## Trạng thái hiện tại
 
-- **Giai đoạn:** khung repo + Jira (Epic + 37 story) + trang Confluence cha đã xong — 2026-12-10.
-- **Bước tiếp theo:** soạn Module 0 (Lab 00–04).
+- **Giai đoạn:** Module 0 (Lab 00–04) đã soạn xong: code start/solution, README, QUIZ — 2026-12-10.
+- **Bước tiếp theo:** trang Confluence Module 0 (nếu chưa có ở bảng dưới), rồi soạn Module 1 (Lab 05–13).
 
 ## Bảng tiến độ
 
 | Lab | Tên | Trạng thái |
 |---|---|---|
-| 00 | Big Ball of Mud — vì sao cần DDD | ⬜ |
-| 01 | Ubiquitous Language | ⬜ |
-| 02 | Event Storming | ⬜ |
-| 03 | Subdomains & Bounded Contexts | ⬜ |
-| 04 | Context Mapping | ⬜ |
+| 00 | Big Ball of Mud — vì sao cần DDD | 🟨 |
+| 01 | Ubiquitous Language | 🟨 |
+| 02 | Event Storming | 🟨 |
+| 03 | Subdomains & Bounded Contexts | 🟨 |
+| 04 | Context Mapping | 🟨 |
 | 05 | Clean Architecture skeleton | ⬜ |
 | 06 | Value Objects | ⬜ |
 | 07 | Entities & Identity | ⬜ |
@@ -104,8 +104,10 @@ Confluence — 1 trang con / module (tạo sau khi implement xong module):
 | 2026-12-09 | Lộ trình 37 lab / 6 module được người học duyệt; thêm Module 3 "Design Patterns × DDD" theo yêu cầu (State vs State Machine…). |
 | 2026-12-09 | Case ShopFlow (e-commerce). Jira Epic tên **"DDD"**. Commit + push `develop` sau mỗi phần. |
 | 2026-12-09 | License: MediatR ≥ 13 và MassTransit v9 cần license key (thương mại) → không dùng trong code lab; tự viết dispatcher (Lab 14), dùng Wolverine + Marten (MIT). Nguồn: jimmybogard.com (MediatR community edition < $5M doanh thu), masstransit.io/introduction/v9-announcement. |
+| 2026-12-10 | Test chạy bằng **Microsoft.Testing.Platform** (`global.json` → `"test": {"runner": "Microsoft.Testing.Platform"}`): .NET 10 SDK + xUnit v3 báo lỗi VSTest nếu thiếu. Version package tập trung ở `Directory.Packages.props`, cấu hình chung ở `Directory.Build.props` (gốc repo). |
+| 2026-12-10 | Module 0 là các mini-solution độc lập (mỗi lab một `.slnx`); code "tiến hoá liên tục" (start N ≈ solution N-1) bắt đầu từ Lab 05. Lab 02 thêm event catalog + test đặt tên event; Lab 03 dùng namespace làm context + NetArchTest; Lab 04 tách project thật (Contracts/OHS, ACL `PayGate.Sdk`). |
 | 2026-12-09 | DB: Lab 00 legacy dùng SQLite (không cần Docker); từ Lab 16 dùng PostgreSQL trong Docker (Rancher Desktop của người học). |
 
 ## Việc còn mở
 
-- [ ] Người học bật Docker daemon (Rancher Desktop) trước Lab 16.
+- [x] Docker daemon: `check-env.ps1` ngày 2026-12-10 thấy server 29.9.2 đang chạy (cần lại từ Lab 16).

@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Simulates a third-party payment gateway SDK (VNPay-like). We do not own this code and cannot change it. -->
+</Project>
