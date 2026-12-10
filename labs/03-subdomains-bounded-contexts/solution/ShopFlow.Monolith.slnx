@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ShopFlow.Monolith/ShopFlow.Monolith.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ShopFlow.Monolith.Tests/ShopFlow.Monolith.Tests.csproj" />
+  </Folder>
+</Solution>
