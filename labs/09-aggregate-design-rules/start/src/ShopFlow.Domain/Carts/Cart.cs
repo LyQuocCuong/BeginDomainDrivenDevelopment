@@ -1,0 +1,33 @@
+using ShopFlow.Domain.Common;
+using ShopFlow.Domain.Customers;
+using ShopFlow.Domain.SharedKernel;
+
+namespace ShopFlow.Domain.Carts;
+
+/// <summary>
+/// The cart is its OWN aggregate (Lab 09): it changes many times a minute while the customer browses, so it must not
+/// share a boundary — or a version number — with the customer's profile or her orders.
+/// It knows its owner by <see cref="CustomerId"/> only.
+/// </summary>
+public sealed class Cart : Entity<CartId>
+{
+    public const int MaxItems = 50;
+
+    private readonly List<CartItem> _items = [];
+
+    private Cart(CartId id, CustomerId customerId) : base(id) => CustomerId = customerId;
+
+    public CustomerId CustomerId { get; }
+    public IReadOnlyCollection<CartItem> Items => _items.AsReadOnly();
+    public bool IsEmpty => _items.Count == 0;
+
+    public static Cart StartFor(CustomerId customerId) => new(CartId.New(), customerId);
+
+    // TODO Lab 09: same SKU → increase its quantity (CartItem.Increase); otherwise add, at most MaxItems products.
+    public void AddItem(Sku sku, Quantity quantity) => throw new NotImplementedException("TODO Lab 09");
+
+    // TODO Lab 09: a SKU that is not in the cart is a DomainException.
+    public void RemoveItem(Sku sku) => throw new NotImplementedException("TODO Lab 09");
+
+    public void Clear() => _items.Clear();
+}
