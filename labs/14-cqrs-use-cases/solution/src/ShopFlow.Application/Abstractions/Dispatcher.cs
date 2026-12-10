@@ -1,0 +1,47 @@
+using System.Collections.Concurrent;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace ShopFlow.Application.Abstractions;
+
+/// <summary>
+/// A ~40-line replacement for MediatR's Send (MediatR ≥ 13 needs a license key for commercial use).
+/// The only reflection happens ONCE per request type: we build a small generic "invoker" that knows the concrete
+/// command and result types, cache it, and from then on every call is a plain typed method call.
+/// </summary>
+public sealed class Dispatcher(IServiceProvider services) : IDispatcher
+{
+    private static readonly ConcurrentDictionary<Type, object> Invokers = new();
+
+    public Task<TResult> SendAsync<TResult>(ICommand<TResult> command, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+        var invoker = (Invoker<TResult>)Invokers.GetOrAdd(command.GetType(),
+            type => Activator.CreateInstance(typeof(CommandInvoker<,>).MakeGenericType(type, typeof(TResult)))!);
+        return invoker.InvokeAsync(command, services, ct);
+    }
+
+    public Task<TResult> QueryAsync<TResult>(IQuery<TResult> query, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        var invoker = (Invoker<TResult>)Invokers.GetOrAdd(query.GetType(),
+            type => Activator.CreateInstance(typeof(QueryInvoker<,>).MakeGenericType(type, typeof(TResult)))!);
+        return invoker.InvokeAsync(query, services, ct);
+    }
+
+    private abstract class Invoker<TResult>
+    {
+        public abstract Task<TResult> InvokeAsync(object request, IServiceProvider services, CancellationToken ct);
+    }
+
+    private sealed class CommandInvoker<TCommand, TResult> : Invoker<TResult> where TCommand : ICommand<TResult>
+    {
+        public override Task<TResult> InvokeAsync(object request, IServiceProvider services, CancellationToken ct) =>
+            services.GetRequiredService<ICommandHandler<TCommand, TResult>>().HandleAsync((TCommand)request, ct);
+    }
+
+    private sealed class QueryInvoker<TQuery, TResult> : Invoker<TResult> where TQuery : IQuery<TResult>
+    {
+        public override Task<TResult> InvokeAsync(object request, IServiceProvider services, CancellationToken ct) =>
+            services.GetRequiredService<IQueryHandler<TQuery, TResult>>().HandleAsync((TQuery)request, ct);
+    }
+}
