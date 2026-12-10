@@ -95,6 +95,7 @@
 - ⭐ [CQRS pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/cqrs) — Azure Architecture Center. *(Lab 14, 17)*
 - [AutoMapper and MediatR commercial editions launch today](https://www.jimmybogard.com/automapper-and-mediatr-commercial-editions-launch-today/) — Jimmy Bogard, điều kiện license MediatR. *(Lab 14)*
 - [FluentValidation docs](https://docs.fluentvalidation.net/en/latest/) *(Lab 15)*
+- [Decorator pattern](https://refactoring.guru/design-patterns/decorator) — Refactoring.Guru, nền tảng của pipeline behavior. *(Lab 15, 25; kiểm tra 2026-12-10)*
 - [EF Core — Owned entity types](https://learn.microsoft.com/en-us/ef/core/modeling/owned-entities) *(Lab 16)*
 - [EF Core — Complex types](https://learn.microsoft.com/en-us/ef/core/modeling/complex-types) *(Lab 16)*
 - [EF Core — Value conversions](https://learn.microsoft.com/en-us/ef/core/modeling/value-conversions) *(Lab 16)*

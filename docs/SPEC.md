@@ -300,11 +300,13 @@ Code: solution `ShopFlow` (Clean Architecture) — Module 1 chỉ làm **Domain*
   để đọc code dự án khác.
 - Code: `PlaceOrderCommand`, `CancelOrderCommand`, `GetOrderByIdQuery`; repository in-memory tạm (interface ở Domain).
 - B&F: command trả về entity domain → Api phụ thuộc Domain model → thay bằng DTO/Id.
+- **Đã làm thêm (2026-12-10):** Dispatcher tự viết (reflection một lần/loại request + cache), `AddHandlersFrom` scan assembly, `DomainEventDispatcher` viết lại cùng cách; thêm `CheckoutCart`/`ConfirmPayment` vào dispatcher, endpoint `/orders/{id}/cancel`, `/customers/{id}/checkout`. Break & Fix thực tế: `GetOrderForAdminQuery : IQuery<Order?>` → test convention `Use_cases_never_return_domain_objects` đỏ.
 
 **Lab 15 — `15-pipeline-behaviors`: "Validation copy khắp nơi, quên log, quên transaction"**
 - L: Decorator/pipeline quanh handler: validation (FluentValidation), logging, Unit of Work; **validation đầu vào** (format,
   required) vs **invariant domain**; fail-fast.
 - B&F: bỏ validation behavior → input rác lọt vào domain → exception thay vì 400.
+- **Đã làm thêm (2026-12-10):** Behaviors: Logging + Validation (FluentValidation 12.2, validator gọi `Sku.IsValid`/`Quantity.IsValid` của VO, lỗi `validation.failed` + `Error.Details`). **Unit of Work behavior dời sang Lab 16** (cần DbContext thật). Break & Fix: bỏ đăng ký ValidationBehavior → 5 test đỏ, API 500.
 
 **Lab 16 — `16-repository-uow-efcore`: "Lưu aggregate xuống DB mà không phá domain"**
 - L: Repository (1 / aggregate root, interface ở Domain, impl ở Infrastructure), Unit of Work (`DbContext`), persistence
