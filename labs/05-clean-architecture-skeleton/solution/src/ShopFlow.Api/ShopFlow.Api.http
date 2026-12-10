@@ -1,0 +1,10 @@
+@host = http://localhost:5090
+
+### Place an order
+POST {{host}}/orders
+Content-Type: application/json
+
+{ "customerEmail": "an@example.com", "lines": [ { "sku": "APP-PRO2", "quantity": 1, "unitPrice": 5000000 } ] }
+
+### Get it (paste the id)
+GET {{host}}/orders/00000000-0000-0000-0000-000000000000
