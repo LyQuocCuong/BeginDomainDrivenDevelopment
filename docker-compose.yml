@@ -1,0 +1,17 @@
+# Local-only infrastructure for the labs (Lab 16+). Demo credentials, never used outside this machine.
+#   docker compose up -d postgres
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: shopflow-postgres
+    environment:
+      POSTGRES_USER: shopflow
+      POSTGRES_PASSWORD: shopflow_dev
+      POSTGRES_DB: shopflow
+    ports:
+      - "5433:5432"   # 5433 on the host to avoid clashing with a locally installed PostgreSQL
+    volumes:
+      - shopflow-pg:/var/lib/postgresql/data
+
+volumes:
+  shopflow-pg:

@@ -313,6 +313,7 @@ Code: solution `ShopFlow` (Clean Architecture) — Module 1 chỉ làm **Domain*
   ignorance, mapping EF Core: `IEntityTypeConfiguration`, owned types/complex types cho VO, value converter cho strongly-typed
   ID, backing field cho collection, constructor private; dispatch domain event khi `SaveChanges`. PostgreSQL bằng Docker.
 - B&F: thêm `public set` "cho EF dễ map" → phá encapsulation; sửa bằng backing field/private ctor.
+- **Đã làm thêm (2026-12-10):** `IUnitOfWork` (Application) + `EfUnitOfWork` (commit → pull event từ ChangeTracker → dispatch) thay cho dispatch thủ công ở từng handler (đây là phần "UoW" dời từ Lab 15, gọi tường minh thay vì behavior); repository port bỏ `SaveChangesAsync` (test convention). Mapping: Money/PriceQuote = complex type (optional + `HasDiscriminator`), `Order.Lines` = complex collection **jsonb** (EF 10), `Cart.Items` = owned table để so sánh; 2 constructor rỗng private (OrderLine, PriceQuote). Test project mới `ShopFlow.Infrastructure.Tests` dùng Testcontainers PostgreSQL 17. Break & Fix: `public set` cho `Order.Status` → 1 test đỏ.
 
 **Lab 17 — `17-read-side-queries`: "Màn hình danh sách đơn chậm vì load cả aggregate"**
 - L: CQRS read side: query không đi qua repository/aggregate; projection `Select` → DTO, `AsNoTracking`, (tuỳ chọn) Dapper;

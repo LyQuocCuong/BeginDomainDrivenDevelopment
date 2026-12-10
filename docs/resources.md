@@ -104,7 +104,7 @@
 - [Handle errors in ASP.NET Core (ProblemDetails, IExceptionHandler)](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/error-handling) *(Lab 19)*
 - [RFC 9457 – Problem Details for HTTP APIs](https://datatracker.ietf.org/doc/html/rfc9457) *(Lab 19)*
 - ⭐ [Integration tests in ASP.NET Core](https://learn.microsoft.com/en-us/aspnet/core/test/integration-tests) *(Lab 20)*
-- [Testcontainers for .NET](https://dotnet.testcontainers.org/) *(Lab 20)*
+- [Testcontainers for .NET](https://dotnet.testcontainers.org/) *(Lab 16, 20)*
 
 ## Design Patterns (Module 3)
 
