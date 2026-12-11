@@ -325,6 +325,7 @@ Code: solution `ShopFlow` (Clean Architecture) — Module 1 chỉ làm **Domain*
 - L: lost update, optimistic vs pessimistic concurrency, version của aggregate, `xmin` (PostgreSQL) / concurrency token
   trong EF Core, `DbUpdateConcurrencyException` → 409, retry hay báo người dùng.
 - B&F: tắt concurrency token → test 2 request song song cùng thành công → tiền hoàn 2 lần.
+- **Đã làm thêm (2026-12-11):** `Order.Refund` (hoàn một phần/toàn bộ, `RefundedAmount`, trạng thái `Refunded`, event `OrderRefunded` → `IPaymentGateway` giả); token = shadow `uint` `IsRowVersion()` → `xmin` (không thêm cột); `EfUnitOfWork` dịch `DbUpdateConcurrencyException` → `ConcurrencyConflictException` (Application), `ConcurrencyConflictBehavior` → 409 `concurrency.conflict`; migration `AddOrderRefunds` có bước data migration. **Break & Fix đổi:** thay vì "tắt token" (sẽ gây PendingModelChangesWarning làm hỏng mọi test) → "ép SaveChanges lại với version mới" (client wins) → 2 test đỏ, tiền hoàn 2 lần.
 
 **Lab 19 — `19-api-layer`: "API trả về cả entity, lộ dữ liệu nội bộ"**
 - L: Presentation layer mỏng (Minimal API endpoint groups), DTO request/response, map `Result` → HTTP (`ProblemDetails`,
