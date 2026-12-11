@@ -1,0 +1,72 @@
+using ShopFlow.Api.Contracts;
+using ShopFlow.Api.Errors;
+using ShopFlow.Application.Abstractions;
+using ShopFlow.Application.Ordering;
+using ShopFlow.Domain.Ordering;
+
+namespace ShopFlow.Api.Endpoints;
+
+/// <summary>
+/// Lab 19 — the presentation layer stays THIN: translate HTTP ⇄ use case, nothing else. No repository, no aggregate,
+/// no business rule here (an architecture test checks it). Every response body is a DTO or a Problem Details.
+/// </summary>
+public static class OrderEndpoints
+{
+    public static RouteGroupBuilder MapOrderEndpoints(this IEndpointRouteBuilder api)
+    {
+        var orders = api.MapGroup("/orders").WithTags("Orders");
+
+        orders.MapPost("/", PlaceOrder);
+        orders.MapGet("/", ListOrders);
+        orders.MapGet("/{id:guid}", GetOrder).WithName(GetOrderRoute);
+        orders.MapPost("/{id:guid}/payments", ConfirmPayment);
+        orders.MapPost("/{id:guid}/cancel", Cancel);
+        orders.MapPost("/{id:guid}/refunds", Refund);
+        return orders;
+    }
+
+    public const string GetOrderRoute = "GetOrder";
+
+    private static async Task<IResult> PlaceOrder(PlaceOrderRequest body, IDispatcher dispatcher, CancellationToken ct)
+    {
+        var command = new PlaceOrderCommand(body.CustomerId,
+            (body.Lines ?? []).Select(l => new PlaceOrderLine(l.Sku, l.Quantity, l.UnitPrice)).ToList(), body.CouponCode);
+
+        var placed = await dispatcher.SendAsync(command, ct);
+        return placed.IsSuccess ? Created(placed.Value) : placed.Error.ToProblem();
+    }
+
+    private static async Task<IResult> ListOrders(Guid? customerId, string? status, int? page, int? pageSize,
+        IDispatcher dispatcher, CancellationToken ct)
+    {
+        var listed = await dispatcher.QueryAsync(new ListOrdersQuery(customerId, status, page ?? 1, pageSize ?? 20), ct);
+        return listed.IsSuccess ? TypedResults.Ok(listed.Value) : listed.Error.ToProblem();
+    }
+
+    private static async Task<IResult> GetOrder(Guid id, IDispatcher dispatcher, CancellationToken ct) =>
+        await dispatcher.QueryAsync(new GetOrderByIdQuery(id), ct) is { } order
+            ? TypedResults.Ok(order)
+            : OrderErrors.NotFound.ToProblem();
+
+    private static async Task<IResult> ConfirmPayment(Guid id, ConfirmPaymentRequest body, IDispatcher dispatcher, CancellationToken ct)
+    {
+        var paid = await dispatcher.SendAsync(new ConfirmPaymentCommand(id, body.AmountReceived), ct);
+        return paid.IsSuccess ? TypedResults.NoContent() : paid.Error.ToProblem();
+    }
+
+    private static async Task<IResult> Cancel(Guid id, IDispatcher dispatcher, CancellationToken ct)
+    {
+        var cancelled = await dispatcher.SendAsync(new CancelOrderCommand(id), ct);
+        return cancelled.IsSuccess ? TypedResults.NoContent() : cancelled.Error.ToProblem();
+    }
+
+    private static async Task<IResult> Refund(Guid id, RefundRequest body, IDispatcher dispatcher, CancellationToken ct)
+    {
+        var refunded = await dispatcher.SendAsync(new RefundOrderCommand(id, body.Amount, body.Reason), ct);
+        return refunded.IsSuccess ? TypedResults.NoContent() : refunded.Error.ToProblem();
+    }
+
+    /// <summary>201 + Location of the new order, built from the route name (no hand-written URL to drift).</summary>
+    internal static IResult Created(Guid id) =>
+        TypedResults.CreatedAtRoute(new CreatedResponse(id), GetOrderRoute, new { id });
+}
