@@ -331,6 +331,7 @@ Code: solution `ShopFlow` (Clean Architecture) — Module 1 chỉ làm **Domain*
 - L: Presentation layer mỏng (Minimal API endpoint groups), DTO request/response, map `Result` → HTTP (`ProblemDetails`,
   RFC 9457), `IExceptionHandler`, không rò rỉ domain; versioning cơ bản.
 - B&F: trả `Order` trực tiếp → JSON vòng lặp/lộ field; lỗi nghiệp vụ trả 500.
+- **Đã làm thêm (2026-12-12):** `Program.cs` chỉ còn composition root + middleware; `Endpoints/` (`MapOrderEndpoints`, `MapCustomerEndpoints`) dưới `MapGroup("/api/v1")`; request contract ở `Api/Contracts`; `ErrorHttpMapping.ToProblem()` (`ValidationProblem`/`Problem` + extension `code`, `type` = `https://docs.shopflow.example/errors/{code}`); `UnexpectedExceptionHandler : IExceptionHandler` (BadHttpRequest → 400, ConcurrencyConflict → 409, còn lại 500 không chi tiết + traceId); `UseStatusCodePages` cho 404 route lạ; `CreatedAtRoute` theo tên route. Project test mới `ShopFlow.Api.Tests` (`WebApplicationFactory`, môi trường `Testing` → adapter in-memory); architecture test `Endpoints_never_touch_aggregates_repositories_or_EF`. B&F đo thật: trả aggregate → 4 test đỏ (JSON có `domainEvents`, `status: 1`, `{"value": …}`). Lỗi nghiệp vụ thành 500 không còn khả thi vì đã dùng Result (Lab 13) → thay bằng "crash lộ connection string" (test `A_crash_is_a_500_problem_that_leaks_nothing`).
 
 **Lab 20 — `20-testing-strategy`: "Không dám refactor vì không có test"**
 - L: test pyramid cho DDD: unit test domain (nhanh, nhiều), test handler (fake repo), integration test API +

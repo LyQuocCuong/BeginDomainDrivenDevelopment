@@ -106,8 +106,9 @@
 - ⭐ [EF Core — Handling concurrency conflicts](https://learn.microsoft.com/en-us/ef/core/saving/concurrency) *(Lab 18)*
 - [Npgsql — Concurrency tokens (xmin)](https://www.npgsql.org/efcore/modeling/concurrency.html) *(Lab 18; kiểm tra 2026-12-11)*
 - [Optimistic Offline Lock](https://martinfowler.com/eaaCatalog/optimisticOfflineLock.html) — Martin Fowler, PoEAA. *(Lab 18; kiểm tra 2026-12-11)*
-- [Handle errors in ASP.NET Core (ProblemDetails, IExceptionHandler)](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/error-handling) *(Lab 19)*
-- [RFC 9457 – Problem Details for HTTP APIs](https://datatracker.ietf.org/doc/html/rfc9457) *(Lab 19)*
+- [Handle errors in ASP.NET Core (ProblemDetails, IExceptionHandler)](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/error-handling) *(Lab 19; kiểm tra 2026-12-12)*
+- [RFC 9457 – Problem Details for HTTP APIs](https://datatracker.ietf.org/doc/html/rfc9457) *(Lab 19; kiểm tra 2026-12-12)*
+- [Minimal API route handlers — route groups, named endpoints](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/minimal-apis/route-handlers) *(Lab 19; kiểm tra 2026-12-12)*
 - ⭐ [Integration tests in ASP.NET Core](https://learn.microsoft.com/en-us/aspnet/core/test/integration-tests) *(Lab 20)*
 - [Testcontainers for .NET](https://dotnet.testcontainers.org/) *(Lab 16, 20)*
 
