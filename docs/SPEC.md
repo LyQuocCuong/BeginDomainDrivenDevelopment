@@ -319,6 +319,7 @@ Code: solution `ShopFlow` (Clean Architecture) — Module 1 chỉ làm **Domain*
 - L: CQRS read side: query không đi qua repository/aggregate; projection `Select` → DTO, `AsNoTracking`, (tuỳ chọn) Dapper;
   read model riêng; pagination.
 - B&F: dùng repository + mapping cho list 1000 đơn → N+1 / quá nhiều cột → đo số query.
+- **Đã làm thêm (2026-12-11):** port `IOrderReadModel` (Application) + `EfOrderReadModel`/`InMemoryOrderReadModel`; `ListOrdersQuery` trả `Result<PagedResult<OrderSummaryDto>>`, offset pagination sắp theo Guid v7 (nhắc keyset ở phần so sánh), validator giới hạn pageSize ≤ 100; `GetOrderById` cũng chuyển sang read model. Không dùng Dapper (chỉ nhắc). Đo bằng `SqlRecorder` (DbCommandInterceptor): 2 SQL/trang, không đọc cột `Lines`, không tracking; convention test `Query_handlers_never_use_repositories`. Break & Fix: N+1 qua repository → 3 test đỏ.
 
 **Lab 18 — `18-optimistic-concurrency`: "Hai nhân viên cùng duyệt hoàn tiền một đơn"**
 - L: lost update, optimistic vs pessimistic concurrency, version của aggregate, `xmin` (PostgreSQL) / concurrency token

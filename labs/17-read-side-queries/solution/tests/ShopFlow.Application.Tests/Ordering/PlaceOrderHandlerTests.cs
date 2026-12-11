@@ -1,0 +1,125 @@
+using Microsoft.Extensions.Time.Testing;
+using ShopFlow.Application.Ordering;
+using ShopFlow.Domain.Common;
+using ShopFlow.Domain.Customers;
+using ShopFlow.Domain.Ordering;
+using ShopFlow.Domain.SharedKernel;
+using ShopFlow.Infrastructure.Persistence;
+using ShopFlow.Application.Tests.TestSupport;
+
+namespace ShopFlow.Application.Tests.Ordering;
+
+public class PlaceOrderHandlerTests
+{
+    private readonly InMemoryOrderRepository _orders = new();
+    private readonly InMemoryCustomerRepository _customers = new();
+    private readonly InMemoryCouponRepository _coupons = InMemoryCouponRepository.WithDemoCoupons();
+    private readonly RecordingDispatcher _events = new();
+    private InMemoryUnitOfWork UnitOfWork() => new(_orders, _customers, new InMemoryCartRepository(), _events);
+    private readonly FakeTimeProvider _clock = new(new DateTimeOffset(2026, 12, 10, 9, 0, 0, TimeSpan.Zero));
+
+    private PlaceOrderHandler Handler() =>
+        new(_orders, _customers, _coupons, new PricingService(), new UnpaidOrdersPolicy(), _clock, UnitOfWork());
+
+    private async Task<Guid> Registered(CustomerTier tier = CustomerTier.Regular)
+    {
+        var customer = Customer.Register("Tran Linh", new Email("linh@example.com"), tier);
+        await _customers.AddAsync(customer);
+        return customer.Id.Value;
+    }
+
+    [Fact]
+    public async Task Placing_an_order_stores_it_awaiting_payment_with_its_price()
+    {
+        var id = (await Handler().HandleAsync(new PlaceOrderCommand(await Registered(), [new PlaceOrderLine("APP-PRO2", 1, 5_000_000m)]))).ShouldSucceed();
+
+        var order = await new GetOrderByIdHandler(new InMemoryOrderReadModel(_orders)).HandleAsync(new GetOrderByIdQuery(id));
+        order.ShouldNotBeNull();
+        order.Status.ShouldBe("AwaitingPayment");
+        order.TotalAmount.ShouldBe(5_000_000m);
+        order.AmountDue.ShouldBe(5_000_000m);       // free shipping, no discount
+        order.Currency.ShouldBe("VND");
+        order.CustomerEmail.ShouldBe("linh@example.com");
+    }
+
+    [Fact]
+    public async Task A_gold_member_with_a_better_coupon_gets_the_coupon_discount()
+    {
+        var id = (await Handler().HandleAsync(new PlaceOrderCommand(await Registered(CustomerTier.Gold),
+            [new PlaceOrderLine("APP-PRO2", 1, 5_000_000m)], "welcome10"))).ShouldSucceed();
+
+        var order = await new GetOrderByIdHandler(new InMemoryOrderReadModel(_orders)).HandleAsync(new GetOrderByIdQuery(id));
+        order!.Discount.ShouldBe(500_000m);
+        order.AmountDue.ShouldBe(4_500_000m);
+    }
+
+    [Fact]
+    public async Task The_use_case_lets_the_domain_reject_an_empty_order() =>
+        (await Handler().HandleAsync(new PlaceOrderCommand(await Registered(), []))).ShouldFailWith(OrderErrors.Empty);
+
+    [Fact]
+    public async Task An_unknown_customer_cannot_order() =>
+        (await Handler().HandleAsync(new PlaceOrderCommand(Guid.CreateVersion7(), [new PlaceOrderLine("APP-PRO2", 1, 1m)])))
+            .ShouldFailWith(CustomerErrors.NotFound);
+
+    [Fact]
+    public async Task An_expired_coupon_is_rejected_by_the_domain() =>
+        (await Handler().HandleAsync(
+            new PlaceOrderCommand(await Registered(), [new PlaceOrderLine("APP-PRO2", 1, 5_000_000m)], "BLACKFRIDAY")))
+            .ShouldFailWith("coupon.expired");
+
+    [Fact]
+    public async Task An_unknown_coupon_is_reported_as_such() =>
+        (await Handler().HandleAsync(
+            new PlaceOrderCommand(await Registered(), [new PlaceOrderLine("APP-PRO2", 1, 5_000_000m)], "NOPE")))
+            .ShouldFailWith("coupon.unknown");
+
+    [Fact]
+    public async Task A_fourth_unpaid_order_is_refused()
+    {
+        var customer = await Registered();
+        for (var i = 0; i < UnpaidOrdersPolicy.MaxUnpaidOrders; i++)
+            await Handler().HandleAsync(new PlaceOrderCommand(customer, [new PlaceOrderLine("CASE-01", 1, 150_000m)]));
+
+        var fourth = await Handler().HandleAsync(new PlaceOrderCommand(customer, [new PlaceOrderLine("CASE-01", 1, 150_000m)]));
+
+        fourth.ShouldFailWith(OrderErrors.TooManyUnpaidOrders);
+        (await _orders.CountAwaitingPaymentAsync(new CustomerId(customer))).ShouldBe(UnpaidOrdersPolicy.MaxUnpaidOrders);
+    }
+
+    [Fact]
+    public async Task Malformed_input_is_still_an_exception_from_the_value_objects() =>
+        await Should.ThrowAsync<DomainException>(async () => await Handler().HandleAsync(
+            new PlaceOrderCommand(await Registered(), [new PlaceOrderLine("APP-PRO2", 0, 5_000_000m)])));
+
+    [Fact]
+    public async Task Confirming_payment_of_an_unknown_order_reports_not_found() =>
+        (await new ConfirmPaymentHandler(_orders, UnitOfWork()).HandleAsync(new ConfirmPaymentCommand(Guid.NewGuid(), 1m)))
+            .ShouldFailWith(OrderErrors.NotFound);
+
+    [Fact]
+    public async Task A_refused_command_is_neither_saved_nor_announced()
+    {
+        var customer = await Registered();
+
+        (await Handler().HandleAsync(new PlaceOrderCommand(customer, [new PlaceOrderLine("GIFT-CARD", 1, 0m)])))
+            .ShouldFailWith(OrderErrors.ZeroTotal);
+
+        (await _orders.CountAwaitingPaymentAsync(new CustomerId(customer))).ShouldBe(0);
+        _events.Dispatched.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task Paying_twice_is_a_conflict_not_a_crash()
+    {
+        var id = (await Handler().HandleAsync(new PlaceOrderCommand(await Registered(), [new PlaceOrderLine("APP-PRO2", 1, 5_000_000m)])))
+            .ShouldSucceed();
+        var pay = new ConfirmPaymentHandler(_orders, UnitOfWork());
+        (await pay.HandleAsync(new ConfirmPaymentCommand(id, 5_000_000m))).ShouldSucceed();
+
+        var again = await pay.HandleAsync(new ConfirmPaymentCommand(id, 5_000_000m));
+
+        again.ShouldFailWith(OrderErrors.NotAwaitingPayment);
+        again.Error.Type.ShouldBe(ErrorType.Conflict);
+    }
+}

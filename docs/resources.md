@@ -100,6 +100,9 @@
 - [EF Core — Complex types](https://learn.microsoft.com/en-us/ef/core/modeling/complex-types) *(Lab 16)*
 - [EF Core — Value conversions](https://learn.microsoft.com/en-us/ef/core/modeling/value-conversions) *(Lab 16)*
 - [EF Core — Backing fields](https://learn.microsoft.com/en-us/ef/core/modeling/backing-field) *(Lab 16)*
+- [EF Core — Tracking vs. No-Tracking Queries](https://learn.microsoft.com/en-us/ef/core/querying/tracking) *(Lab 17; kiểm tra 2026-12-11)*
+- ⭐ [EF Core — Pagination](https://learn.microsoft.com/en-us/ef/core/querying/pagination) — offset vs keyset. *(Lab 17; kiểm tra 2026-12-11)*
+- [EF Core — Efficient querying](https://learn.microsoft.com/en-us/ef/core/performance/efficient-querying) — projection, N+1, tracking. *(Lab 17; kiểm tra 2026-12-11)*
 - ⭐ [EF Core — Handling concurrency conflicts](https://learn.microsoft.com/en-us/ef/core/saving/concurrency) *(Lab 18)*
 - [Handle errors in ASP.NET Core (ProblemDetails, IExceptionHandler)](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/error-handling) *(Lab 19)*
 - [RFC 9457 – Problem Details for HTTP APIs](https://datatracker.ietf.org/doc/html/rfc9457) *(Lab 19)*

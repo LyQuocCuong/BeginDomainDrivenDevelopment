@@ -1,0 +1,55 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using ShopFlow.Application.Abstractions;
+using ShopFlow.Application.Notifications;
+using ShopFlow.Application.Ordering;
+using ShopFlow.Domain.Carts;
+using ShopFlow.Domain.Customers;
+using ShopFlow.Domain.Ordering;
+using ShopFlow.Infrastructure.Catalog;
+using ShopFlow.Infrastructure.Notifications;
+using ShopFlow.Infrastructure.Persistence;
+using ShopFlow.Infrastructure.Persistence.EfCore;
+
+namespace ShopFlow.Infrastructure;
+
+public static class DependencyInjection
+{
+    /// <param name="connectionString">
+    /// PostgreSQL connection string → EF Core repositories (Lab 16). Null → the in-memory adapters of Lab 05–15
+    /// (fast unit tests). Swapping adapters needs no change in Domain or Application: that is the point of ports.
+    /// </param>
+    public static IServiceCollection AddInfrastructure(this IServiceCollection services, string? connectionString = null)
+    {
+        if (connectionString is null)
+        {
+            services.AddSingleton<InMemoryOrderRepository>();
+            services.AddSingleton(InMemoryCustomerRepository.WithDemoCustomers());
+            services.AddSingleton<InMemoryCartRepository>();
+            services.AddSingleton<IOrderRepository>(sp => sp.GetRequiredService<InMemoryOrderRepository>());
+            services.AddSingleton<ICustomerRepository>(sp => sp.GetRequiredService<InMemoryCustomerRepository>());
+            services.AddSingleton<ICartRepository>(sp => sp.GetRequiredService<InMemoryCartRepository>());
+            services.AddScoped<IUnitOfWork, InMemoryUnitOfWork>();
+            services.AddSingleton<IOrderReadModel, InMemoryOrderReadModel>();
+        }
+        else
+        {
+            // Scoped (the default of AddDbContext): one DbContext per request, shared by every repository AND the unit
+            // of work of that request — that sharing is what makes one SaveChanges commit everything.
+            services.AddDbContext<ShopFlowDbContext>(options => options.UseNpgsql(connectionString));
+            services.AddScoped<IUnitOfWork, EfUnitOfWork>();
+            services.AddScoped<IOrderReadModel, EfOrderReadModel>();   // Lab 17: the read side
+            services.AddScoped<IOrderRepository, EfOrderRepository>();
+            services.AddScoped<ICustomerRepository, EfCustomerRepository>();
+            services.AddScoped<ICartRepository, EfCartRepository>();
+        }
+
+        // Reference data and outside services stay in memory for now (coupons → Promotions, prices → Catalog: Module 4).
+        services.AddSingleton<ICouponRepository>(InMemoryCouponRepository.WithDemoCoupons());
+        services.AddSingleton<ICatalogPrices, InMemoryCatalogPrices>();
+        services.AddSingleton<InMemoryEmailSender>();
+        services.AddSingleton<IEmailSender>(sp => sp.GetRequiredService<InMemoryEmailSender>());
+        services.AddSingleton(TimeProvider.System);
+        return services;
+    }
+}
