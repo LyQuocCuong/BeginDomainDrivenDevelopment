@@ -1,0 +1,38 @@
+using ShopFlow.Application.Promotions;
+using ShopFlow.Domain.Customers;
+using ShopFlow.Domain.SharedKernel;
+using ShopFlow.Infrastructure.Persistence;
+
+namespace ShopFlow.Application.Tests.Promotions;
+
+public class GetPromotionAudienceTests
+{
+    private readonly InMemoryCustomerRepository _customers = new();
+
+    private GetPromotionAudienceHandler Handler() => new(new InMemoryCustomerReadModel(_customers));
+
+    private async Task Add(MembershipTier tier, int paidOrders)
+    {
+        var customer = CustomerMother.Unique(tier: tier);
+        for (var i = 0; i < paidOrders; i++) customer.RecordPaidOrder(Money.Vnd(100_000m));
+        await _customers.AddAsync(customer);
+    }
+
+    [Fact]
+    public async Task The_audience_counts_vip_members_and_first_time_buyers()
+    {
+        await Add(MembershipTier.Gold, 4);       // VIP
+        await Add(MembershipTier.Platinum, 0);   // VIP and first-time: counted once
+        await Add(MembershipTier.Regular, 0);    // first-time
+        await Add(MembershipTier.Silver, 1);     // neither
+        await Add(MembershipTier.Regular, 2);    // neither
+
+        var audience = (await Handler().HandleAsync(new GetPromotionAudienceQuery("welcome-vip"))).ShouldSucceed();
+
+        audience.ShouldBe(new PromotionAudienceDto("WELCOME-VIP", "(VIP member OR first-time buyer)", 3));
+    }
+
+    [Fact]
+    public async Task An_unknown_promotion_is_not_found() =>
+        (await Handler().HandleAsync(new GetPromotionAudienceQuery("BLACK-FRIDAY"))).ShouldFailWith("promotion.not_found");
+}

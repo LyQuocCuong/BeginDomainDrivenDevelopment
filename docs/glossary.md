@@ -70,6 +70,9 @@
 | Test double · Fake ở port | Thứ thay thế dependency thật · repository in-memory viết tay thay vì giả DB | 20 |
 | Object Mother | Lớp trả về vài đối tượng mẫu có tên (`CustomerMother.Linh()`) | 20 |
 | Testcontainers | Thư viện chạy DB thật trong container dùng-một-lần cho test | 16, 20 |
+| Specification | Object đóng gói một luật "candidate có thoả không" (`IsSatisfiedBy`); dùng cho validation, selection (query), building to order (Evans & Fowler). Viết bằng `Expression` để EF dịch sang SQL | 23 |
+| Composite (Specification) | Ghép luật nhỏ (lá) thành cây bằng nút And / Or / Not; client dùng lá và cây như nhau | 23 |
+| Chain of Responsibility | Chuỗi handler; mỗi handler làm phần của mình rồi TỰ quyết định chuyển tiếp hay dừng. Khác Pipeline (vòng lặp chạy mọi bước) và rules engine (luật là dữ liệu + priority) | 24 |
 
 ## 2. Ubiquitous Language của ShopFlow
 
@@ -88,4 +91,8 @@
 | Price List Entry · List Price · Sale Price · Bulky Surcharge | Pricing | Giá niêm yết, giá khuyến mãi, phụ phí cồng kềnh | — |
 | Product (Catalog) | Catalog | Nội dung hiển thị: tên, mô tả, thương hiệu, đã đăng bán | — |
 | Promotion · Coupon · Redeem | Promotions | Chương trình khuyến mãi, mã giảm giá, dùng mã | — |
+| VIP Member · First-time Buyer | Promotions | VIP = hạng Gold trở lên; mua lần đầu = chưa có đơn nào **đã thanh toán** (`PaidOrders == 0`) (Lab 23) | "khách xịn", "khách mới đăng ký" |
+| Percent-off Coupon · Amount-off Coupon | Promotions | Coupon giảm % / trừ một số tiền. Tối đa **một coupon mỗi loại** cho một đơn (Lab 24) | voucher (mơ hồ) |
+| Discount Order | Pricing | Thứ tự áp giảm giá do kế toán chốt (Lab 24): kiểm coupon → giảm theo hạng → 1 khuyến mãi tốt nhất → coupon % → coupon trừ tiền → trần; mỗi % tính trên **phần còn lại** | "giảm hết một lượt" |
+| Discount Cap | Pricing | Tổng giảm giá ≤ **50%** giá trị hàng (subtotal); hoá đơn vẫn ghi từng dòng giảm, kèm "capped at 50%" (Lab 24) | — |
 | Loyalty Points · Membership Tier · Earn · Claw back | Loyalty | Điểm thưởng, hạng thành viên, cộng điểm, thu hồi điểm | — |

@@ -392,6 +392,12 @@ Code: solution `ShopFlow` (Clean Architecture) — Module 1 chỉ làm **Domain*
 - So sánh: **Chain of Responsibility** (mỗi handler quyết định xử lý/chuyển tiếp) vs **Pipeline** (mọi bước đều chạy,
   có thứ tự) vs rules engine tự viết (danh sách rule + priority + stop flag); trần giảm giá 50%, không áp 2 coupon cùng loại.
 - B&F: đổi thứ tự áp (giảm % trước rồi giảm tiền vs ngược lại) → tổng tiền khác → test bắt được; ghi luật thứ tự vào UL.
+- **Đã làm thêm (2026-12-12):** `Coupon` có `CouponKind` (PercentOff / AmountOff, `Coupon.AmountOffCoupon`, demo `GIAM100K`).
+  `DiscountChain.Standard` trong Domain (handler bất biến sau khi link, `DiscountState` record bất biến, `CappedFrom` giữ dòng gốc
+  cho hoá đơn); giảm giá giờ **cộng dồn** — 5 test "best-of" cũ đổi kỳ vọng. Pipeline + rules engine (priority, `StopAfter`) chỉ ở
+  `Domain.Tests` làm mô hình so sánh; contract test 10 dòng × 3 thiết kế. `CheckoutCartCommand`/API thêm `CouponCodes` (optional,
+  gộp với `CouponCode`, tối đa 5). B&F: (1) đổi chỗ coupon % / trừ tiền → 330.500 thành 320.500; (2) đổi priority ở rules engine;
+  (3) thêm — cột `DiscountReason` varchar(100) quá ngắn cho lý do cộng dồn → `22001` (migration `WidenDiscountReason` → 250).
 
 **Lab 25 — `25-decorator-cross-cutting`: "Muốn cache, retry, log mà không đụng vào domain"**
 - L: **Decorator** quanh repository/port (`CachedProductCatalog`, `RetryingPaymentGateway`, `LoggingCommandHandler`),

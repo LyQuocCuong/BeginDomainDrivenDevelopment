@@ -127,7 +127,9 @@
 - [Ardalis.SmartEnum (GitHub)](https://github.com/ardalis/SmartEnum) — **9.0.0 là bản MIT cuối**, các bản sau chuyển license thương mại (NimbleTools); lab chỉ tham khảo, không dùng package. *(Lab 22; kiểm tra 2026-12-12)*
 - ⭐ [Specifications (Evans & Fowler, PDF)](https://martinfowler.com/apsupp/spec.pdf) *(Lab 23; kiểm tra 2026-12-12)*
 - [refactoring.guru — Composite](https://refactoring.guru/design-patterns/composite) *(Lab 23; kiểm tra 2026-12-12)*
-- [refactoring.guru — Chain of Responsibility](https://refactoring.guru/design-patterns/chain-of-responsibility) *(Lab 24)*
+- ⭐ [refactoring.guru — Chain of Responsibility](https://refactoring.guru/design-patterns/chain-of-responsibility) *(Lab 24; kiểm tra 2026-12-12)*
+- [Rules Engine — Martin Fowler (bliki, 2009)](https://martinfowler.com/bliki/RulesEngine.html) — production rule system, chaining khó debug, "business tự viết luật" hiếm khi thành. *(Lab 24; kiểm tra 2026-12-12)*
+- ⭐ [ASP.NET Core Middleware — Microsoft Learn](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/middleware/) — chain thật trong .NET: `next`, short-circuit / terminal middleware, thứ tự. *(Lab 24; kiểm tra 2026-12-12)*
 - [refactoring.guru — Decorator](https://refactoring.guru/design-patterns/decorator) *(Lab 25)*
 - [Scrutor (GitHub)](https://github.com/khellang/Scrutor) *(Lab 25)*
 - [refactoring.guru — Visitor and Double Dispatch](https://refactoring.guru/design-patterns/visitor-double-dispatch) *(Lab 26)*
