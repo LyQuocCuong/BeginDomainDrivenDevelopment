@@ -49,6 +49,27 @@
 | Raise · Dispatch (domain event) | Aggregate ghi lại event · application phát tới handler sau khi lưu | 12 |
 | Integration Event | Event vượt ranh giới service qua broker, là hợp đồng có version | 12, 28 |
 | Result pattern · Error code | Lỗi dự kiến trả về như giá trị (`Result`) với mã ổn định (`order.not_paid`) | 13 |
+| CQS · CQRS | Method hoặc đổi trạng thái hoặc trả dữ liệu · tách hẳn mô hình ghi (command → aggregate) và mô hình đọc (query → DTO) | 14, 17 |
+| Use case · Command/Query handler | Một hành động của người dùng = một class handler (`PlaceOrderHandler`) | 14 |
+| Mediator · Dispatcher | Đối tượng trung gian chuyển command/query tới handler; ShopFlow tự viết `IDispatcher` (không MediatR) | 14 |
+| Pipeline behavior | Lớp bọc quanh mọi handler (logging, validation, concurrency) — Decorator / Chain of Responsibility | 15, 25 |
+| Input validation · Business rule | Kiểm định dạng request (FluentValidation, trước handler) · luật nghiệp vụ (trong aggregate) | 15 |
+| Repository | Ảo giác "collection trong bộ nhớ" của aggregate root; port ở Domain, không có Save | 16 |
+| Unit of Work | Gom mọi thay đổi trong một use case thành một transaction (`IUnitOfWork.SaveChangesAsync`) | 16 |
+| Complex type · Owned type · JSON column | Cách EF Core map value object: cột phẳng · bảng/cột của chủ sở hữu · jsonb | 16 |
+| Migration | Lịch sử thay đổi schema có version, áp cùng một cách ở dev, test, production | 16 |
+| Read model · Projection | Dữ liệu dạng màn hình cần · `Select` chỉ các cột cần, không dựng aggregate | 17 |
+| N+1 query · AsNoTracking | 1 query danh sách + N query chi tiết · đọc không theo dõi thay đổi | 17 |
+| Offset / Keyset pagination | `Skip/Take` (dễ, chậm dần ở trang sâu) · "sau Id X" (ổn định, nhanh) | 17 |
+| Lost update | Hai giao dịch đọc cùng bản, bản ghi sau đè bản trước | 18 |
+| Optimistic / Pessimistic concurrency | Kiểm version khi ghi, xung đột → báo lỗi · khoá khi đọc | 18 |
+| Concurrency token · `xmin` | Cột version EF đưa vào `WHERE` khi UPDATE · cột hệ thống của PostgreSQL dùng làm version | 18 |
+| Presentation layer · Contract | Lớp dịch HTTP ⇄ use case · request/response công khai, có version, tách khỏi command | 19 |
+| Problem Details (RFC 9457) | Định dạng lỗi chuẩn `application/problem+json`: type, title, status, detail + extension | 19 |
+| Test pyramid | Nhiều unit test nhanh ở đáy, ít test integration/E2E ở đỉnh | 20 |
+| Test double · Fake ở port | Thứ thay thế dependency thật · repository in-memory viết tay thay vì giả DB | 20 |
+| Object Mother | Lớp trả về vài đối tượng mẫu có tên (`CustomerMother.Linh()`) | 20 |
+| Testcontainers | Thư viện chạy DB thật trong container dùng-một-lần cho test | 16, 20 |
 
 ## 2. Ubiquitous Language của ShopFlow
 

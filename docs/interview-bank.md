@@ -65,3 +65,38 @@
 | 13 | Mã lỗi để làm gì khi đã có message? |
 | 13 | Invariant bị vi phạm thì throw hay Result? |
 | 13 | Ánh xạ lỗi domain sang HTTP ở đâu? |
+| 14 | CQRS là gì? Khác CQS thế nào? |
+| 14 | Khi nào KHÔNG nên dùng CQRS? |
+| 14 | Mediator/dispatcher mang lại gì? Nhược điểm? |
+| 14 | Command nên trả về gì? |
+| 14 | Bạn còn dùng MediatR không? |
+| 15 | Pipeline behavior là gì? Liên quan pattern nào? |
+| 15 | Validation đặt ở đâu trong Clean Architecture + DDD? |
+| 15 | Thứ tự behavior có quan trọng không? |
+| 15 | Làm sao tránh viết luật format hai lần (validator và VO)? |
+| 15 | Lỗi validation trả về như thế nào? |
+| 16 | Repository trong DDD khác DAO / generic repository thế nào? |
+| 16 | DbContext đã là Repository + UoW, sao còn bọc? |
+| 16 | Map value object bằng EF Core thế nào? |
+| 16 | Khi nào dispatch domain event? |
+| 16 | DbContext nên có lifetime gì? |
+| 17 | Query trong CQRS có nên dùng repository và aggregate không? |
+| 17 | N+1 là gì, phát hiện và sửa thế nào? |
+| 17 | `AsNoTracking` làm gì, khi nào dùng? |
+| 17 | Offset hay keyset pagination? |
+| 17 | Read model có phải là bảng riêng không? |
+| 18 | Lost update là gì? Aggregate có tự chống được không? |
+| 18 | Optimistic concurrency trong EF Core hoạt động thế nào? |
+| 18 | Bắt được DbUpdateConcurrencyException rồi làm gì? |
+| 18 | Version thuộc về đâu trong DDD? |
+| 18 | Khi nào chọn pessimistic lock? |
+| 19 | Có nên trả entity/aggregate trực tiếp từ API? |
+| 19 | Problem Details là gì? Vì sao dùng? |
+| 19 | Xử lý exception toàn cục trong ASP.NET Core thế nào? |
+| 19 | Versioning API thế nào? |
+| 19 | Presentation layer trong Clean Architecture chứa gì? |
+| 20 | Bạn test một ứng dụng DDD thế nào? |
+| 20 | Có nên dùng EF Core InMemory provider cho test? |
+| 20 | Object Mother vs Test Data Builder? |
+| 20 | Có nên mock aggregate trong unit test? |
+| 20 | Làm sao để test integration không làm chậm vòng phát triển? |

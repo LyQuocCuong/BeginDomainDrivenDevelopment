@@ -4,8 +4,10 @@
 
 ## Trạng thái hiện tại
 
-- **Giai đoạn:** Module 0 (Lab 00–04) và Module 1 (Lab 05–13) đã soạn xong: code start/solution, README, QUIZ, Confluence — 2026-12-10.
-- **Bước tiếp theo:** soạn Module 2 (Lab 14–20) — start Lab 14 = solution Lab 13 (186 test xanh) + TODO.
+- **Giai đoạn:** Module 0 (Lab 00–04), Module 1 (Lab 05–13) và **Module 2 (Lab 14–20)** đã soạn xong: code start/solution,
+  README, QUIZ, Confluence — Module 2 xong 2026-12-12.
+- **Bước tiếp theo:** soạn Module 3 (Lab 21–26, Design Patterns × DDD, README có mục ⚖️ So sánh phương án) — start Lab 21 =
+  solution Lab 20 (298 test xanh, cần Docker cho 27 test integration) + TODO.
 
 ## Bảng tiến độ
 
@@ -25,13 +27,13 @@
 | 11 | Factories | 🟨 |
 | 12 | Domain Events | 🟨 |
 | 13 | Errors & Result pattern | 🟨 |
-| 14 | CQRS & use cases | ⬜ |
-| 15 | Pipeline behaviors | ⬜ |
-| 16 | Repository & UoW với EF Core | ⬜ |
-| 17 | Read side queries | ⬜ |
-| 18 | Optimistic concurrency | ⬜ |
-| 19 | API layer | ⬜ |
-| 20 | Testing strategy | ⬜ |
+| 14 | CQRS & use cases | 🟨 |
+| 15 | Pipeline behaviors | 🟨 |
+| 16 | Repository & UoW với EF Core | 🟨 |
+| 17 | Read side queries | 🟨 |
+| 18 | Optimistic concurrency | 🟨 |
+| 19 | API layer | 🟨 |
+| 20 | Testing strategy | 🟨 |
 | 21 | State Pattern vs State Machine | ⬜ |
 | 22 | Strategy & Smart Enum | ⬜ |
 | 23 | Specification + Composite | ⬜ |
@@ -71,7 +73,7 @@ Confluence — 1 trang con / module (tạo sau khi implement xong module):
 |---|---|---|
 | 0 | 00–04 | `222625794` "DDD Module 0 – Why DDD & Strategic Design" (https://henryit.atlassian.net/wiki/spaces/TECH/pages/222625794) |
 | 1 | 05–13 | `222691330` "DDD Module 1 – Tactical DDD & Clean Architecture" (https://henryit.atlassian.net/wiki/spaces/TECH/pages/222691330) |
-| 2 | 14–20 | _(chưa tạo)_ |
+| 2 | 14–20 | `223150082` "DDD Module 2 – Application Layer, Persistence & API" (https://henryit.atlassian.net/wiki/spaces/TECH/pages/223150082) |
 | 3 | 21–26 | _(chưa tạo)_ |
 | 4 | 27–31 | _(chưa tạo)_ |
 | 5 | 32–36 | _(chưa tạo)_ |
@@ -81,7 +83,8 @@ Confluence — 1 trang con / module (tạo sau khi implement xong module):
 | Package | Version |
 |---|---|
 | .NET SDK (global.json) | 10.0.100, rollForward latestFeature (máy: 10.0.400) |
-| Microsoft.EntityFrameworkCore / .Sqlite / .Design | 10.0.16 |
+| Microsoft.EntityFrameworkCore / .Sqlite / .Design / .Relational | 10.0.16 (Relational tham chiếu trực tiếp ở Infrastructure — Npgsql 10.0.4 kéo Relational 10.0.15 gây lỗi load) |
+| dotnet-ef (local tool, `dotnet-tools.json` gốc repo) | 10.0.16 — chạy `dotnet tool run dotnet-ef …` |
 | Npgsql.EntityFrameworkCore.PostgreSQL | 10.0.4 |
 | Microsoft.AspNetCore.Mvc.Testing / OpenApi | 10.0.16 |
 | Microsoft.Extensions.DependencyInjection (+ .Abstractions, Logging.Abstractions) | 10.0.16 |
@@ -95,7 +98,7 @@ Confluence — 1 trang con / module (tạo sau khi implement xong module):
 | Stateless | 5.21.0 |
 | Ardalis.SmartEnum | 9.0.0 |
 | Scrutor | 7.0.0 |
-| Testcontainers.PostgreSQL | 4.17.0 |
+| Testcontainers.PostgreSQL | 4.17.0 (image `postgres:17-alpine`; Ryuk `testcontainers/ryuk:0.14.0`) |
 | Marten | 9.64.0 |
 | WolverineFx | 6.68.1 |
 
@@ -110,8 +113,15 @@ Confluence — 1 trang con / module (tạo sau khi implement xong module):
 | 2026-12-10 | Module 0 là các mini-solution độc lập (mỗi lab một `.slnx`); code "tiến hoá liên tục" (start N ≈ solution N-1) bắt đầu từ Lab 05. Lab 02 thêm event catalog + test đặt tên event; Lab 03 dùng namespace làm context + NetArchTest; Lab 04 tách project thật (Contracts/OHS, ACL `PayGate.Sdk`). |
 | 2026-12-10 | Module 1: codebase `ShopFlow.*` 4 project + 3 test project, tiến hoá từ Lab 05. `start/` = solution của lab đó với phần mới bị stub (`NotImplementedException("TODO Lab NN")` hoặc throw thay vì return), test giữ nguyên → đỏ. Break & Fix của mỗi lab được chạy thử trên bản copy trước khi viết README. |
 | 2026-12-10 | Lab 12 phát domain event **sau** khi lưu thành công (Khorikov), dispatcher reflection tự viết; Lab 16 giữ nguyên thứ tự "lưu rồi phát", Lab 28 thêm Outbox. Lab 13: lỗi dự kiến = `Result`/`Error(Code, Message, ErrorType)`; VO vẫn throw cho input sai định dạng (Lab 15 validate trước). |
+| 2026-12-12 | **Module 2 (Lab 14–20):** dispatcher tự viết + quét handler (Lab 14); pipeline behavior Logging → Validation (FluentValidation, validator dùng lại luật VO) → ConcurrencyConflict (Lab 15, 18). Lab 16: repository **không có Save**, `IUnitOfWork` ở Application, `EfUnitOfWork` commit rồi mới dispatch event; `Money` = complex type, `Order.Lines` = complex collection jsonb, `PriceQuote?` = optional complex type có discriminator; domain chỉ nhượng bộ constructor private không tham số (`OrderLine`, `PriceQuote`). Lab 17: read side `IOrderReadModel` (AsNoTracking + projection, 2 SQL/trang), offset paging theo Guid v7. Lab 18: token `xmin` (shadow `uint` `IsRowVersion()`), conflict → 409 `concurrency.conflict`. Lab 19: endpoint group `/api/v1`, RFC 9457 Problem Details cho Result/exception/status code. Lab 20: `ShopFlow.TestKit`, `PostgresApi` (WebApplicationFactory + Testcontainers), trait `Category=Integration`. |
+| 2026-12-12 | Break & Fix đổi so với SPEC (ghi ở "Đã làm thêm" của SPEC): Lab 18 "client wins re-save" thay cho "tắt token"; Lab 19 "crash lộ connection string" thay cho "lỗi nghiệp vụ thành 500"; Lab 20 "filter không dịch được SQL" thay cho "EF InMemory provider" (package này bị cấm bởi convention test). |
+| 2026-12-12 | Postgres local: `docker-compose.yml` gốc repo (`shopflow-postgres`, cổng 5433, user/password demo `shopflow`/`shopflow_dev`); API migrate tự động chỉ trong Development; test luôn dùng Testcontainers (không đụng DB local). |
 | 2026-12-09 | DB: Lab 00 legacy dùng SQLite (không cần Docker); từ Lab 16 dùng PostgreSQL trong Docker (Rancher Desktop của người học). |
 
 ## Việc còn mở
 
 - [x] Docker daemon: `check-env.ps1` ngày 2026-12-10 thấy server 29.9.2 đang chạy (cần lại từ Lab 16).
+- [ ] Rancher Desktop không tự bật sau khi khởi động lại máy → trước khi chạy test integration (Lab 16+) phải mở Rancher Desktop
+  (`%LOCALAPPDATA%\Programs\Rancher Desktop\Rancher Desktop.exe`), chờ ~15 s.
+- [ ] Cảnh báo `xUnit1051` (nên truyền `TestContext.Current.CancellationToken`) có từ Lab 14 trong Application.Tests — không ảnh
+  hưởng kết quả; có thể dọn ở Module 3.
