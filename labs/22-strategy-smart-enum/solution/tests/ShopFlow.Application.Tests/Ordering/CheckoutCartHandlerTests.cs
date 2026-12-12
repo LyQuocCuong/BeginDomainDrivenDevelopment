@@ -1,0 +1,108 @@
+using Microsoft.Extensions.Time.Testing;
+using ShopFlow.Application.Ordering;
+using ShopFlow.Domain.Carts;
+using ShopFlow.Domain.Common;
+using ShopFlow.Domain.Customers;
+using ShopFlow.Domain.Ordering;
+using ShopFlow.Domain.SharedKernel;
+using ShopFlow.Infrastructure.Catalog;
+using ShopFlow.Infrastructure.Persistence;
+using ShopFlow.Application.Tests.TestSupport;
+
+namespace ShopFlow.Application.Tests.Ordering;
+
+public class CheckoutCartHandlerTests
+{
+    private readonly InMemoryCartRepository _carts = new();
+    private readonly InMemoryCustomerRepository _customers = new();
+    private readonly InMemoryCatalogPrices _catalog = new();
+    private readonly InMemoryOrderRepository _orders = new();
+
+    private CheckoutCartHandler Handler() => new(_carts, _customers, _catalog, InMemoryCouponRepository.WithDemoCoupons(),
+        _orders, new PricingService(), Carriers.AsRegistered(), new UnpaidOrdersPolicy(), new FakeTimeProvider(new DateTimeOffset(2026, 12, 10, 9, 0, 0, TimeSpan.Zero)),
+        new InMemoryUnitOfWork(_orders, _customers, _carts, new RecordingDispatcher()));
+
+    private async Task<Guid> CustomerWithCart(params string[] skus)
+    {
+        var customer = CustomerMother.Linh();
+        await _customers.AddAsync(customer);
+        var cart = Cart.StartFor(customer.Id);
+        foreach (var sku in skus)
+            cart.AddItem(new Sku(sku), new Quantity(1));
+        await _carts.AddAsync(cart);
+        return customer.Id.Value;
+    }
+
+    [Fact]
+    public async Task Checkout_prices_the_order_from_the_catalog_not_from_the_client()
+    {
+        var customer = await CustomerWithCart("APP-PRO2");
+        _catalog.SetPrice(new Sku("APP-PRO2"), Money.Vnd(4_800_000m));   // price changed since it was added
+
+        var id = (await Handler().HandleAsync(new CheckoutCartCommand(customer))).ShouldSucceed();
+
+        var order = await new GetOrderByIdHandler(new InMemoryOrderReadModel(_orders)).HandleAsync(new GetOrderByIdQuery(id));
+        order!.Status.ShouldBe("AwaitingPayment");
+        order.TotalAmount.ShouldBe(4_800_000m);
+    }
+
+    [Fact]
+    public async Task A_discontinued_product_stops_the_checkout()
+    {
+        var customer = await CustomerWithCart("IP16-128", "CASE-01");
+        _catalog.Discontinue(new Sku("CASE-01"));
+
+        (await Handler().HandleAsync(new CheckoutCartCommand(customer))).ShouldFailWith("product.not_sold");
+    }
+
+    [Fact]
+    public async Task A_customer_without_a_cart_cannot_check_out()
+    {
+        var customer = CustomerMother.An();
+        await _customers.AddAsync(customer);
+
+        (await Handler().HandleAsync(new CheckoutCartCommand(customer.Id.Value))).ShouldFailWith(CartErrors.Empty);
+    }
+
+    // Lab 22 — the carrier is chosen by code, the strategy found by the keyed-DI factory.
+
+    [Theory]
+    [InlineData(null, null, 0)]                 // default: EcoPost, city — free from 500.000 đ
+    [InlineData("fastlane", "Remote", 90_000)]
+    [InlineData("CityNow", "urban", 70_000)]    // codes and zones are case-insensitive
+    public async Task The_chosen_carrier_prices_the_shipping(string? carrier, string? zone, decimal expectedFee)
+    {
+        var customer = await CustomerWithCart("APP-PRO2");
+        _catalog.SetPrice(new Sku("APP-PRO2"), Money.Vnd(4_800_000m));
+
+        var id = (await Handler().HandleAsync(new CheckoutCartCommand(customer, Carrier: carrier, Zone: zone))).ShouldSucceed();
+
+        (await _orders.GetAsync(new OrderId(id)))!.Price!.ShippingFee.ShouldBe(Money.Vnd(expectedFee));
+    }
+
+    [Fact]
+    public async Task An_unknown_carrier_is_refused_before_anything_is_saved()
+    {
+        var customer = await CustomerWithCart("APP-PRO2");
+
+        (await Handler().HandleAsync(new CheckoutCartCommand(customer, Carrier: "pigeon"))).ShouldFailWith("shipping.unknown_carrier");
+        (await _orders.CountAwaitingPaymentAsync(new CustomerId(customer))).ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task Same_day_delivery_is_refused_outside_the_city()
+    {
+        var customer = await CustomerWithCart("APP-PRO2");
+
+        (await Handler().HandleAsync(new CheckoutCartCommand(customer, Carrier: "citynow", Zone: "Remote")))
+            .ShouldFailWith("shipping.zone_not_served");
+    }
+
+    [Theory]
+    [InlineData("Remote", true)]
+    [InlineData("suburban", true)]
+    [InlineData("Moon", false)]
+    [InlineData("7", false)]
+    public void The_validator_accepts_only_known_zones(string zone, bool valid) =>
+        new CheckoutCartCommandValidator().Validate(new CheckoutCartCommand(Guid.NewGuid(), Zone: zone)).IsValid.ShouldBe(valid);
+}

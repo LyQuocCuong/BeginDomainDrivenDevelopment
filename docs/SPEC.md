@@ -364,6 +364,13 @@ Code: solution `ShopFlow` (Clean Architecture) — Module 1 chỉ làm **Domain*
   **Smart Enum / Enumeration class** (`MembershipTier.Gold.DiscountRate`, behavior gắn với giá trị) — tự viết + Ardalis.SmartEnum;
   khi nào Strategy thuộc Domain, khi nào thuộc Infrastructure.
 - B&F: thêm hãng mới phải sửa 4 chỗ switch → vi phạm Open/Closed.
+- **Đã làm thêm (2026-12-12):** hãng hư cấu **EcoPost** (mọi vùng, miễn phí từ ngưỡng của hạng), **FastLane** (express, Gold+
+  giảm 50%), **CityNow** (trong ngày, chỉ Urban); `ShippingZone` vẫn là enum (chỉ là nhãn). `CustomerTier` → **`MembershipTier`**
+  (thêm Platinum 8%, luôn free ship tiết kiệm, điểm ×3; Gold điểm ×2) trên `Enumeration<TSelf>` **tự viết** — **không dùng
+  Ardalis.SmartEnum** vì các bản sau 9.0.0 chuyển license thương mại (chỉ so sánh trong README). Strategy ở Domain, factory
+  `ShippingCarriers` ở Application dùng keyed DI; `CheckoutCartCommand`/API checkout nhận `Carrier`, `Zone`. Contract test bảng giá
+  14 dòng cho thiết kế switch và strategy; convention test "mọi strategy đã đăng ký". B&F: (1) switch quên nhánh `Days` → exception
+  lúc chạy; (2) thêm `BulkyGoShipping` quên DI → 2 test đỏ chỉ đích danh.
 
 **Lab 23 — `23-specification-composite`: "Điều kiện khuyến mãi: đơn > 500k VÀ (khách VIP HOẶC mua lần đầu)"**
 - L: Specification pattern (Evans & Fowler): validation, selection (query), building-to-order; **Composite**

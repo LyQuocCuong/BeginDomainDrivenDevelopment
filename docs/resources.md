@@ -70,7 +70,8 @@
 - [Design a microservice domain model](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/microservice-domain-model) *(Lab 07, 08)*
 - [Seedwork (base classes & interfaces)](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/seedwork-domain-model-base-classes-interfaces) *(Lab 07)*
 - ⭐ [Implement value objects](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/implement-value-objects) *(Lab 06, 16)*
-- ⭐ [Use enumeration classes instead of enum types](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/enumeration-classes-over-enum-types) *(Lab 22)*
+- ⭐ [Use enumeration classes instead of enum types](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/enumeration-classes-over-enum-types) *(Lab 22; kiểm tra 2026-12-12)*
+- [Dependency injection — Keyed services](https://learn.microsoft.com/en-us/dotnet/core/extensions/dependency-injection/overview) — `AddKeyedSingleton`, `[FromKeyedServices]`; từ .NET 10 `GetKeyedService(AnyKey)` ném lỗi. *(Lab 22; kiểm tra 2026-12-12)*
 - [Validations in the domain model layer](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/domain-model-layer-validations) *(Lab 13, 15)*
 - ⭐ [Domain events: design and implementation](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/domain-events-design-implementation) *(Lab 12)*
 - [Design the infrastructure persistence layer](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/infrastructure-persistence-layer-design) *(Lab 16)*
@@ -120,9 +121,9 @@
 - [refactoring.guru — State](https://refactoring.guru/design-patterns/state) *(Lab 21; kiểm tra 2026-12-12)*
 - ⭐ [Stateless (GitHub)](https://github.com/dotnet-state-machine/stateless) — Apache-2.0, bản 5.21.0. *(Lab 21; kiểm tra 2026-12-12)*
 - [Mermaid — State diagrams](https://mermaid.js.org/syntax/stateDiagram.html) *(Lab 21; kiểm tra 2026-12-12)*
-- [refactoring.guru — Strategy](https://refactoring.guru/design-patterns/strategy) *(Lab 22)*
+- [refactoring.guru — Strategy](https://refactoring.guru/design-patterns/strategy) *(Lab 22; kiểm tra 2026-12-12)*
 - [refactoring.guru — Factory Method](https://refactoring.guru/design-patterns/factory-method) *(Lab 11, 22)*
-- [Ardalis.SmartEnum (GitHub)](https://github.com/ardalis/SmartEnum) *(Lab 22)*
+- [Ardalis.SmartEnum (GitHub)](https://github.com/ardalis/SmartEnum) — **9.0.0 là bản MIT cuối**, các bản sau chuyển license thương mại (NimbleTools); lab chỉ tham khảo, không dùng package. *(Lab 22; kiểm tra 2026-12-12)*
 - ⭐ [Specifications (Evans & Fowler, PDF)](https://martinfowler.com/apsupp/spec.pdf) *(Lab 23)*
 - [refactoring.guru — Composite](https://refactoring.guru/design-patterns/composite) *(Lab 23)*
 - [refactoring.guru — Chain of Responsibility](https://refactoring.guru/design-patterns/chain-of-responsibility) *(Lab 24)*
