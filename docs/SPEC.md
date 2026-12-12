@@ -349,6 +349,15 @@ Code: solution `ShopFlow` (Clean Architecture) — Module 1 chỉ làm **Domain*
   khôi phục state object), test bảng transition, vẽ sơ đồ trạng thái.
 - Kết luận dạng bảng: số trạng thái, hành vi khác nhau theo trạng thái hay chỉ là luật chuyển, cần sơ đồ cho BA, persistence.
 - B&F: thêm `ReturnRequested` vào cách (1) quên một nhánh switch → test bảng transition bắt được.
+- **Đã làm thêm (2026-12-12):** 10 trạng thái — **không có `Placed` riêng** (`Place()` dẫn thẳng tới `AwaitingPayment` như từ
+  Lab 08): Draft, AwaitingPayment, Paid, Packed, Shipped, Delivered, ReturnRequested, Returned, Refunded, Cancelled; 11 trigger
+  (`OrderTrigger`, gồm `RefundPartially` self-transition và `RefundInFull`). **Production chọn cách (4)**: `OrderLifecycle`
+  (bảng thuần domain, `CanFire`/`Next`/`PermittedTriggers`/`IsFinal`/`ToMermaid`); `Order` hỏi bảng, `Move` là nơi duy nhất ghi
+  `Status`; Ship giờ cần Packed (`order.not_packed`); hoàn tiền sau khi giao phải qua luồng trả hàng. Ba cách còn lại (switch,
+  State Pattern 12 class, Stateless có `PermitIf` + `UmlDotGraph`) nằm trong `tests/ShopFlow.Domain.Tests/Ordering/Lifecycle/`;
+  cả 4 qua cùng contract test 110 cặp với bảng BA `ApprovedLifecycle` (viết độc lập). `docs/order-lifecycle.md` (trong
+  solution) sinh từ `ToMermaid()`, có test chống lệch. Chưa thêm command/endpoint cho Pack/Deliver/Return (chỉ domain). B&F thêm
+  kịch bản 2: xoá một dòng bảng → 3 test đỏ.
 
 **Lab 22 — `22-strategy-smart-enum`: "Phí ship theo hãng/vùng; hạng thành viên có quyền lợi riêng"**
 - So sánh: if/else; **Strategy + Factory** (`IShippingFeeStrategy` theo carrier, chọn qua DI keyed services);

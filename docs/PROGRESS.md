@@ -34,7 +34,7 @@
 | 18 | Optimistic concurrency | 🟨 |
 | 19 | API layer | 🟨 |
 | 20 | Testing strategy | 🟨 |
-| 21 | State Pattern vs State Machine | ⬜ |
+| 21 | State Pattern vs State Machine | 🟨 |
 | 22 | Strategy & Smart Enum | ⬜ |
 | 23 | Specification + Composite | ⬜ |
 | 24 | Chain of Responsibility (promotions) | ⬜ |
@@ -95,7 +95,7 @@ Confluence — 1 trang con / module (tạo sau khi implement xong module):
 | Shouldly | 4.3.0 |
 | NetArchTest.Rules | 1.3.2 |
 | FluentValidation | 12.2.0 |
-| Stateless | 5.21.0 |
+| Stateless | 5.21.0 (Apache-2.0; kiểm tra lại 2026-12-12; dùng trong Domain.Tests — Domain không phụ thuộc) |
 | Ardalis.SmartEnum | 9.0.0 |
 | Scrutor | 7.0.0 |
 | Testcontainers.PostgreSQL | 4.17.0 (image `postgres:17-alpine`; Ryuk `testcontainers/ryuk:0.14.0`) |

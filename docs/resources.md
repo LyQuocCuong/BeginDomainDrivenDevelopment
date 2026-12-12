@@ -117,8 +117,9 @@
 
 ## Design Patterns (Module 3)
 
-- [refactoring.guru — State](https://refactoring.guru/design-patterns/state) *(Lab 21)*
-- ⭐ [Stateless (GitHub)](https://github.com/dotnet-state-machine/stateless) *(Lab 21)*
+- [refactoring.guru — State](https://refactoring.guru/design-patterns/state) *(Lab 21; kiểm tra 2026-12-12)*
+- ⭐ [Stateless (GitHub)](https://github.com/dotnet-state-machine/stateless) — Apache-2.0, bản 5.21.0. *(Lab 21; kiểm tra 2026-12-12)*
+- [Mermaid — State diagrams](https://mermaid.js.org/syntax/stateDiagram.html) *(Lab 21; kiểm tra 2026-12-12)*
 - [refactoring.guru — Strategy](https://refactoring.guru/design-patterns/strategy) *(Lab 22)*
 - [refactoring.guru — Factory Method](https://refactoring.guru/design-patterns/factory-method) *(Lab 11, 22)*
 - [Ardalis.SmartEnum (GitHub)](https://github.com/ardalis/SmartEnum) *(Lab 22)*
