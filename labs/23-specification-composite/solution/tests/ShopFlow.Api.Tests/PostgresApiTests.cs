@@ -1,0 +1,102 @@
+using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using ShopFlow.Domain.Ordering;
+using ShopFlow.Infrastructure.Payments;
+using ShopFlow.Infrastructure.Persistence.EfCore;
+
+namespace ShopFlow.Api.Tests;
+
+/// <summary>
+/// Lab 20: a handful of end-to-end journeys over HTTP + PostgreSQL. Rules are NOT re-tested here (unit tests own
+/// them) — these tests check that the pieces fit together on the real infrastructure.
+/// </summary>
+[Collection(PostgresApiCollection.Name)]
+[Trait("Category", "Integration")]
+public class PostgresApiTests(PostgresApi api)
+{
+    // Seeded by the migrations (Infrastructure DemoCustomers).
+    private const string Regular = "0193f0aa-0000-7000-8000-000000000001";
+    private const string Gold = "0193f0aa-0000-7000-8000-000000000002";
+
+    private readonly HttpClient _client = api.CreateClient();
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    private async Task<Guid> PlaceOrder(string customerId, decimal unitPrice = 150_000m)
+    {
+        var response = await _client.PostAsJsonAsync("/api/v1/orders",
+            new { customerId, lines = new[] { new { sku = "CASE-01", quantity = 2, unitPrice } } }, Ct);
+        response.StatusCode.ShouldBe(HttpStatusCode.Created, await response.Content.ReadAsStringAsync(Ct));
+        return (await response.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("id").GetGuid();
+    }
+
+    private async Task<JsonElement> GetOrder(Guid id) =>
+        await _client.GetFromJsonAsync<JsonElement>($"/api/v1/orders/{id}", Ct);
+
+    private async Task<decimal> Pay(Guid id)
+    {
+        var due = (await GetOrder(id)).GetProperty("amountDue").GetDecimal();
+        (await _client.PostAsJsonAsync($"/api/v1/orders/{id}/payments", new { amountReceived = due }, Ct))
+            .StatusCode.ShouldBe(HttpStatusCode.NoContent);
+        return due;
+    }
+
+    [Fact]
+    public async Task The_api_under_test_really_talks_to_PostgreSQL()
+    {
+        await using var scope = api.Services.CreateAsyncScope();
+
+        var db = scope.ServiceProvider.GetService<ShopFlowDbContext>();
+
+        db.ShouldNotBeNull("the API still runs on the in-memory adapters — no connection string reached it");
+        db.Database.ProviderName.ShouldBe("Npgsql.EntityFrameworkCore.PostgreSQL");
+        (await db.Database.GetAppliedMigrationsAsync(Ct)).ShouldNotBeEmpty();
+    }
+
+    [Fact]
+    public async Task An_order_lives_its_whole_life_over_HTTP_and_PostgreSQL()
+    {
+        var id = await PlaceOrder(Regular);
+        var paid = await Pay(id);
+
+        (await _client.PostAsJsonAsync($"/api/v1/orders/{id}/refunds", new { amount = paid, reason = "Changed mind" }, Ct))
+            .StatusCode.ShouldBe(HttpStatusCode.NoContent);
+
+        var order = await GetOrder(id);
+        order.GetProperty("status").GetString().ShouldBe("Refunded");
+        order.GetProperty("lines")[0].GetProperty("sku").GetString().ShouldBe("CASE-01");   // jsonb round-trip
+    }
+
+    [Fact]
+    public async Task Listing_filters_by_customer_and_status_in_SQL()
+    {
+        var paid = await PlaceOrder(Gold);
+        await Pay(paid);
+        var unpaid = await PlaceOrder(Gold);
+
+        var response = await _client.GetAsync($"/api/v1/orders?customerId={Gold}&status=Paid&pageSize=100", Ct);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK, await response.Content.ReadAsStringAsync(Ct));
+        var ids = (await response.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("items").EnumerateArray()
+            .Select(o => o.GetProperty("id").GetGuid()).ToList();
+        ids.ShouldContain(paid);
+        ids.ShouldNotContain(unpaid);
+    }
+
+    [Fact]
+    public async Task Two_simultaneous_refunds_pay_the_money_out_once()
+    {
+        var id = await PlaceOrder(Regular);
+        var paid = await Pay(id);
+
+        // Two staff members press "Refund everything" at the same moment (Lab 18) — this time through the whole stack.
+        var responses = await Task.WhenAll(Enumerable.Range(0, 2).Select(_ =>
+            _client.PostAsJsonAsync($"/api/v1/orders/{id}/refunds", new { amount = paid, reason = "Duplicate click" }, Ct)));
+
+        responses.Select(r => r.StatusCode).ShouldBe([HttpStatusCode.NoContent, HttpStatusCode.Conflict], ignoreOrder: true);
+        api.Services.GetRequiredService<InMemoryPaymentGateway>().Refunds
+            .Where(r => r.OrderId == new OrderId(id)).ShouldHaveSingleItem();
+    }
+}

@@ -57,7 +57,7 @@
   - ⭐ [Error handling: Exception or Result?](https://enterprisecraftsmanship.com/posts/error-handling-exception-or-result/) *(Lab 13)*
   - [Validation and DDD](https://enterprisecraftsmanship.com/posts/validation-and-ddd/) *(Lab 13, 15)*
   - [Domain events: simple and reliable solution](https://enterprisecraftsmanship.com/posts/domain-events-simple-reliable-solution/) *(Lab 12, 28)*
-  - [Specification pattern: C# implementation](https://enterprisecraftsmanship.com/posts/specification-pattern-c-implementation/) *(Lab 23)*
+  - [Specification pattern: C# implementation](https://enterprisecraftsmanship.com/posts/specification-pattern-c-implementation/) *(Lab 23; kiểm tra 2026-12-12)*
 - ⭐ [Domain Events – Salvation](https://udidahan.com/2009/06/14/domain-events-salvation/) — Udi Dahan (2009). *(Lab 12)*
 - ⭐ [A better domain events pattern](https://lostechies.com/jimmybogard/2014/05/13/a-better-domain-events-pattern/) — Jimmy Bogard (2014). *(Lab 12)*
 - [C# records](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/record) — Microsoft Learn, value equality của `record`. *(Lab 06, 07)*
@@ -112,6 +112,7 @@
 - [Minimal API route handlers — route groups, named endpoints](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/minimal-apis/route-handlers) *(Lab 19; kiểm tra 2026-12-12)*
 - ⭐ [Integration tests in ASP.NET Core](https://learn.microsoft.com/en-us/aspnet/core/test/integration-tests) *(Lab 20; kiểm tra 2026-12-12)*
 - [Testcontainers for .NET](https://dotnet.testcontainers.org/) *(Lab 16, 20; kiểm tra 2026-12-12)*
+- [EF Core — Client vs. Server Evaluation](https://learn.microsoft.com/en-us/ef/core/querying/client-eval) — chỉ projection cuối được đánh giá ở client; chỗ khác không dịch được → exception; `AsEnumerable`/`ToList` để cố ý. *(Lab 23; kiểm tra 2026-12-12)*
 - ⭐ [EF Core — Choosing a testing strategy](https://learn.microsoft.com/en-us/ef/core/testing/choosing-a-testing-strategy) — vì sao tránh in-memory provider. *(Lab 20; kiểm tra 2026-12-12)*
 - ⭐ [The Practical Test Pyramid](https://martinfowler.com/articles/practical-test-pyramid.html) — Ham Vocke. *(Lab 20; kiểm tra 2026-12-12)*
 - [Object Mother](https://martinfowler.com/bliki/ObjectMother.html) — Martin Fowler. *(Lab 20; kiểm tra 2026-12-12)*
@@ -124,8 +125,8 @@
 - [refactoring.guru — Strategy](https://refactoring.guru/design-patterns/strategy) *(Lab 22; kiểm tra 2026-12-12)*
 - [refactoring.guru — Factory Method](https://refactoring.guru/design-patterns/factory-method) *(Lab 11, 22)*
 - [Ardalis.SmartEnum (GitHub)](https://github.com/ardalis/SmartEnum) — **9.0.0 là bản MIT cuối**, các bản sau chuyển license thương mại (NimbleTools); lab chỉ tham khảo, không dùng package. *(Lab 22; kiểm tra 2026-12-12)*
-- ⭐ [Specifications (Evans & Fowler, PDF)](https://martinfowler.com/apsupp/spec.pdf) *(Lab 23)*
-- [refactoring.guru — Composite](https://refactoring.guru/design-patterns/composite) *(Lab 23)*
+- ⭐ [Specifications (Evans & Fowler, PDF)](https://martinfowler.com/apsupp/spec.pdf) *(Lab 23; kiểm tra 2026-12-12)*
+- [refactoring.guru — Composite](https://refactoring.guru/design-patterns/composite) *(Lab 23; kiểm tra 2026-12-12)*
 - [refactoring.guru — Chain of Responsibility](https://refactoring.guru/design-patterns/chain-of-responsibility) *(Lab 24)*
 - [refactoring.guru — Decorator](https://refactoring.guru/design-patterns/decorator) *(Lab 25)*
 - [Scrutor (GitHub)](https://github.com/khellang/Scrutor) *(Lab 25)*

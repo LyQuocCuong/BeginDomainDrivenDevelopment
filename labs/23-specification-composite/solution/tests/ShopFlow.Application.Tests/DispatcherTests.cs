@@ -1,0 +1,96 @@
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Time.Testing;
+using ShopFlow.Application.Abstractions;
+using ShopFlow.Application.Common;
+using ShopFlow.Application.Ordering;
+using ShopFlow.Application.Tests.TestSupport;
+using ShopFlow.Domain.Common;
+using ShopFlow.Domain.Customers;
+using ShopFlow.Domain.Ordering;
+using ShopFlow.Domain.SharedKernel;
+using ShopFlow.Infrastructure;
+
+namespace ShopFlow.Application.Tests;
+
+/// <summary>The use cases as the API sees them: commands and queries through IDispatcher, wired by AddApplication().</summary>
+public class DispatcherTests
+{
+    private readonly ServiceProvider _services = new ServiceCollection()
+        .AddApplication()
+        .AddInfrastructure()
+        .AddSingleton<TimeProvider>(new FakeTimeProvider(new DateTimeOffset(2026, 12, 10, 9, 0, 0, TimeSpan.Zero)))
+        .BuildServiceProvider();
+
+    private IDispatcher Dispatcher => _services.GetRequiredService<IDispatcher>();
+
+    private async Task<Guid> Registered()
+    {
+        var customer = CustomerMother.Linh();
+        await _services.GetRequiredService<ICustomerRepository>().AddAsync(customer);
+        return customer.Id.Value;
+    }
+
+    private async Task<Guid> PlacedOrder() =>
+        (await Dispatcher.SendAsync(new PlaceOrderCommand(await Registered(), [new PlaceOrderLine("APP-PRO2", 1, 5_000_000m)])))
+        .ShouldSucceed();
+
+    [Fact]
+    public async Task A_command_and_a_query_find_their_handlers_through_the_dispatcher()
+    {
+        var id = await PlacedOrder();
+
+        var order = await Dispatcher.QueryAsync(new GetOrderByIdQuery(id));
+
+        order.ShouldNotBeNull().Status.ShouldBe("AwaitingPayment");
+    }
+
+    [Fact]
+    public async Task Cancelling_an_order_awaiting_payment()
+    {
+        var id = await PlacedOrder();
+
+        (await Dispatcher.SendAsync(new CancelOrderCommand(id))).ShouldSucceed();
+
+        (await Dispatcher.QueryAsync(new GetOrderByIdQuery(id)))!.Status.ShouldBe("Cancelled");
+    }
+
+    [Fact]
+    public async Task A_paid_order_cannot_be_cancelled()
+    {
+        var id = await PlacedOrder();
+        (await Dispatcher.SendAsync(new ConfirmPaymentCommand(id, 4_500_000m))).ShouldSucceed();   // first-time buyer: WELCOME-VIP 10%
+
+        (await Dispatcher.SendAsync(new CancelOrderCommand(id))).ShouldFailWith(OrderErrors.AlreadyPaid);
+    }
+
+    [Fact]
+    public async Task Cancelling_an_unknown_order_is_not_found() =>
+        (await Dispatcher.SendAsync(new CancelOrderCommand(Guid.CreateVersion7()))).ShouldFailWith(OrderErrors.NotFound);
+
+    [Fact]
+    public async Task Cancelling_dispatches_OrderCancelled_after_the_save()
+    {
+        var orders = new ShopFlow.Infrastructure.Persistence.InMemoryOrderRepository();
+        var order = Order.StartCheckout(CustomerId.New(), new Email("an@example.com"));
+        order.AddLine(new Sku("CASE-01"), new Quantity(1), Money.Vnd(150_000m)).ShouldSucceed();
+        order.Place().ShouldSucceed();
+        order.PullDomainEvents();
+        await orders.AddAsync(order);
+        var events = new RecordingDispatcher();
+
+        (await new CancelOrderHandler(orders, new ShopFlow.Infrastructure.Persistence.InMemoryUnitOfWork(
+            orders, new(), new(), events)).HandleAsync(new CancelOrderCommand(order.Id.Value))).ShouldSucceed();
+
+        events.Dispatched.ShouldHaveSingleItem().ShouldBeOfType<OrderCancelled>();
+    }
+
+    private sealed record NobodyHandlesMe : ICommand<Result>;
+
+    [Fact]
+    public async Task A_command_without_a_handler_is_a_wiring_bug_not_a_business_error() =>
+        await Should.ThrowAsync<InvalidOperationException>(() => Dispatcher.SendAsync(new NobodyHandlesMe()));
+
+    [Fact]
+    public void Domain_event_handlers_are_registered_by_scanning_too() =>
+        _services.CreateScope().ServiceProvider.GetServices<IDomainEventHandler<OrderPlaced>>().Count().ShouldBe(2);
+}

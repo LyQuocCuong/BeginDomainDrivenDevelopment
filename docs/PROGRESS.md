@@ -6,9 +6,9 @@
 
 - **Giai đoạn:** Module 0 (Lab 00–04), Module 1 (Lab 05–13) và **Module 2 (Lab 14–20)** đã soạn xong: code start/solution,
   README, QUIZ, Confluence — Module 2 xong 2026-12-12.
-- **Module 3 đang soạn:** Lab 21 (State vs State Machine), Lab 22 (Strategy & Smart Enum) xong.
-- **Bước tiếp theo:** Lab 23 Specification & Composite — start Lab 23 = solution Lab 22 (370 test xanh, cần Docker cho 27 test
-  integration) + TODO.
+- **Module 3 đang soạn:** Lab 21 (State vs State Machine), Lab 22 (Strategy & Smart Enum), Lab 23 (Specification & Composite) xong.
+- **Bước tiếp theo:** Lab 24 Chain of Responsibility (promotions) — start Lab 24 = solution Lab 23 (415 test xanh, cần Docker cho
+  31 test integration) + TODO.
 
 ## Bảng tiến độ
 
@@ -37,7 +37,7 @@
 | 20 | Testing strategy | 🟨 |
 | 21 | State Pattern vs State Machine | 🟨 |
 | 22 | Strategy & Smart Enum | 🟨 |
-| 23 | Specification + Composite | ⬜ |
+| 23 | Specification + Composite | 🟨 |
 | 24 | Chain of Responsibility (promotions) | ⬜ |
 | 25 | Decorator (cross-cutting) | ⬜ |
 | 26 | Policy & Double Dispatch | ⬜ |
@@ -107,6 +107,7 @@ Confluence — 1 trang con / module (tạo sau khi implement xong module):
 
 | Ngày | Quyết định |
 |---|---|
+| 2026-12-12 | Lab 23: `Specification<T>` tự viết trên `Expression` (ghép bằng thay parameter). Luật khuyến mãi cần lịch sử mua → `Customer.PaidOrders` (migration `AddCustomerPaidOrders`), `PricingService.Quote`/`Order.Place` nhận `Customer` + danh sách promotion (best-of, Lab 24 cho cộng dồn). Promotion có `Audience` (chạy SQL) tách khỏi `Eligibility`. Selection qua read side `ICustomerReadModel` (không qua repository). `PromotionCatalog` static trong Domain (Lab 36 chuyển sang store). |
 | 2026-12-12 | Lab 22: **không thêm Ardalis.SmartEnum** (9.0.0 là bản MIT cuối, các bản sau thương mại) → `Domain/Common/Enumeration<TSelf>` tự viết; `CustomerTier` enum → `MembershipTier` smart enum (lưu bằng Name, không migration). Phí ship = Strategy trong Domain, chọn qua keyed DI bằng factory `ShippingCarriers` (Application). Hãng hư cấu: EcoPost, FastLane, CityNow. |
 | 2026-12-09 | Lộ trình 37 lab / 6 module được người học duyệt; thêm Module 3 "Design Patterns × DDD" theo yêu cầu (State vs State Machine…). |
 | 2026-12-09 | Case ShopFlow (e-commerce). Jira Epic tên **"DDD"**. Commit + push `develop` sau mỗi phần. |

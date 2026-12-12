@@ -377,6 +377,16 @@ Code: solution `ShopFlow` (Clean Architecture) — Module 1 chỉ làm **Domain*
   (`And`, `Or`, `Not`); `Expression<Func<T,bool>>` để dùng chung cho in-memory và EF Core query; giới hạn khi expression
   không dịch được sang SQL.
 - B&F: viết spec bằng `Func` (không phải Expression) → EF Core kéo cả bảng về RAM / lỗi translate.
+- **Đã làm thêm (2026-12-12):** `Domain/Common/Specification<T>` (abstract `ToExpression()` + `Description`, `IsSatisfiedBy`
+  compile & cache, `And/Or/Not` + toán tử `& | !`, `For<TOuter>(part)`, `Where(...)` cho luật tạm) — ghép bằng thay parameter,
+  không `Invoke`. `Customer.PaidOrders` (migration `AddCustomerPaidOrders`; `EarnPointsFor` → `RecordPaidOrder`). Spec khách:
+  `HasTier`, `IsVipMember` (composite `HasTier` Gold OR Platinum), `IsFirstTimeBuyer`. `Promotion` (Audience + Eligibility =
+  `SubtotalOver AND Audience.For(c => c.Customer)`), `PromotionCatalog.WelcomeVip` 10% (static, Lab 36 đưa vào store).
+  `PricingService.Quote` / `Order.Place` nhận **`Customer`** thay vì `MembershipTier` + `promotions` (best-of, chưa cộng dồn).
+  Selection ở **read side**: `ICustomerReadModel.CountAsync(spec)` (architecture test cấm query handler dùng repository), use case
+  `GetPromotionAudienceQuery`, `GET /api/v1/promotions/{code}/audience`. B&F: (1) `Count(spec.IsSatisfiedBy)` → số đúng nhưng
+  SQL không có `WHERE` (SqlRecorder ghi cả lệnh sync); (2) thêm — `c.Tier >= Gold` → EF sinh `"Tier" >= 'Gold'` (so sánh chuỗi),
+  sai âm thầm 5 thay vì 2; test nhanh đọc cây expression bắt được.
 
 **Lab 24 — `24-chain-of-responsibility-promotions`: "Nhiều khuyến mãi chồng nhau, thứ tự & trần giảm giá"**
 - So sánh: **Chain of Responsibility** (mỗi handler quyết định xử lý/chuyển tiếp) vs **Pipeline** (mọi bước đều chạy,

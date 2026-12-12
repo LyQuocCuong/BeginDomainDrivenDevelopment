@@ -1,0 +1,36 @@
+using Microsoft.EntityFrameworkCore;
+using ShopFlow.Domain.Carts;
+using ShopFlow.Domain.Customers;
+using ShopFlow.Domain.Ordering;
+
+namespace ShopFlow.Infrastructure.Persistence.EfCore;
+
+// One repository per AGGREGATE ROOT (never one for OrderLine): it loads and adds the WHOLE aggregate.
+// No Update(), no Save: the scoped DbContext tracks every loaded aggregate, and EfUnitOfWork commits them all.
+
+public sealed class EfOrderRepository(ShopFlowDbContext db) : IOrderRepository
+{
+    public Task<Order?> GetAsync(OrderId id, CancellationToken ct = default) =>
+        db.Orders.FirstOrDefaultAsync(o => o.Id == id, ct);   // owned lines and price come with the root automatically
+
+    public Task<int> CountAwaitingPaymentAsync(CustomerId customerId, CancellationToken ct = default) =>
+        db.Orders.CountAsync(o => o.CustomerId == customerId && o.Status == OrderStatus.AwaitingPayment, ct);
+
+    public async Task AddAsync(Order order, CancellationToken ct = default) => await db.Orders.AddAsync(order, ct);
+}
+
+public sealed class EfCustomerRepository(ShopFlowDbContext db) : ICustomerRepository
+{
+    public Task<Customer?> GetAsync(CustomerId id, CancellationToken ct = default) =>
+        db.Customers.FirstOrDefaultAsync(c => c.Id == id, ct);
+
+    public async Task AddAsync(Customer customer, CancellationToken ct = default) => await db.Customers.AddAsync(customer, ct);
+}
+
+public sealed class EfCartRepository(ShopFlowDbContext db) : ICartRepository
+{
+    public Task<Cart?> GetForCustomerAsync(CustomerId customerId, CancellationToken ct = default) =>
+        db.Carts.FirstOrDefaultAsync(c => c.CustomerId == customerId, ct);
+
+    public async Task AddAsync(Cart cart, CancellationToken ct = default) => await db.Carts.AddAsync(cart, ct);
+}
