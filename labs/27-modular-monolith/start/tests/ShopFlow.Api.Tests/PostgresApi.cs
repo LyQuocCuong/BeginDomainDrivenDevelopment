@@ -1,0 +1,48 @@
+using ShopFlow.Inventory.Infrastructure;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using ShopFlow.Ordering.Infrastructure.Persistence.EfCore;
+using Testcontainers.PostgreSql;
+
+namespace ShopFlow.Api.Tests;
+
+/// <summary>
+/// Lab 20 — the top of the pyramid: the REAL API (routing, JSON, Problem Details, pipeline, EF Core mapping, SQL,
+/// migrations, xmin concurrency) against a REAL PostgreSQL in a throw-away container. Few tests, slow, but they catch
+/// what no fake can: an untranslatable query, a missing migration, a constraint, a race.
+/// </summary>
+public sealed class PostgresApi : WebApplicationFactory<Program>, IAsyncLifetime
+{
+    private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:17-alpine").Build();
+
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        builder.UseEnvironment("Testing");
+        // The same switch production uses (Lab 16): a connection string → EF Core + PostgreSQL adapters.
+        builder.UseSetting("ConnectionStrings:ShopFlow", _postgres.GetConnectionString());
+    }
+
+    public async ValueTask InitializeAsync()
+    {
+        await _postgres.StartAsync();
+
+        // The SAME migrations as production — including the seeded demo customers.
+        await using var scope = Services.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<InventoryDbContext>().Database.MigrateAsync();   // Lab 27: one schema
+        await scope.ServiceProvider.GetRequiredService<OrderingDbContext>().Database.MigrateAsync();    // per module
+    }
+
+    public new async ValueTask DisposeAsync()
+    {
+        await base.DisposeAsync();
+        await _postgres.DisposeAsync();
+    }
+}
+
+[CollectionDefinition(Name)]
+public sealed class PostgresApiCollection : ICollectionFixture<PostgresApi>
+{
+    public const string Name = "postgres-api";
+}

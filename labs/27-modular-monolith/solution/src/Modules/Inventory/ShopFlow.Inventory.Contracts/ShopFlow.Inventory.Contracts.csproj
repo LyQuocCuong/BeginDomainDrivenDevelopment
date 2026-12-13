@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Lab 27: the PUBLIC surface of the Inventory module (IInventoryModule). Plain C#, no references. -->
+</Project>

@@ -144,6 +144,12 @@
 
 - ⭐ [kgrzybek/modular-monolith-with-ddd](https://github.com/kgrzybek/modular-monolith-with-ddd) — Kamil Grzybek, ví dụ đầy đủ nhất. *(Lab 27)*
 - [Kamil Grzybek blog](https://www.kamilgrzybek.com/) — loạt bài modular monolith. *(Lab 27)*
+  - ⭐ [Modular Monolith: A Primer](https://www.kamilgrzybek.com/blog/posts/modular-monolith-primer) — monolith = một đơn vị deploy; module độc lập, theo nghiệp vụ, đóng gói, có contract. *(Lab 27; kiểm tra 2026-12-13)*
+  - ⭐ [Modular Monolith: Integration Styles](https://www.kamilgrzybek.com/blog/posts/modular-monolith-integration-styles) — File Transfer / Shared Database Data / Direct Call / Messaging theo coupling, độ phức tạp, độ tươi dữ liệu. *(Lab 27; kiểm tra 2026-12-13)*
+- [What Is a Modular Monolith? — Milan Jovanović](https://www.milanjovanovic.tech/blog/what-is-a-modular-monolith) *(Lab 27; kiểm tra 2026-12-13)*
+- [Monolith First — Martin Fowler](https://martinfowler.com/bliki/MonolithFirst.html) *(Lab 27; kiểm tra 2026-12-13)*
+- [EF Core — Custom Migrations History Table](https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations/history-table) — `MigrationsHistoryTable(name, schema)`. *(Lab 27; kiểm tra 2026-12-13)*
+- [EF Core — Entity Types (table schema, ExcludeFromMigrations)](https://learn.microsoft.com/en-us/ef/core/modeling/entity-types) *(Lab 27; kiểm tra 2026-12-13)*
 - ⭐ [Transactional outbox](https://microservices.io/patterns/data/transactional-outbox.html) — Chris Richardson. *(Lab 28)*
 - [Idempotent consumer](https://microservices.io/patterns/communication-style/idempotent-consumer.html) *(Lab 28, 29)*
 - [Wolverine — Durable messaging (outbox/inbox)](https://wolverinefx.net/guide/durability/) *(Lab 29)*

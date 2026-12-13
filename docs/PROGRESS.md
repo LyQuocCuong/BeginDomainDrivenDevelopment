@@ -8,7 +8,10 @@
   code start/solution, README, QUIZ (tiếng Anh), Confluence — Module 3 xong 2026-12-13.
 - **Module 3 đã tổng kết (2026-12-13):** glossary (State/State Machine, Transition·Trigger·Guard, Strategy, Smart Enum, Keyed
   services + UL vòng đời sau thanh toán, Carrier), interview bank Lab 21–26, trang Confluence `223248386`.
-- **Bước tiếp theo:** Module 4 Lab 27 Modular Monolith — start Lab 27 = solution Lab 26 (530 test xanh, cần Docker cho 34 test integration) + TODO.
+- **Module 4 đang làm:** Lab 27 Modular Monolith đã soạn xong (2026-12-13): solution 568 test xanh (37 integration cần Docker),
+  `start/` 9 test nhanh đỏ ở 5 chỗ `TODO Lab 27`.
+- **Bước tiếp theo:** Lab 28 Outbox & Integration Events — start Lab 28 = solution Lab 27 + TODO (thay `InProcessIntegrationEventBus`
+  "lỗi là mất event" bằng outbox/inbox).
 
 ## Bảng tiến độ
 
@@ -41,7 +44,7 @@
 | 24 | Chain of Responsibility (promotions) | 🟨 |
 | 25 | Decorator (cross-cutting) | 🟨 |
 | 26 | Policy & Double Dispatch | 🟨 |
-| 27 | Modular Monolith | ⬜ |
+| 27 | Modular Monolith | 🟨 |
 | 28 | Outbox & Integration Events | ⬜ |
 | 29 | Messaging với RabbitMQ (Wolverine) | ⬜ |
 | 30 | Anti-Corruption Layer | ⬜ |
@@ -107,6 +110,7 @@ Confluence — 1 trang con / module (tạo sau khi implement xong module):
 
 | Ngày | Quyết định |
 |---|---|
+| 2026-12-13 | Lab 27 — **bố cục modular monolith** (từ đây code tiến hoá trên bố cục này): `src/BuildingBlocks/` (BuildingBlocks.Domain, SharedKernel, BuildingBlocks.Application), `src/Modules/{Ordering,Inventory}/ShopFlow.<M>.{Domain,Application,Infrastructure,Contracts}`, `src/Modules/Catalog/ShopFlow.Catalog(+.Contracts)`, `src/ShopFlow.Bootstrapper` (đổi tên từ Api; `.http` → `ShopFlow.Bootstrapper.http`). Namespace `ShopFlow.Ordering.Domain.Orders` (folder Ordering → Orders), `OrderingDbContext`, `AddOrderingModule/AddInventoryModule/AddCatalogModule`. Test project: `ShopFlow.Ordering.{Domain,Application,Infrastructure}.Tests`, `ShopFlow.Inventory.Tests` mới; `InMemoryCatalogPrices` và `FakeInventoryModule` ở TestKit. Giao tiếp: đồng bộ qua contract + integration event qua `IIntegrationEventBus` in-process (lỗi subscriber chỉ log — Lab 28 sửa). Mỗi module một UoW. Schema `ordering`/`inventory`; history table của Ordering **giữ ở `public`** (DB cũ Lab 16–26 nâng cấp được — đã thử: 2 khách giữ nguyên); Inventory history table trong schema riêng. Logger ở BuildingBlocks/Inventory là optional (`NullLogger`) như các lab trước. |
 | 2026-12-13 | **QUIZ.md viết toàn bộ bằng tiếng Anh** (người học yêu cầu): đã viết lại 27 quiz Lab 00–26 (giữ nguyên đáp án và vị trí A–D, link, 📖 trỏ về mục README bằng tên tiếng Anh). Từ Lab 27 trở đi viết tiếng Anh ngay. Quy ước ghi ở CLAUDE.md và SPEC §6a. |
 | 2026-12-13 | Lab 26: `Order.Cancel(ICancellationPolicy)` (bỏ `Cancel()` không tham số) — lifecycle trước, rồi hỏi policy (double dispatch). Policy trong Domain, thuần: `CustomerCancellation` (đơn của người khác → `order.not_found`/404), `SupportCancellation` (bắt buộc lý do), `OverduePaymentCancellation(now)` (≥ 24 h). `Order.PlacedAt` (UTC, **nullable** cho đơn cũ; migration `AddOrderPlacedAt` + index `(Status, PlacedAt)`); `Place(..., DateTimeOffset now, ...)` thay `DateOnly today`. `OrderCancelled` thêm `CancelledBy`, `Reason`. `CancelOrderCommand(OrderId, CustomerId?, AgentId?, Reason?)` — đúng một người huỷ; job `CancelOverdueOrdersCommand` (query tìm ứng viên, policy quyết định, mỗi đơn một transaction). API: route khách `/customers/{id}/orders/{orderId}/cancel`; route back office `/orders/{id}/cancel` giờ **bắt buộc body** (phá v1 có chủ đích — vá bảo mật); `/orders/cancel-overdue` cho scheduler. |
 | 2026-12-13 | Lab 25: cross-cutting bằng **Decorator quanh port**, ghép bằng Scrutor `Decorate` trong Infrastructure: `CachedCatalogPrices` (cache-aside, TTL 60 s đã chốt với Pricing, chỉ cache giá tìm thấy), `Retrying(Logging(InMemoryPaymentGateway))` — retry chỉ `PaymentGatewayUnavailableException` (khai báo cạnh port ở Application), **không** retry timeout (cần idempotency key, Lab 28). Thời gian qua `TimeProvider`. Aggregate repository **không bao giờ** cache (test rào chắn + test integration `PaidOrders`). `LoggingCommandHandler` của SPEC chỉ làm mô hình trong test (`AuditingCommandHandler`, open generic) vì `LoggingBehavior` đã có. |

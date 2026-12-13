@@ -429,6 +429,18 @@ Code: solution `ShopFlow` (Clean Architecture) — Module 1 chỉ làm **Domain*
   `Contracts`, cấm tham chiếu chéo (architecture test), giao tiếp đồng bộ qua interface module vs bất đồng bộ qua event.
 - Code: tái cấu trúc thành `Ordering`, `Inventory`, `Catalog` modules + `Bootstrapper`.
 - B&F: Ordering `JOIN` bảng `inventory.stock_items` → architecture test + đổi schema làm vỡ.
+- **Đã làm thêm (2026-12-13):** `src/BuildingBlocks/{ShopFlow.BuildingBlocks.Domain, ShopFlow.SharedKernel,
+  ShopFlow.BuildingBlocks.Application}` (dispatcher, behaviors, `IIntegrationEventBus` in-process — mỗi subscriber một scope, lỗi
+  chỉ log → Lab 28). Catalog = **1 project** + Contracts (`ICatalogModule`, `CatalogModulePrices` là ACL bên Ordering). Inventory:
+  aggregate `StockItem` (reservation jsonb, idempotent theo đơn, `xmin`), `IInventoryUnitOfWork` riêng, facade
+  `IInventoryModule`. Ordering hỏi tồn **đồng bộ** (`order.out_of_stock` → 409, chỉ tư vấn) và publish
+  `OrderPlaced`/`OrderCancelledIntegrationEvent`; Inventory reserve (all-or-nothing qua `CanReserve`) / release. Schema `ordering`
+  (migration `MoveOrderingToItsOwnSchema` = `RenameTable`, history table **giữ ở public** cho DB cũ) và `inventory` (history table
+  riêng, seed tồn demo, `IP16-PRO-1TB` = 2). API `/api/v1/inventory/{sku}` + `/receipts`. `ModuleBoundaryTests` (chỉ reference
+  `*.Contracts`, Contracts không reference gì, BuildingBlocks không biết module, DbContext chỉ map bảng của schema mình);
+  `LayerDependencyTests` thành Theory cho Ordering + Inventory. B&F đã chạy: (1) map keyless `inventory."StockItems"` →
+  architecture test đỏ; (2) Inventory đổi tên cột → Inventory 15/15 xanh, Ordering `42703`; (3) `Ordering.Application` →
+  `Inventory.Domain` → architecture test đỏ.
 
 **Lab 28 — `28-outbox-integration-events`: "Đơn đã lưu nhưng Kho không nhận được event"**
 - L: domain event vs integration event (contract công khai, versioned), **dual-write problem**, **Transactional Outbox**

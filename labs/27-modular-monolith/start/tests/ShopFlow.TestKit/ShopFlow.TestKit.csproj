@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Lab 20: shared test toolkit (builders, mothers, assertions) — a library, not a test project. -->
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>false</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Shouldly" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Modules\Ordering\ShopFlow.Ordering.Domain\ShopFlow.Ordering.Domain.csproj" />
+    <!-- Lab 27: fakes of other modules' public contracts (FakeInventoryModule). -->
+    <ProjectReference Include="..\..\src\Modules\Inventory\ShopFlow.Inventory.Contracts\ShopFlow.Inventory.Contracts.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Shouldly" />
+  </ItemGroup>
+</Project>

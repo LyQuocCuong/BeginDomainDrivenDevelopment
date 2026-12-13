@@ -47,7 +47,7 @@
 | Factory · Reconstitution | Tạo aggregate hợp lệ ngay (`Cart.Checkout`) · dựng lại object đã tồn tại từ DB (`Customer.Reconstitute`) | 11 |
 | Test Data Builder | `OrderBuilder.AnOrder().Paid().Build()` — tạo dữ liệu test qua method domain | 11, 20 |
 | Raise · Dispatch (domain event) | Aggregate ghi lại event · application phát tới handler sau khi lưu | 12 |
-| Integration Event | Event vượt ranh giới service qua broker, là hợp đồng có version | 12, 28 |
+| Integration Event | Event vượt ranh giới module/service (bus in-process ở Lab 27, broker từ Lab 29), là hợp đồng công khai có version; domain event chỉ ở trong module | 12, 27, 28 |
 | Result pattern · Error code | Lỗi dự kiến trả về như giá trị (`Result`) với mã ổn định (`order.not_paid`) | 13 |
 | CQS · CQRS | Method hoặc đổi trạng thái hoặc trả dữ liệu · tách hẳn mô hình ghi (command → aggregate) và mô hình đọc (query → DTO) | 14, 17 |
 | Use case · Command/Query handler | Một hành động của người dùng = một class handler (`PlaceOrderHandler`) | 14 |
@@ -83,6 +83,11 @@
 | Transition · Trigger · Guard | Một dòng "từ trạng thái X, nhận trigger T, sang Y" · sự kiện gây chuyển (`RequestReturn`) · điều kiện phải đúng thì mới được chuyển (`PermitIf`) | 21 |
 | Strategy | Họ thuật toán cùng interface, hoán đổi lúc chạy; client/factory chọn, context không biết loại cụ thể. Lab 22: `IShippingFeeStrategy` theo hãng ship, chọn qua keyed DI | 22 |
 | Smart Enum · Enumeration class | Tập giá trị **đóng** là object có dữ liệu + hành vi (`MembershipTier.Gold.DiscountRate`), lưu bằng `Name`; thay `switch` trên `enum` | 22 |
+| Modular Monolith | **Một** đơn vị deploy chia thành **module theo nghiệp vụ** (thường = một Bounded Context): mỗi module độc lập, đóng gói, có contract và dữ liệu riêng. Lab 27: Ordering, Inventory, Catalog + Bootstrapper | 27 |
+| Module Contract (`*.Contracts`) | Thứ duy nhất module khác được reference: facade đồng bộ (`IInventoryModule`) + integration event; kiểu nguyên thuỷ, không reference project nào | 27 |
+| Schema per module | Mỗi module một schema / `DbContext` / chuỗi migrations / unit of work; không FK, không transaction xuyên module | 27 |
+| Integration Styles | Shared Database Data (coupling cao nhất) · Direct Call (facade, nhất quán mạnh) · Messaging (coupling thấp, eventually consistent) · File Transfer (Grzybek, theo EIP) | 27 |
+| Bootstrapper | Host duy nhất của modular monolith: chỉ ráp module và map endpoint, không chứa nghiệp vụ | 27 |
 | Keyed services | DI .NET 8+: đăng ký nhiều implementation của một interface theo key (`AddKeyedScoped`, `GetKeyedService`) | 22 |
 
 ## 2. Ubiquitous Language của ShopFlow
@@ -101,7 +106,8 @@
 | Place · Confirm Payment · Cancel · Refund | Ordering | Động từ nghiệp vụ trên đơn | submit, process, delete |
 | SKU | Shared Kernel | Mã mặt hàng — khoá chung duy nhất giữa các context | code |
 | Stock Item · On Hand · Reserved · Available | Inventory | Tồn thực tế, đã giữ cho đơn, còn hứa được | Quantity (mơ hồ) |
-| Reservation | Inventory | Giữ hàng cho một đơn, có hạn | lock |
+| Reservation | Inventory | Giữ hàng cho một đơn (Lab 27: tối đa một lần mỗi đơn, trả lại khi đơn huỷ; hạn giữ hàng chưa làm) | lock |
+| Receive (stock) · Out of Stock | Inventory · Ordering | Kho nhập hàng (`POST /inventory/{sku}/receipts`) · đặt nhiều hơn số còn hứa được → `order.out_of_stock` (Lab 27) | "hết hàng" cho cả trường hợp chưa từng nhập |
 | Shippable Item · Packed Weight · Chargeable Weight | Shipping | Kiện hàng, cân nặng đã đóng thùng, cân nặng tính phí (max thực / quy đổi) | WeightKg (mơ hồ) |
 | Price List Entry · List Price · Sale Price · Bulky Surcharge | Pricing | Giá niêm yết, giá khuyến mãi, phụ phí cồng kềnh | — |
 | Product (Catalog) | Catalog | Nội dung hiển thị: tên, mô tả, thương hiệu, đã đăng bán | — |

@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Lab 27: the technical building blocks every module's domain uses (AggregateRoot, Result, Specification…). No references. -->
+</Project>
