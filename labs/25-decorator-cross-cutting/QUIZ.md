@@ -1,341 +1,354 @@
-# Lab 25 — Quiz (30 câu)
+# Lab 25 — Quiz (30 questions)
 
-> Làm **sau khi** học xong lab và đọc các link 📚. Mở ở **Markdown preview** để đáp án được ẩn.
-> **Phần A** (18 câu): kiến thức lab · **Phần B** (12 câu): từ các link 📚, mỗi câu ghi nguồn.
-> Thang điểm: **≥ 25/30** đạt · 20–24: đọc lại phần sai · < 20: học lại lab.
+> Take it **after** finishing the lab and reading the 📚 links. Open it in **Markdown preview** so the answers stay hidden.
+> **Part A** (18 questions): lab knowledge · **Part B** (12 questions): from the 📚 links, each with its source.
+> Scoring: **≥ 25/30** pass · 20–24: reread what you missed · < 20: redo the lab.
 
-## Phần A — Kiến thức của lab
+## Part A — Lab knowledge
 
-**A1.** Một Decorator trong lab có đặc điểm nào?
-A) Kế thừa class adapter thật
-B) Implement **cùng interface** với object nó bọc, giữ object đó bên trong, thêm việc trước/sau rồi gọi tiếp
-C) Sửa code của handler
-D) Thay đổi interface của port
+**A1.** What characterises a Decorator in the lab?
+A) It inherits from the real adapter class
+B) It implements **the same interface** as the object it wraps, holds that object, adds work before/after, then calls on
+C) It edits the handler's code
+D) It changes the port's interface
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 🔍 "Port cho ta một chỗ để bọc".
+**B.** 📖 🔍 "A port gives us a place to wrap".
 </details>
 
-**A2.** Ticket yêu cầu "không sửa domain, handler". Vì sao Decorator đáp ứng được?
-A) Vì dùng reflection
-B) Handler chỉ biết interface của port. DI đưa cho nó bản đã bọc, nên handler không đổi dòng nào
-C) Vì Scrutor sửa IL
-D) Không đáp ứng được
+**A2.** The ticket says "do not touch the domain or the handlers". Why can a Decorator meet that?
+A) It uses reflection
+B) The handler only knows the port's interface. DI hands it the wrapped version, so not one line of the handler changes
+C) Scrutor rewrites the IL
+D) It cannot
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 🔭 `Every_attempt_is_logged…` chạy qua handler hoàn tiền của Lab 16.
+**B.** 📖 🔭 `Every_attempt_is_logged…` runs through Lab 16's refund handler.
 </details>
 
-**A3.** Với `services.Decorate<IPaymentGateway, LoggingPaymentGateway>()` rồi `services.Decorate<IPaymentGateway, RetryingPaymentGateway>()`,
-resolve `IPaymentGateway` được cấu trúc nào?
+**A3.** With `services.Decorate<IPaymentGateway, LoggingPaymentGateway>()` followed by
+`services.Decorate<IPaymentGateway, RetryingPaymentGateway>()`, what structure does resolving `IPaymentGateway` give?
 A) `Logging(Retrying(provider))`
-B) `Retrying(Logging(provider))`: lệnh `Decorate` cuối là lớp ngoài cùng
-C) Chỉ `Retrying`
-D) Lỗi vì đăng ký hai lần
+B) `Retrying(Logging(provider))`: the last `Decorate` call is the outermost layer
+C) Only `Retrying`
+D) An error for registering twice
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 🛠️ Bước 3.
+**B.** 📖 🛠️ Step 3.
 </details>
 
-**A4.** Vì sao lab muốn `Retrying(Logging(provider))` chứ không phải ngược lại?
-A) Cho nhanh
-B) Để **mỗi lần thử** được log. Vận hành thấy nhà cung cấp chập chờn kể cả khi lần cuối thành công
-C) Để log ít hơn
-D) Không có lý do
+**A4.** Why does the lab want `Retrying(Logging(provider))` and not the other way round?
+A) Speed
+B) So **every attempt** is logged. Operations can see the provider flapping even when the last attempt succeeds
+C) To log less
+D) No reason
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 🎫 yêu cầu 3, 💥 kịch bản 3.
+**B.** 📖 🎫 requirement 3, 💥 scenario 3.
 </details>
 
-**A5.** `RetryingPaymentGateway` retry những lỗi nào?
-A) Mọi exception
-B) Chỉ `PaymentGatewayUnavailableException`: nhà cung cấp từ chối **trước khi làm gì**
-C) Chỉ `TimeoutException`
-D) Không retry gì
+**A5.** Which errors does `RetryingPaymentGateway` retry?
+A) Every exception
+B) Only `PaymentGatewayUnavailableException`: the provider refused **before doing anything**
+C) Only `TimeoutException`
+D) None
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 🛠️ Bước 2.
+**B.** 📖 🛠️ Step 2.
 </details>
 
-**A6.** Vì sao **không** retry `TimeoutException` khi hoàn tiền?
-A) Timeout không bao giờ xảy ra
-B) Có thể tiền đã chuyển, chỉ câu trả lời bị mất. Gọi lại có thể hoàn tiền hai lần
-C) Vì .NET cấm
-D) Vì timeout là lỗi nghiệp vụ
+**A6.** Why is a `TimeoutException` **not** retried for a refund?
+A) Timeouts never happen
+B) The money may already have moved and only the reply was lost. Calling again could refund twice
+C) .NET forbids it
+D) A timeout is a business error
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 💥 kịch bản 2: `Refunds.Count should be 1 but was 2`.
+**B.** 📖 💥 scenario 2: `Refunds.Count should be 1 but was 2`.
 </details>
 
-**A7.** Muốn retry an toàn cả timeout thì cần gì?
-A) Retry nhiều lần hơn
-B) **Idempotency key** mà nhà cung cấp hiểu (ví dụ `refund:{orderId}`). Đây là thay đổi hợp đồng của port
-C) Một decorator log
-D) Cache
+**A7.** What would you need to retry timeouts safely as well?
+A) More retries
+B) An **idempotency key** the provider understands (for example `refund:{orderId}`). That is a change to the port's
+contract
+C) A logging decorator
+D) A cache
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 💥 kịch bản 2 (Fix).
+**B.** 📖 💥 scenario 2 (Fix).
 </details>
 
-**A8.** Vì sao cache giá Catalog là chấp nhận được?
-A) Giá không bao giờ đổi
-B) Giá là reference data của context khác, hiếm đổi. Đơn giữ giá **lúc đặt**, và Pricing đã đồng ý trễ tối đa 1 phút
-C) Vì cache luôn đúng
-D) Vì Catalog chậm
+**A8.** Why is caching Catalog prices acceptable?
+A) Prices never change
+B) Prices are reference data from another context and rarely change. An order keeps the price **at placement**, and
+Pricing agreed to a delay of at most 1 minute
+C) Caches are always right
+D) Catalog is slow
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 🔍 bảng "Cache được ở đâu?".
+**B.** 📖 🔍 the "Where can we cache?" table.
 </details>
 
-**A9.** `CachedCatalogPrices` xử lý SKU **không bán** (không có giá) thế nào?
-A) Cache "không bán" trong 60 giây
-B) Không cache: sản phẩm mới đăng bán thì bán được ngay
-C) Ném exception
-D) Trả giá 0
+**A9.** How does `CachedCatalogPrices` handle a SKU that is **not for sale** (no price)?
+A) It caches "not for sale" for 60 seconds
+B) It does not cache it: a newly listed product can be sold straight away
+C) It throws an exception
+D) It returns a price of 0
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 `A_product_not_sold_is_not_cached_so_a_new_listing_sells_at_once`.
 </details>
 
-**A10.** Giỏ có `[APP-PRO2, CASE-01]`, cache đang giữ `APP-PRO2`. Decorator hỏi Catalog thế nào?
-A) Hỏi cả hai
-B) Hỏi **một lần**, chỉ `CASE-01`
-C) Hỏi từng SKU một
-D) Không hỏi
+**A10.** The cart has `[APP-PRO2, CASE-01]` and the cache holds `APP-PRO2`. How does the decorator ask Catalog?
+A) It asks for both
+B) It asks **once**, only for `CASE-01`
+C) It asks SKU by SKU
+D) It does not ask
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 `Only_the_skus_not_cached_are_asked_for_in_one_call`.
 </details>
 
-**A11.** Vì sao test cache và retry không cần `Thread.Sleep`?
-A) Test không kiểm thời gian
-B) Decorator đọc giờ và chờ qua `TimeProvider`. Test dùng `FakeTimeProvider` để tua đồng hồ (hoặc `PaymentRetryOptions.Immediate`)
-C) Dùng `Task.Yield`
-D) Chạy song song
+**A11.** Why do the cache and retry tests need no `Thread.Sleep`?
+A) The tests do not check time
+B) The decorators read the clock and wait through `TimeProvider`. Tests use `FakeTimeProvider` to move the clock (or
+`PaymentRetryOptions.Immediate`)
+C) They use `Task.Yield`
+D) They run in parallel
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 🔭.
 </details>
 
-**A12.** Break & Fix 1 cache `ICustomerRepository`. Điều gì xảy ra trên PostgreSQL?
-A) Nhanh hơn, không lỗi gì
-B) Request thanh toán nhận object từ cache mà DbContext của nó không theo dõi. `RecordPaidOrder` không được lưu, khách vẫn "mua lần đầu", mất điểm
-C) Lỗi compile
-D) Deadlock
+**A12.** Break & Fix 1 caches `ICustomerRepository`. What happens on PostgreSQL?
+A) It is faster, with no error
+B) The payment request gets an object from the cache that its DbContext does not track. `RecordPaidOrder` is not saved,
+the customer is still a "first-time buyer", and points are lost
+C) A compile error
+D) A deadlock
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 💥 kịch bản 1: `stored.PaidOrders should be 1 but was 0`.
+**B.** 📖 💥 scenario 1: `stored.PaidOrders should be 1 but was 0`.
 </details>
 
-**A13.** Vì sao lỗi ở câu A12 **không** lộ ra ở các test in-memory?
-A) Test in-memory bị tắt
-B) Cache và repository in-memory trả về **cùng một object**, nên thay đổi vẫn "được lưu". Chỉ PostgreSQL thật mới lộ
-C) In-memory không có Customer
-D) Vì Scrutor không chạy in-memory
+**A13.** Why does the bug in A12 **not** show up in the in-memory tests?
+A) The in-memory tests are disabled
+B) The cache and the in-memory repository return **the same object**, so the change is still "saved". Only a real
+PostgreSQL exposes it
+C) In-memory has no Customer
+D) Scrutor does not run in-memory
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 💥 kịch bản 1.
+**B.** 📖 💥 scenario 1.
 </details>
 
-**A14.** Rào chắn nào bắt lỗi cache aggregate ngay ở tầng test nhanh?
-A) Architecture test về namespace
-B) `Repositories_of_aggregates_are_never_behind_a_cache`: resolve 3 repository ở cả hai chế độ và đòi đúng adapter gốc
-C) Không có
-D) Test API
+**A14.** Which guard catches caching an aggregate in the fast test loop?
+A) A namespace architecture test
+B) `Repositories_of_aggregates_are_never_behind_a_cache`: it resolves 3 repositories in both modes and requires the
+original adapter
+C) None
+D) An API test
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 🛠️ Bước 4.
+**B.** 📖 🛠️ Step 4.
 </details>
 
-**A15.** Decorator logging gặp lỗi từ lớp trong. Nó phải làm gì?
-A) Nuốt lỗi, trả về bình thường
-B) Ghi log rồi `throw;`. Decorator thêm hành vi, không đổi kết quả
+**A15.** The logging decorator gets an error from the inner layer. What must it do?
+A) Swallow it and return normally
+B) Log it, then `throw;`. A decorator adds behaviour; it does not change the outcome
 C) Retry
-D) Đổi sang lỗi khác
+D) Turn it into another error
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 `The_logging_decorator_records_the_failure_but_never_changes_the_outcome`.
 </details>
 
-**A16.** Một command sai (`CancelOrderCommand(Guid.Empty)`) gửi qua dispatcher. Decorator open generic `AuditingCommandHandler` có thấy nó không?
-A) Có, decorator chạy trước validation
-B) Không. `ValidationBehavior` (pipeline) nằm **ngoài** handler đã bọc và chặn lại trước
-C) Có, vì Scrutor chạy trước dispatcher
-D) Tuỳ lúc
+**A16.** An invalid command (`CancelOrderCommand(Guid.Empty)`) is sent through the dispatcher. Does the open-generic
+decorator `AuditingCommandHandler` see it?
+A) Yes, the decorator runs before validation
+B) No. `ValidationBehavior` (the pipeline) sits **outside** the wrapped handler and stops it first
+C) Yes, because Scrutor runs before the dispatcher
+D) It depends
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 🛠️ Bước 5, `HandlerDecorationTests`.
+**B.** 📖 🛠️ Step 5, `HandlerDecorationTests`.
 </details>
 
-**A17.** Việc nào nên dùng **decorator quanh port** thay vì pipeline behavior?
-A) Validate command
-B) Retry một lời gọi ra cổng thanh toán nằm **bên trong** handler, chỗ pipeline không nhìn thấy
-C) Mở transaction cho use case
-D) Log tên use case
+**A17.** Which job should use a **decorator around a port** rather than a pipeline behavior?
+A) Validating a command
+B) Retrying a call to the payment gateway made **inside** the handler, where the pipeline cannot see it
+C) Opening a transaction for the use case
+D) Logging the use case's name
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 ⚖️ "Khi nào chọn cách nào".
+**B.** 📖 ⚖️ "When to choose which".
 </details>
 
-**A18.** Scrutor được tham chiếu ở project nào? Vì sao?
-A) Domain, để entity tự bọc
-B) Chỉ Infrastructure, nơi ghép adapter. Domain và Application không biết đến decorator
+**A18.** Which project references Scrutor, and why?
+A) Domain, so entities can wrap themselves
+B) Only Infrastructure, where adapters are composed. Domain and Application know nothing about decorators
 C) Api
-D) Mọi project
+D) Every project
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 🛠️ Bước 3.
+**B.** 📖 🛠️ Step 3.
 </details>
 
-## Phần B — Từ các link 📚
+## Part B — From the 📚 links
 
-**B1.** Theo *Refactoring.Guru — Decorator*, pattern này còn có tên gọi khác là gì?
+**B1.** According to *Refactoring.Guru — Decorator*, what is another name for this pattern?
 A) Proxy
 B) Wrapper
 C) Handler
 D) Facade
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 [Decorator](https://refactoring.guru/design-patterns/decorator).
 </details>
 
-**B2.** Theo Refactoring.Guru, vai trò **Base Decorator** làm gì?
-A) Chứa luật nghiệp vụ
-B) Giữ tham chiếu tới component được bọc và uỷ quyền mọi việc cho nó. Concrete Decorator thêm hành vi trước hoặc sau
-C) Tạo component
-D) Là client
+**B2.** According to Refactoring.Guru, what does the **Base Decorator** role do?
+A) Holds the business rules
+B) Holds a reference to the wrapped component and delegates all work to it. Concrete Decorators add behaviour before or
+after
+C) Creates the component
+D) Is the client
 
-<details><summary>Đáp án</summary>
-
-**B.** 📖 [Decorator](https://refactoring.guru/design-patterns/decorator).
-</details>
-
-**B3.** Nhược điểm nào được Refactoring.Guru nêu cho Decorator?
-A) Vi phạm Single Responsibility
-B) Khó gỡ một lớp bọc cụ thể khỏi chồng, và khó làm hành vi không phụ thuộc thứ tự các lớp
-C) Không thêm hành vi lúc runtime được
-D) Bắt buộc dùng kế thừa
-
-<details><summary>Đáp án</summary>
-
-**B.** Đúng như bài học thứ tự `Decorate` của lab. 📖 [Decorator](https://refactoring.guru/design-patterns/decorator).
-</details>
-
-**B4.** Theo Refactoring.Guru, Decorator khác Adapter thế nào?
-A) Giống hệt
-B) Adapter **đổi** interface. Decorator giữ nguyên (hoặc mở rộng) interface và hỗ trợ ghép đệ quy
-C) Decorator đổi interface
-D) Adapter chỉ dùng cho UI
-
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 [Decorator](https://refactoring.guru/design-patterns/decorator).
 </details>
 
-**B5.** Theo Refactoring.Guru, Decorator khác Strategy ở chỗ nào?
-A) Không khác
-B) Decorator đổi "lớp vỏ" của object, còn Strategy đổi "ruột" (cách nó làm việc bên trong)
-C) Strategy bọc object
-D) Decorator chọn thuật toán
+**B3.** Which drawback does Refactoring.Guru list for Decorator?
+A) It violates Single Responsibility
+B) It is hard to remove a specific wrapper from the stack, and hard to make behaviour independent of the order of the
+layers
+C) Behaviour cannot be added at runtime
+D) It requires inheritance
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
+
+**B.** Exactly the lesson about `Decorate` order in the lab. 📖 [Decorator](https://refactoring.guru/design-patterns/decorator).
+</details>
+
+**B4.** According to Refactoring.Guru, how does Decorator differ from Adapter?
+A) They are identical
+B) Adapter **changes** the interface. Decorator keeps (or extends) the interface and supports recursive composition
+C) Decorator changes the interface
+D) Adapter is only for UI
+
+<details><summary>Answer</summary>
 
 **B.** 📖 [Decorator](https://refactoring.guru/design-patterns/decorator).
 </details>
 
-**B6.** Theo README của *Scrutor*, thư viện thêm hai extension method nào cho `IServiceCollection`?
-A) `AddDecorator` và `AddProxy`
-B) `Scan` (quét assembly) và `Decorate` (bọc service đã đăng ký)
-C) `Register` và `Resolve`
-D) `Wrap` và `Unwrap`
+**B5.** According to Refactoring.Guru, how does Decorator differ from Strategy?
+A) No difference
+B) Decorator changes an object's "skin", while Strategy changes its "guts" (how it works inside)
+C) Strategy wraps the object
+D) Decorator picks the algorithm
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
+
+**B.** 📖 [Decorator](https://refactoring.guru/design-patterns/decorator).
+</details>
+
+**B6.** According to the *Scrutor* README, which two extension methods does the library add to `IServiceCollection`?
+A) `AddDecorator` and `AddProxy`
+B) `Scan` (assembly scanning) and `Decorate` (wrapping an already registered service)
+C) `Register` and `Resolve`
+D) `Wrap` and `Unwrap`
+
+<details><summary>Answer</summary>
 
 **B.** 📖 [Scrutor](https://github.com/khellang/Scrutor).
 </details>
 
-**B7.** Trong ví dụ của README Scrutor, đăng ký `Decorated`, rồi `Decorate` bằng `Decorator`, rồi `Decorate` bằng `OtherDecorator`.
-Resolve được gì?
+**B7.** In the Scrutor README example, `Decorated` is registered, then `Decorate`d with `Decorator`, then with
+`OtherDecorator`. What is resolved?
 A) `Decorator → OtherDecorator → Decorated`
-B) `OtherDecorator → Decorator → Decorated`: lệnh bọc cuối là lớp ngoài cùng
-C) Chỉ `Decorated`
-D) Lỗi
+B) `OtherDecorator → Decorator → Decorated`: the last wrap is the outermost layer
+C) Only `Decorated`
+D) An error
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 [Scrutor](https://github.com/khellang/Scrutor).
 </details>
 
-**B8.** Theo *Retry pattern* (Azure Architecture Center), ba chiến lược xử lý lỗi là gì?
+**B8.** According to the *Retry pattern* (Azure Architecture Center), what are the three strategies for handling a
+failure?
 A) Log, ignore, crash
-B) **Cancel** (lỗi không tạm thời), **Retry ngay** (lỗi hiếm như gói tin hỏng), **Retry sau một khoảng chờ** (lỗi kết nối, quá tải)
+B) **Cancel** (non-transient faults), **retry immediately** (rare faults such as a corrupted packet), **retry after a
+delay** (connectivity or busy faults)
 C) Cache, retry, fallback
-D) Chỉ retry sau khoảng chờ
+D) Only retry after a delay
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 [Retry pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/retry).
 </details>
 
-**B9.** Theo Retry pattern, nên ghi log các lần thất bại đầu tiên ở mức nào?
-A) Error, mọi lần
-B) **Informational**. Chỉ lần cuối cùng thất bại mới ghi Error, để tránh báo động giả
-C) Không log
+**B9.** According to the Retry pattern, at what level should the early failures be logged?
+A) Error, every time
+B) **Informational**. Only the final failure is logged as an Error, to avoid false alarms
+C) Not at all
 D) Critical
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** Lab đang ghi Warning: một chỗ có thể cải tiến (🔭). 📖 [Retry pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/retry).
+**B.** The lab logs a Warning: a possible improvement (🔭). 📖 [Retry pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/retry).
 </details>
 
-**B10.** Retry pattern khuyên gì khi một tác vụ có retry gọi một tác vụ khác **cũng** có retry?
-A) Retry ở mọi tầng cho chắc
-B) Tránh lồng: các tầng retry cộng dồn gây chờ rất lâu. Tầng dưới nên fail nhanh, tầng trên xử lý
-C) Tăng số lần retry
-D) Không nhắc tới
+**B10.** What does the Retry pattern advise when an operation with retries calls another operation that **also** has
+retries?
+A) Retry at every layer to be safe
+B) Avoid nesting: stacked retry layers add up to very long waits. The lower layer should fail fast and let the upper one
+handle it
+C) Increase the retry count
+D) It does not mention it
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 [Retry pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/retry).
 </details>
 
-**B11.** Theo *Cache-Aside pattern*, các bước khi đọc là gì?
-A) Đọc DB, rồi ghi cache, rồi đọc cache
-B) Đọc cache. Nếu trượt thì đọc data store, thêm vào cache rồi trả về
-C) Chỉ đọc cache
-D) Ghi cache trước khi đọc
+**B11.** According to the *Cache-Aside pattern*, what are the steps for a read?
+A) Read the DB, write the cache, then read the cache
+B) Read the cache. On a miss, read the data store, add it to the cache, then return it
+C) Only read the cache
+D) Write the cache before reading
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** Chính là `CachedCatalogPrices`. 📖 [Cache-Aside](https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside).
+**B.** That is exactly `CachedCatalogPrices`. 📖 [Cache-Aside](https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside).
 </details>
 
-**B12.** Cache-Aside nói gì về **cache cục bộ** (in-memory) khi chạy nhiều instance ứng dụng?
-A) Luôn nhất quán
-B) Mỗi instance có bản riêng nên dễ lệch nhau. Nên cho hết hạn sớm hơn, hoặc dùng cache dùng chung/phân tán
-C) Không được dùng
-D) Tự đồng bộ
+**B12.** What does Cache-Aside say about a **local** (in-memory) cache when several application instances run?
+A) It is always consistent
+B) Each instance has its own copy, so they drift apart easily. Expire entries sooner, or use a shared/distributed cache
+C) It must not be used
+D) It synchronises itself
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 [Cache-Aside](https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside).
 </details>

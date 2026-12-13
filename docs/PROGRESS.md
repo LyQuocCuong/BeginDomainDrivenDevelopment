@@ -14,6 +14,7 @@
 
 | Lab | Tên | Trạng thái |
 |---|---|---|
+| 2026-12-13 | **QUIZ.md viết toàn bộ bằng tiếng Anh** (người học yêu cầu): đã viết lại 27 quiz Lab 00–26 (giữ nguyên đáp án và vị trí A–D, link, 📖 trỏ về mục README bằng tên tiếng Anh). Từ Lab 27 trở đi viết tiếng Anh ngay. Quy ước ghi ở CLAUDE.md và SPEC §6a. |
 | 00 | Big Ball of Mud — vì sao cần DDD | 🟨 |
 | 01 | Ubiquitous Language | 🟨 |
 | 02 | Event Storming | 🟨 |

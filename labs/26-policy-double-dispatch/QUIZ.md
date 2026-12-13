@@ -1,339 +1,352 @@
-# Lab 26 — Quiz (30 câu)
+# Lab 26 — Quiz (30 questions)
 
-> Làm **sau khi** học xong lab và đọc các link 📚. Mở ở **Markdown preview** để đáp án được ẩn.
-> **Phần A** (18 câu): kiến thức lab · **Phần B** (12 câu): từ các link 📚, mỗi câu ghi nguồn.
-> Thang điểm: **≥ 25/30** đạt · 20–24: đọc lại phần sai · < 20: học lại lab.
+> Take it **after** finishing the lab and reading the 📚 links. Open it in **Markdown preview** so the answers stay hidden.
+> **Part A** (18 questions): lab knowledge · **Part B** (12 questions): from the 📚 links, each with its source.
+> Scoring: **≥ 25/30** pass · 20–24: reread what you missed · < 20: redo the lab.
 
-## Phần A — Kiến thức của lab
+## Part A — Lab knowledge
 
-**A1.** Vì sao đặt `if (!user.IsAdmin && order.CustomerId != user.Id)` ở endpoint là sai?
-A) Vì chậm
-B) Chỉ chặn được cửa đó. App mobile, chatbot, job gửi command thẳng sẽ lọt, và mỗi cửa tự chép luật rồi lệch nhau
-C) Vì ASP.NET Core cấm
-D) Không sai
+**A1.** Why is putting `if (!user.IsAdmin && order.CustomerId != user.Id)` in the endpoint wrong?
+A) It is slow
+B) It only guards that one door. The mobile app, the chatbot or a job sending the command directly gets through, and
+every door copies the rule and they drift apart
+C) ASP.NET Core forbids it
+D) It is not wrong
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 🔍, 💥 kịch bản 1.
+**B.** 📖 🔍, 💥 scenario 1.
 </details>
 
-**A2.** Trong lab, "double dispatch" diễn ra thế nào?
-A) Handler gọi policy hai lần
-B) Caller gọi `order.Cancel(policy)`, rồi order gọi lại `policy.Allows(this)`. Kết quả phụ thuộc cả order lẫn loại policy
-C) Order gọi chính nó hai lần
-D) Dispatcher gửi command hai lần
+**A2.** How does "double dispatch" work in the lab?
+A) The handler calls the policy twice
+B) The caller calls `order.Cancel(policy)`, then the order calls back `policy.Allows(this)`. The result depends on both
+the order and the kind of policy
+C) The order calls itself twice
+D) The dispatcher sends the command twice
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 🔍 sơ đồ.
+**B.** 📖 🔍 the diagram.
 </details>
 
-**A3.** Vì sao lab **xoá** `Cancel()` không tham số?
-A) Cho gọn
-B) Để mọi cửa vào bắt buộc phải nói "ai đang huỷ". Không ai quên được luật
-C) Vì EF yêu cầu
-D) Vì không dùng nữa
+**A3.** Why does the lab **remove** the parameterless `Cancel()`?
+A) To be tidy
+B) So every entry point is forced to say "who is cancelling". No one can forget the rule
+C) EF requires it
+D) It is no longer used
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 🔍 "Double dispatch".
 </details>
 
-**A4.** Trong `Order.Cancel(policy)`, cái gì được kiểm tra **trước**?
-A) Policy
-B) Lifecycle của chính order (đã huỷ? đã thanh toán?). Chỉ khi lifecycle cho phép mới hỏi policy
-C) Lý do
-D) Thứ tự ngẫu nhiên
+**A4.** In `Order.Cancel(policy)`, what is checked **first**?
+A) The policy
+B) The order's own lifecycle (already cancelled? already paid?). Only if the lifecycle allows it is the policy asked
+C) The reason
+D) A random order
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 `The_order_checks_its_lifecycle_first_and_only_then_asks_the_policy`.
 </details>
 
-**A5.** Khách A cố huỷ đơn của khách B. Kết quả là gì?
+**A5.** Customer A tries to cancel customer B's order. What is the result?
 A) 403 Forbidden
-B) `order.not_found` (404): trả lời y hệt đơn không tồn tại, để không lộ là mã đơn có thật
+B) `order.not_found` (404): exactly the same answer as an order that does not exist, so it does not reveal that the order
+ID is real
 C) 200
 D) `order.already_paid`
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 🛠️ Bước 1, `Another_customers_order_is_a_404_not_a_403`.
+**B.** 📖 🛠️ Step 1, `Another_customers_order_is_a_404_not_a_403`.
 </details>
 
-**A6.** CSKH huỷ đơn nhưng lý do chỉ có dấu cách. Kết quả là gì?
-A) Thành công
+**A6.** A support agent cancels an order but the reason is only spaces. What is the result?
+A) Success
 B) `order.reason_required`
 C) `order.not_found`
-D) Exception
+D) An exception
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 dòng "agent without a reason".
+**B.** 📖 the "agent without a reason" row.
 </details>
 
-**A7.** Đơn đặt lúc 09:00. Job chạy lúc 09:00 ngày hôm sau (đúng 24 giờ). Kết quả là gì?
-A) Từ chối, phải hơn 24 giờ
-B) Huỷ: điều kiện là `now - placed >= 24h`
-C) Lỗi
-D) Tuỳ múi giờ
+**A7.** An order is placed at 09:00. The job runs at 09:00 the next day (exactly 24 hours). What is the result?
+A) Refused, it must be more than 24 hours
+B) Cancelled: the condition is `now - placed >= 24h`
+C) An error
+D) It depends on the time zone
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 dòng "system, exactly 24 hours".
+**B.** 📖 the "system, exactly 24 hours" row.
 </details>
 
-**A8.** Vì sao `OverduePaymentCancellation` nhận `now` qua constructor thay vì đọc `DateTimeOffset.UtcNow`?
-A) Cho nhanh
-B) Domain giữ tính thuần: không đọc đồng hồ, test truyền thời điểm bất kỳ
-C) Vì `UtcNow` sai
-D) Vì EF
+**A8.** Why does `OverduePaymentCancellation` take `now` through its constructor instead of reading
+`DateTimeOffset.UtcNow`?
+A) Speed
+B) The Domain stays pure: it reads no clock, and tests can pass in any moment
+C) `UtcNow` is wrong
+D) Because of EF
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 🛠️ Bước 1.
+**B.** 📖 🛠️ Step 1.
 </details>
 
-**A9.** Vì sao cột `PlacedAt` **nullable**?
-A) Quên đặt NOT NULL
-B) Đơn đặt trước Lab 26 không có giờ đặt, và migration không được bịa giờ. Policy coi `null` là "không tự huỷ"
-C) Vì Postgres không hỗ trợ
-D) Vì Draft
+**A9.** Why is the `PlacedAt` column **nullable**?
+A) NOT NULL was forgotten
+B) Orders placed before Lab 26 have no placement time, and a migration must not invent one. The policy treats `null` as
+"never auto-cancel"
+C) Postgres does not support it
+D) Because of Draft
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 🛠️ Bước 2, dòng "system, no placement time".
+**B.** 📖 🛠️ Step 2, the "system, no placement time" row.
 </details>
 
-**A10.** Vì sao `PlacedAt` được lưu ở **UTC**?
-A) Cho đẹp
-B) Npgsql chỉ ghi `DateTimeOffset` offset 0 vào `timestamptz`. Lưu +07:00 thì mọi lần checkout lỗi
-C) Vì Việt Nam dùng UTC
-D) Không quan trọng
+**A10.** Why is `PlacedAt` stored in **UTC**?
+A) For looks
+B) Npgsql only writes a `DateTimeOffset` with offset 0 to `timestamptz`. Storing +07:00 makes every checkout fail
+C) Vietnam uses UTC
+D) It does not matter
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 💥 kịch bản 2.
+**B.** 📖 💥 scenario 2.
 </details>
 
-**A11.** Trong job `CancelOverdueOrdersHandler`, vai trò của query SQL và của policy là gì?
-A) Query quyết định, policy bỏ qua
-B) Query chỉ **tìm ứng viên** nhanh. Policy **quyết định** từng đơn và có lời cuối
-C) Cả hai đều quyết định
-D) Không có query
+**A11.** In the `CancelOverdueOrdersHandler` job, what are the roles of the SQL query and of the policy?
+A) The query decides, the policy is skipped
+B) The query only **finds candidates** quickly. The policy **decides** for each order and has the last word
+C) Both decide
+D) There is no query
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 `The_policy_has_the_last_word_even_when_the_query_returns_too_much`.
 </details>
 
-**A12.** Vì sao job lưu **từng đơn** một lần thay vì lưu cả lô một lần?
-A) Cho chậm
-B) Mỗi aggregate một transaction (Lab 09): lỗi ở đơn này không làm hỏng các đơn khác
-C) Vì EF không lưu được nhiều
-D) Vì Postgres
+**A12.** Why does the job save **each order** separately instead of the whole batch at once?
+A) To be slower
+B) One transaction per aggregate (Lab 09): a failure on one order does not spoil the others
+C) EF cannot save many
+D) Because of Postgres
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 🛠️ Bước 3.
+**B.** 📖 🛠️ Step 3.
 </details>
 
-**A13.** `CancelOrderCommand` gửi cả `CustomerId` lẫn `AgentId`. Kết quả là gì?
-A) Ưu tiên khách
-B) `validation.failed`: phải nói đúng **một** người huỷ
-C) Ưu tiên CSKH
-D) Huỷ hai lần
+**A13.** A `CancelOrderCommand` carries both `CustomerId` and `AgentId`. What is the result?
+A) The customer wins
+B) `validation.failed`: it must name exactly **one** canceller
+C) The agent wins
+D) It is cancelled twice
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 `A_cancellation_says_who_asks_exactly_once`.
 </details>
 
-**A14.** Break & Fix 1 đưa kiểm tra chủ đơn lên endpoint. Vì sao test API vẫn xanh?
-A) Test API sai
-B) Endpoint vẫn chặn **cửa của nó**. Lỗ hổng chỉ lộ khi gửi command qua cửa khác (test Application)
-C) Vì API không gọi domain
-D) Vì cache
+**A14.** Break & Fix 1 moves the ownership check up to the endpoint. Why do the API tests stay green?
+A) The API tests are wrong
+B) The endpoint still guards **its own door**. The hole only shows when the command is sent through another door (the
+Application test)
+C) The API does not call the domain
+D) Because of a cache
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 💥 kịch bản 1.
+**B.** 📖 💥 scenario 1.
 </details>
 
-**A15.** `OrderCancelled` mang thêm gì ở Lab 26? Để làm gì?
-A) Không đổi
-B) `CancelledBy` và `Reason`: e-mail cho khách, báo cáo và CSKH đọc từ một nguồn
-C) Số tiền
-D) Danh sách dòng hàng
+**A15.** What does `OrderCancelled` carry in addition in Lab 26, and why?
+A) Nothing changes
+B) `CancelledBy` and `Reason`: the customer e-mail, reports and support read from one source
+C) The amount
+D) The list of order lines
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 🛠️ Bước 2.
+**B.** 📖 🛠️ Step 2.
 </details>
 
-**A16.** Trong thiết kế `switch` và Visitor của bảng so sánh, Order cần gì để huỷ được?
-A) Không cần gì
-B) Một policy "cho phép tất cả" (`Unchecked`). Luật nằm ngoài aggregate nên aggregate phải tin người gọi
-C) Một repository
-D) Một visitor
+**A16.** In the comparison table's `switch` and Visitor designs, what does Order need in order to be cancelled?
+A) Nothing
+B) An "allow everything" policy (`Unchecked`). The rule lives outside the aggregate, so the aggregate must trust the
+caller
+C) A repository
+D) A visitor
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 🔭.
 </details>
 
-**A17.** Shipper báo "khách bom hàng" thành một kiểu người huỷ mới. Thiết kế nào thêm được mà **không sửa** Order hay code cũ?
+**A17.** A shipper reports a "customer refused delivery" as a new kind of canceller. Which design can add it **without
+editing** Order or existing code?
 A) `switch`
-B) Policy: thêm một class `ICancellationPolicy`
-C) Visitor: thêm `Visit` vào interface và mọi visitor
-D) Endpoint
+B) Policy: add one `ICancellationPolicy` class
+C) Visitor: add a `Visit` to the interface and to every visitor
+D) The endpoint
 
-<details><summary>Đáp án</summary>
-
-**B.** 📖 ⚖️.
-</details>
-
-**A18.** Theo quy ước của lab, Policy khác Strategy ở điểm nào?
-A) Policy là thư viện
-B) Cấu trúc giống nhau (Evans: Strategy a.k.a. Policy). Lab gọi "Policy" khi luật quyết định **được phép không** (có thể từ chối), "Strategy" khi chỉ **tính**
-C) Strategy nằm ở Infrastructure
-D) Policy không có interface
-
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 ⚖️.
 </details>
 
-## Phần B — Từ các link 📚
+**A18.** By the lab's convention, how does a Policy differ from a Strategy?
+A) A Policy is a library
+B) The structure is the same (Evans: Strategy a.k.a. Policy). The lab says "Policy" when the rule decides **whether
+something is allowed** (it may refuse), and "Strategy" when it only **calculates**
+C) Strategies live in Infrastructure
+D) A Policy has no interface
 
-**B1.** Theo *Refactoring.Guru — Visitor and Double Dispatch*, method **overload** được chọn khi nào?
-A) Lúc runtime, theo kiểu thật của object
-B) Lúc **compile**, theo kiểu tĩnh của tham số (early binding)
-C) Ngẫu nhiên
-D) Khi gọi lần đầu
+<details><summary>Answer</summary>
 
-<details><summary>Đáp án</summary>
+**B.** 📖 ⚖️.
+</details>
+
+## Part B — From the 📚 links
+
+**B1.** According to *Refactoring.Guru — Visitor and Double Dispatch*, when is a method **overload** chosen?
+A) At runtime, by the object's real type
+B) At **compile** time, by the static type of the argument (early binding)
+C) At random
+D) On the first call
+
+<details><summary>Answer</summary>
 
 **B.** 📖 [Visitor and Double Dispatch](https://refactoring.guru/design-patterns/visitor-double-dispatch).
 </details>
 
-**B2.** Trong ví dụ đó, `export(Shape)` được gọi với một `Circle` qua tham số kiểu `Shape`. In ra gì?
+**B2.** In that example, `export(Shape)` is called with a `Circle` through a parameter of type `Shape`. What is printed?
 A) "Exporting circle"
-B) "Exporting shape": overload được chọn theo kiểu tĩnh
-C) Lỗi compile
-D) Không in gì
+B) "Exporting shape": the overload is chosen by the static type
+C) A compile error
+D) Nothing
 
-<details><summary>Đáp án</summary>
-
-**B.** 📖 [Visitor and Double Dispatch](https://refactoring.guru/design-patterns/visitor-double-dispatch).
-</details>
-
-**B3.** Visitor dùng double dispatch thế nào?
-A) Visitor kiểm tra `instanceof`
-B) Mỗi element override `accept(v)` và gọi `v.visit(this)`. Runtime chọn `accept`, compiler chọn đúng overload `visit` theo kiểu của `this`
-C) Dùng reflection
-D) Dùng generic
-
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 [Visitor and Double Dispatch](https://refactoring.guru/design-patterns/visitor-double-dispatch).
 </details>
 
-**B4.** Theo trang đó, mục đích **chính** của Visitor có phải là double dispatch không?
-A) Có
-B) Không. Mục đích chính là thêm thao tác cho một hierarchy mà không sửa các class đó
-C) Là tăng tốc
-D) Là thay kế thừa
+**B3.** How does Visitor use double dispatch?
+A) The visitor checks `instanceof`
+B) Each element overrides `accept(v)` and calls `v.visit(this)`. The runtime picks `accept`, and the compiler picks the
+right `visit` overload from the type of `this`
+C) Reflection
+D) Generics
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 [Visitor and Double Dispatch](https://refactoring.guru/design-patterns/visitor-double-dispatch).
 </details>
 
-**B5.** Theo *Refactoring.Guru — Visitor*, nhược điểm nào được nêu?
-A) Vi phạm Open/Closed
-B) Phải sửa **mọi visitor** mỗi khi thêm hoặc bớt một class trong hierarchy; visitor có thể không truy cập được thành viên private
-C) Không tích luỹ state được
-D) Chỉ dùng cho cây
+**B4.** According to that page, is double dispatch the **main** purpose of Visitor?
+A) Yes
+B) No. The main purpose is to add operations to a class hierarchy without changing those classes
+C) It is about speed
+D) It replaces inheritance
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
+
+**B.** 📖 [Visitor and Double Dispatch](https://refactoring.guru/design-patterns/visitor-double-dispatch).
+</details>
+
+**B5.** According to *Refactoring.Guru — Visitor*, which drawback is listed?
+A) It violates Open/Closed
+B) You must update **every visitor** whenever a class is added to or removed from the hierarchy; visitors may lack access
+to private members
+C) It cannot accumulate state
+D) It only works for trees
+
+<details><summary>Answer</summary>
 
 **B.** 📖 [Visitor](https://refactoring.guru/design-patterns/visitor).
 </details>
 
-**B6.** Theo Refactoring.Guru, ưu điểm nào của Visitor?
-A) Thêm element mới dễ dàng
-B) Open/Closed với **hành vi** mới; gom nhiều phiên bản của một hành vi vào một class; visitor tích luỹ được thông tin khi duyệt cấu trúc
-C) Không cần interface
-D) Truy cập private
+**B6.** According to Refactoring.Guru, which is an advantage of Visitor?
+A) Adding new elements is easy
+B) Open/Closed for new **behaviour**; several versions of one behaviour gathered in one class; a visitor can accumulate
+information while traversing a structure
+C) No interface is needed
+D) Access to private members
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 [Visitor](https://refactoring.guru/design-patterns/visitor).
 </details>
 
-**B7.** Trong bài của Jimmy Bogard, domain service nào được truyền vào method của aggregate `Fee`?
+**B7.** In Jimmy Bogard's post, which domain service is passed into a method of the `Fee` aggregate?
 A) `IFeeRepository`
-B) `IBalanceCalculator`, trong `RecordPayment(amount, balanceCalculator)`, gọi `balanceCalculator.Calculate(this)`
+B) `IBalanceCalculator`, in `RecordPayment(amount, balanceCalculator)`, which calls `balanceCalculator.Calculate(this)`
 C) `IPaymentGateway`
 D) `ILogger`
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** Giống `order.Cancel(policy)` → `policy.Allows(this)`. 📖 [Bogard — double dispatch](https://lostechies.com/jimmybogard/2010/03/30/strengthening-your-domain-the-double-dispatch-pattern/).
+**B.** Just like `order.Cancel(policy)` → `policy.Allows(this)`. 📖 [Bogard — double dispatch](https://lostechies.com/jimmybogard/2010/03/30/strengthening-your-domain-the-double-dispatch-pattern/).
 </details>
 
-**B8.** Bogard từ chối cách "cập nhật balance bên ngoài `RecordPayment`" vì sao?
-A) Chậm
-B) Phải dựa vào người gọi "nhớ" làm, nên model có thể ở trạng thái lửng lơ, không đúng
-C) Không test được
-D) Vi phạm SQL
+**B8.** Why does Bogard reject "updating the balance outside `RecordPayment`"?
+A) It is slow
+B) It relies on the caller "remembering" to do it, so the model can be left in a half-done, invalid state
+C) It cannot be tested
+D) It violates SQL
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 [Bogard — double dispatch](https://lostechies.com/jimmybogard/2010/03/30/strengthening-your-domain-the-double-dispatch-pattern/).
 </details>
 
-**B9.** Phương án khác Bogard cũng không chọn là gì?
-A) Dùng static method
-B) Inject service vào aggregate root qua DI container: theo ông gây ra nhiều vấn đề
-C) Dùng event
-D) Dùng stored procedure
+**B9.** Which other option does Bogard also not choose?
+A) A static method
+B) Injecting services into the aggregate root through the DI container: in his view it causes many problems
+C) Events
+D) A stored procedure
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 [Bogard — double dispatch](https://lostechies.com/jimmybogard/2010/03/30/strengthening-your-domain-the-double-dispatch-pattern/).
 </details>
 
-**B10.** Theo Khorikov, ba thuộc tính của "DDD trilemma" là gì?
+**B10.** According to Khorikov, what are the three attributes of the "DDD trilemma"?
 A) Speed, safety, simplicity
-B) Domain model **completeness**, domain model **purity**, **performance**: thường chỉ có được hai
+B) Domain model **completeness**, domain model **purity**, **performance**: you can usually have only two
 C) Consistency, availability, partition tolerance
 D) Cohesion, coupling, complexity
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 [Purity vs completeness](https://enterprisecraftsmanship.com/posts/domain-model-purity-completeness/).
 </details>
 
-**B11.** Truyền `IUserRepository` (hoặc một delegate gọi DB) vào `User.ChangeEmail` có giữ được *purity* không?
-A) Có, vì là interface
-B) Không: domain class vẫn chạm tới DB (phụ thuộc ngoài tiến trình)
-C) Có, nếu dùng async
-D) Tuỳ ORM
+**B11.** Does passing `IUserRepository` (or a delegate that calls the DB) into `User.ChangeEmail` keep the model *pure*?
+A) Yes, because it is an interface
+B) No: the domain class still reaches the DB (an out-of-process dependency)
+C) Yes, if it is async
+D) It depends on the ORM
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** Vì vậy các policy của lab chỉ nhận dữ liệu (`now`), không nhận repository. 📖 [Purity vs completeness](https://enterprisecraftsmanship.com/posts/domain-model-purity-completeness/).
+**B.** That is why the lab's policies only take data (`now`), never a repository. 📖 [Purity vs completeness](https://enterprisecraftsmanship.com/posts/domain-model-purity-completeness/).
 </details>
 
-**B12.** Khi buộc phải chọn, Khorikov khuyên ưu tiên gì?
-A) Completeness hơn purity
-B) **Purity hơn completeness**: để một phần quyết định ở controller/application (phân mảnh logic là "cái ác nhỏ hơn")
-C) Performance hơn tất cả
-D) Không chọn
+**B12.** When forced to choose, what does Khorikov recommend prioritising?
+A) Completeness over purity
+B) **Purity over completeness**: leave part of the decision in the controller/application (fragmented logic is "the
+lesser evil")
+C) Performance above all
+D) Not choosing
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** Lab 09 (`UnpaidOrdersPolicy`) và Lab 26 đều theo hướng này. 📖 [Purity vs completeness](https://enterprisecraftsmanship.com/posts/domain-model-purity-completeness/).
+**B.** Lab 09 (`UnpaidOrdersPolicy`) and Lab 26 both follow this. 📖 [Purity vs completeness](https://enterprisecraftsmanship.com/posts/domain-model-purity-completeness/).
 </details>
