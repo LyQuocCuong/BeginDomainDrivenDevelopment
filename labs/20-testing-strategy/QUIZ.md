@@ -1,339 +1,340 @@
-# Lab 20 — Quiz (30 câu)
+# Lab 20 — Quiz (30 questions)
 
-> Làm **sau khi** học xong lab và đọc các link 📚. Mở ở **Markdown preview** để đáp án được ẩn.
-> **Phần A** (18 câu): kiến thức lab · **Phần B** (12 câu): từ các link 📚, mỗi câu ghi nguồn.
-> Thang điểm: **≥ 25/30** đạt · 20–24: đọc lại phần sai · < 20: học lại lab.
+> Take it **after** finishing the lab and reading the 📚 links. Open it in **Markdown preview** so the answers stay hidden.
+> **Part A** (18 questions): lab knowledge · **Part B** (12 questions): from the 📚 links, each with its source.
+> Scoring: **≥ 25/30** pass · 20–24: reread what you missed · < 20: redo the lab.
 
-## Phần A — Kiến thức của lab
+## Part A — Lab knowledge
 
-**A1.** Tầng nào của ShopFlow có nhiều test nhất?
+**A1.** Which ShopFlow layer has the most tests?
 A) API + PostgreSQL
 B) Infrastructure
-C) Domain (181 test, chạy mili-giây)
+C) Domain (181 tests, running in milliseconds)
 D) Architecture
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **C.** 📖 🔍 *Test pyramid*.
 </details>
 
-**A2.** Luật "hoàn tiền không vượt số đã trả" nên được test ở đâu?
-A) Ở Domain (tầng thấp nhất có thể). API chỉ cần kiểm tra lỗi đi ra thành 409
-B) Chỉ ở test API
-C) Ở mọi tầng, lặp lại
-D) Không cần test
+**A2.** Where should the rule "a refund cannot exceed what was paid" be tested?
+A) In the Domain (the lowest possible level). The API only needs to check that the error comes out as a 409
+B) Only in the API tests
+C) At every level, repeated
+D) It needs no test
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **A.** 📖 🔍.
 </details>
 
-**A3.** Test Application thay database bằng gì?
-A) EF Core in-memory provider
+**A3.** What do the Application tests replace the database with?
+A) The EF Core in-memory provider
 B) SQLite
-C) Mock `DbSet`
-D) Fake viết tay ở **port** (repository/read model in-memory)
+C) A mocked `DbSet`
+D) Hand-written fakes at the **port** (in-memory repositories/read models)
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**D.** 📖 🔍 *Vì sao "test xanh mà production đỏ"*.
+**D.** 📖 🔍 *Why "green tests, red production"*.
 </details>
 
-**A4.** Vì sao EF in-memory provider để lọt lỗi "could not be translated"?
-A) Nó chạy query kiểu LINQ-to-Objects, không dịch sang SQL
-B) Nó chậm
-C) Nó bắt buộc phải dùng Docker
-D) Nó không hỗ trợ async
+**A4.** Why does the EF in-memory provider let "could not be translated" errors slip through?
+A) It runs queries LINQ-to-Objects style, without translating them to SQL
+B) It is slow
+C) It requires Docker
+D) It does not support async
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **A.** 📖 🔍.
 </details>
 
-**A5.** Điều gì ngăn người khác thêm EF InMemory provider vào project?
+**A5.** What stops someone from adding the EF InMemory provider to a project?
 A) Code review
-B) Architecture test `No_project_uses_the_EF_Core_in_memory_provider`
-C) License
-D) Không có gì
+B) The architecture test `No_project_uses_the_EF_Core_in_memory_provider`
+C) A licence
+D) Nothing
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.**
 </details>
 
-**A6.** Object Mother trong lab là gì?
+**A6.** What is the Object Mother in the lab?
 A) `OrderBuilder`
 B) `PostgresApi`
-C) `CustomerMother`: vài khách hàng mẫu có tên (Linh, An) và `Unique()` cho DB thật
+C) `CustomerMother`: a few named sample customers (Linh, An) and `Unique()` for the real DB
 D) `ResultAssertions`
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **C.** 📖 🔍 *Test Data Builder vs Object Mother*.
 </details>
 
-**A7.** Vì sao `OrderBuilder` gọi method thật (`Place`, `ConfirmPayment`, `Refund`) thay vì set field?
-A) Để chậm hơn
-B) Để không bao giờ dựng ra một đơn mà domain từ chối
-C) Vì field là public
-D) Để dùng reflection
+**A7.** Why does `OrderBuilder` call the real methods (`Place`, `ConfirmPayment`, `Refund`) instead of setting fields?
+A) To be slower
+B) So it can never build an order the domain would refuse
+C) The fields are public
+D) To use reflection
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 🔍.
 </details>
 
-**A8.** Vì sao test Infrastructure dùng `CustomerMother.Unique()`?
-A) DB dùng chung trong collection và Email có unique index
-B) Cho đẹp
-C) Vì Linh là khách Gold
-D) Để chạy nhanh hơn
+**A8.** Why do the Infrastructure tests use `CustomerMother.Unique()`?
+A) The DB is shared within the collection and Email has a unique index
+B) For looks
+C) Linh is a Gold customer
+D) To run faster
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **A.** 📖 🧯.
 </details>
 
-**A9.** `ShopFlow.TestKit` là loại project gì?
-A) Project test có chứa test
-B) Class library dùng chung (`IsTestProject=false`), được 4 project test tham chiếu
-C) Project console
-D) Một phần của src
+**A9.** What kind of project is `ShopFlow.TestKit`?
+A) A test project containing tests
+B) A shared class library (`IsTestProject=false`), referenced by the 4 test projects
+C) A console project
+D) Part of src
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 🛠️ *Bước 3*.
+**B.** 📖 🛠️ *Step 3*.
 </details>
 
-**A10.** Trong `start/`, vì sao 3 test của `PostgresApiTests` đã xanh?
-A) Postgres đã được cấu hình
-B) Test bị Skip
-C) Thiếu connection string nên API âm thầm chạy trên adapter in-memory
-D) Do cache
+**A10.** In `start/`, why are 3 of the `PostgresApiTests` already green?
+A) Postgres is already configured
+B) They are skipped
+C) The connection string is missing, so the API silently runs on the in-memory adapters
+D) A cache
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** Vì vậy cần `The_api_under_test_really_talks_to_PostgreSQL`. 📖 🛠️ *Bước 2*.
+**C.** That is why `The_api_under_test_really_talks_to_PostgreSQL` is needed. 📖 🛠️ *Step 2*.
 </details>
 
-**A11.** Container Postgres mới tạo là DB rỗng. Làm sao để có bảng?
-A) Program tự migrate trong mọi môi trường
-B) Chạy script tay
+**A11.** A newly created Postgres container is an empty DB. How do the tables get there?
+A) Program migrates automatically in every environment
+B) Running a script by hand
 C) EnsureCreated
-D) `MigrateAsync()` trong `InitializeAsync` của fixture, dùng cùng migration với production
+D) `MigrateAsync()` in the fixture's `InitializeAsync`, using the same migrations as production
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**D.** 📖 🛠️ *Bước 2*.
+**D.** 📖 🛠️ *Step 2*.
 </details>
 
-**A12.** Lệnh nào chạy vòng test nhanh không cần Docker?
+**A12.** Which command runs the fast test loop without Docker?
 A) `dotnet test -- --filter-not-trait "Category=Integration" --ignore-exit-code 8`
 B) `dotnet test --fast`
 C) `dotnet test --no-docker`
 D) `dotnet build`
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**A.** 📖 🛠️ *Bước 4*.
+**A.** 📖 🛠️ *Step 4*.
 </details>
 
-**A13.** Exit code 8 của Microsoft.Testing.Platform nghĩa là gì?
-A) Test fail
-B) Không có test nào chạy (zero tests)
-C) Docker lỗi
+**A13.** What does Microsoft.Testing.Platform's exit code 8 mean?
+A) Tests failed
+B) No tests ran (zero tests)
+C) Docker error
 D) Timeout
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 🛠️ *Bước 4*.
+**B.** 📖 🛠️ *Step 4*.
 </details>
 
-**A14.** Project Infrastructure.Tests được đánh dấu Integration bằng cách nào?
-A) Gắn `[Trait]` trên từng method
-B) Đặt tên file
+**A14.** How is the Infrastructure.Tests project marked as Integration?
+A) A `[Trait]` on each method
+B) The file name
 C) `[assembly: Trait("Category", "Integration")]`
-D) Không đánh dấu
+D) It is not marked
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **C.**
 </details>
 
-**A15.** Break & Fix (`o.CustomerId.Value == customer`) cho kết quả gì?
-A) Vòng nhanh 271/271 xanh, vòng integration đỏ 7 test
-B) Mọi test đỏ
-C) Không test nào đỏ
-D) Lỗi biên dịch
+**A15.** What does the Break & Fix (`o.CustomerId.Value == customer`) produce?
+A) The fast loop is 271/271 green, the integration loop has 7 red tests
+B) Every test is red
+C) No test is red
+D) A compile error
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **A.** 📖 💥.
 </details>
 
-**A16.** Cách fix đúng cho Break & Fix là gì?
-A) Thêm `AsEnumerable()` trước `Where`
-B) So sánh cả value object: `o.CustomerId == new CustomerId(customer)`
-C) Bỏ filter
-D) Chuyển sang EF InMemory
+**A16.** What is the right fix for the Break & Fix?
+A) Add `AsEnumerable()` before `Where`
+B) Compare whole value objects: `o.CustomerId == new CustomerId(customer)`
+C) Remove the filter
+D) Switch to EF InMemory
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** `AsEnumerable()` sẽ kéo **mọi** đơn về bộ nhớ. 📖 💥.
+**B.** `AsEnumerable()` would pull **every** order into memory. 📖 💥.
 </details>
 
-**A17.** `PostgresApiTests` có bao nhiêu test, và vì sao lại ít như vậy?
-A) 100, để phủ mọi luật
+**A17.** How many tests does `PostgresApiTests` have, and why so few?
+A) 100, to cover every rule
 B) 0
-C) 4 hành trình. Tầng cao chỉ kiểm tra các mảnh ghép khớp nhau, còn luật đã được test ở tầng thấp
+C) 4 journeys. The top level only checks that the pieces fit together; the rules are already tested lower down
 D) 1
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** 📖 🔍; 🛠️ *Bước 3*.
+**C.** 📖 🔍; 🛠️ *Step 3*.
 </details>
 
-**A18.** Có nên mock aggregate trong unit test?
-A) Có, luôn luôn
-B) Không. Aggregate là logic thuần nên test trực tiếp, chỉ fake ở ranh giới I/O
-C) Chỉ mock Value Object
-D) Chỉ khi có DB
+**A18.** Should you mock aggregates in unit tests?
+A) Yes, always
+B) No. Aggregates are pure logic, so test them directly and only fake the I/O boundaries
+C) Only mock Value Objects
+D) Only when there is a DB
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 🎤 câu 4.
+**B.** 📖 🎤 question 4.
 </details>
 
-## Phần B — Từ các link Đọc thêm
+## Part B — From the 📚 links
 
-**B1.** Theo *EF Core — Choosing a testing strategy*, việc dùng in-memory provider làm database fake được đánh giá thế nào?
+**B1.** According to *EF Core — Choosing a testing strategy*, how is using the in-memory provider as a database fake rated?
 A) Recommended
-B) Bắt buộc
+B) Mandatory
 C) "Highly discouraged"
-D) Chỉ dùng trong production
+D) Only for production
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **C.** 📖 [Choosing a testing strategy](https://learn.microsoft.com/en-us/ef/core/testing/choosing-a-testing-strategy) — *In-memory as a database fake*.
 </details>
 
-**B2.** Cùng trang: in-memory provider không hỗ trợ điều gì?
-A) Transaction và raw SQL
+**B2.** Same page: what does the in-memory provider not support?
+A) Transactions and raw SQL
 B) LINQ
 C) async
-D) Entity
+D) Entities
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **A.** 📖 [Choosing a testing strategy](https://learn.microsoft.com/en-us/ef/core/testing/choosing-a-testing-strategy).
 </details>
 
-**B3.** Cùng trang: ví dụ khác biệt giữa SQL Server và SQLite được nêu là gì?
-A) Kiểu ngày
-B) SQL Server mặc định không phân biệt hoa thường, SQLite thì có
-C) Tốc độ
-D) Kích thước
+**B3.** Same page: which example of a difference between SQL Server and SQLite is given?
+A) Date types
+B) SQL Server is case-insensitive by default, SQLite is case-sensitive
+C) Speed
+D) Size
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 [Choosing a testing strategy](https://learn.microsoft.com/en-us/ef/core/testing/choosing-a-testing-strategy) — *SQLite as a database fake*.
 </details>
 
-**B4.** Cùng trang: khi dùng repository pattern làm test double, repository nên trả về gì?
+**B4.** Same page: when the repository pattern is used as a test double, what should the repository return?
 A) `IQueryable`
 B) `DbSet`
-C) `IEnumerable`, không lộ method trả về `IQueryable`
-D) SQL string
+C) `IEnumerable`, exposing no method that returns `IQueryable`
+D) A SQL string
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **C.** 📖 [Choosing a testing strategy](https://learn.microsoft.com/en-us/ef/core/testing/choosing-a-testing-strategy) — *Repository pattern*.
 </details>
 
-**B5.** Theo *Integration tests in ASP.NET Core*, nếu một hành vi test được bằng cả unit test lẫn integration test thì sao?
-A) Chọn integration test
-B) Viết cả hai
-C) Không test
-D) Chọn unit test
+**B5.** According to *Integration tests in ASP.NET Core*, if a behaviour can be tested with either a unit test or an
+integration test, which should you choose?
+A) The integration test
+B) Write both
+C) Do not test it
+D) The unit test
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **D.** 📖 [Integration tests](https://learn.microsoft.com/en-us/aspnet/core/test/integration-tests).
 </details>
 
-**B6.** Cùng trang: nếu không đặt environment thì SUT chạy ở môi trường nào?
+**B6.** Same page: if no environment is set, which environment does the SUT run in?
 A) Production
 B) Development
 C) Testing
 D) Staging
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** Vì vậy ShopFlow đặt `UseEnvironment("Testing")` để không dùng connection string local. 📖 [Integration tests](https://learn.microsoft.com/en-us/aspnet/core/test/integration-tests) — *SUT environment*.
+**B.** That is why ShopFlow sets `UseEnvironment("Testing")`, so the local connection string is not used. 📖 [Integration tests](https://learn.microsoft.com/en-us/aspnet/core/test/integration-tests) — *SUT environment*.
 </details>
 
-**B7.** Cùng trang: package `Microsoft.AspNetCore.Mvc.Testing` làm những gì?
-A) Copy file `.deps`, đặt content root về project SUT, và cung cấp `WebApplicationFactory`
-B) Chạy Docker
-C) Tạo database
-D) Sinh mock
+**B7.** Same page: what does the `Microsoft.AspNetCore.Mvc.Testing` package do?
+A) Copies the `.deps` files, sets the content root to the SUT project, and provides `WebApplicationFactory`
+B) Runs Docker
+C) Creates the database
+D) Generates mocks
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **A.** 📖 [Integration tests](https://learn.microsoft.com/en-us/aspnet/core/test/integration-tests).
 </details>
 
-**B8.** Theo *The Practical Test Pyramid*, hai điều cần nhớ là gì?
-A) Chỉ viết UI test; càng nhiều càng tốt
-B) Viết test ở nhiều độ mịn khác nhau; càng lên cao càng ít test
-C) Không viết unit test; dùng mock
-D) Test chạy trên production; không dùng CI
+**B8.** According to *The Practical Test Pyramid*, what are the two things to remember?
+A) Only write UI tests; the more the better
+B) Write tests at different granularities; the higher the level, the fewer tests
+C) Write no unit tests; use mocks
+D) Run tests in production; do not use CI
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 [Practical Test Pyramid](https://martinfowler.com/articles/practical-test-pyramid.html) — *The Test Pyramid*.
 </details>
 
-**B9.** Cùng bài: anti-pattern nhiều test UI/end-to-end, ít unit test được gọi là gì?
+**B9.** Same article: what is the anti-pattern with many UI/end-to-end tests and few unit tests called?
 A) Test diamond
 B) Test hourglass
 C) Test ice-cream cone
 D) Test pyramid
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **C.** 📖 [Practical Test Pyramid](https://martinfowler.com/articles/practical-test-pyramid.html).
 </details>
 
-**B10.** Cùng bài: nên viết integration test cho phần code nào?
-A) Mọi chỗ có serialize hoặc deserialize dữ liệu
-B) Chỉ getter
-C) Chỉ UI
-D) Không chỗ nào
+**B10.** Same article: which code should get integration tests?
+A) Every place that serialises or deserialises data
+B) Only getters
+C) Only the UI
+D) None
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **A.** 📖 [Practical Test Pyramid](https://martinfowler.com/articles/practical-test-pyramid.html) — *Integration Tests*.
 </details>
 
-**B11.** Theo Fowler (*Object Mother*), điểm yếu chính của Object Mother là gì?
-A) Chậm
-B) Không dùng chung được
-C) Không tạo được đối tượng phức tạp
-D) Nhiều test phụ thuộc vào dữ liệu chính xác của mother, nên đổi dữ liệu chuẩn rất khó
+**B11.** According to Fowler (*Object Mother*), what is the main weakness of an Object Mother?
+A) It is slow
+B) It cannot be shared
+C) It cannot build complex objects
+D) Many tests depend on the mother's exact data, so changing the standard data is very hard
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **D.** 📖 [Object Mother](https://martinfowler.com/bliki/ObjectMother.html).
 </details>
 
-**B12.** Theo trang *Testcontainers for .NET*, yêu cầu hệ thống của thư viện là gì?
-A) SQL Server cài sẵn
-B) Một container runtime tương thích Docker API
+**B12.** According to the *Testcontainers for .NET* page, what are the library's system requirements?
+A) A pre-installed SQL Server
+B) A container runtime compatible with the Docker API
 C) Kubernetes
 D) Windows Server
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 [Testcontainers for .NET](https://dotnet.testcontainers.org/) — *System requirements*.
 </details>
