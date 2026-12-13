@@ -1,339 +1,342 @@
-# Lab 17 — Quiz (30 câu)
+# Lab 17 — Quiz (30 questions)
 
-> Làm **sau khi** học xong lab và đọc các link 📚. Mở ở **Markdown preview** để đáp án được ẩn.
-> **Phần A** (18 câu): kiến thức lab · **Phần B** (12 câu): từ các link 📚, mỗi câu ghi nguồn.
-> Thang điểm: **≥ 25/30** đạt · 20–24: đọc lại phần sai · < 20: học lại lab.
+> Take it **after** finishing the lab and reading the 📚 links. Open it in **Markdown preview** so the answers stay hidden.
+> **Part A** (18 questions): lab knowledge · **Part B** (12 questions): from the 📚 links, each with its source.
+> Scoring: **≥ 25/30** pass · 20–24: reread what you missed · < 20: redo the lab.
 
-## Phần A — Kiến thức của lab
+## Part A — Lab knowledge
 
-**A1.** Vì sao query không nên đi qua repository/aggregate?
-A) Repository chậm
-B) Aggregate để bảo vệ invariant khi thay đổi; đọc chỉ cần projection đúng hình dạng màn hình
-C) EF không cho phép
-D) Repository không có hàm đọc
+**A1.** Why shouldn't queries go through repositories/aggregates?
+A) Repositories are slow
+B) Aggregates exist to protect invariants when things change; reading only needs a projection shaped like the screen
+C) EF does not allow it
+D) Repositories have no read methods
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 🔍 *Ghi và đọc có nhu cầu khác nhau*.
+**B.** 📖 🔍 *Writing and reading have different needs*.
 </details>
 
-**A2.** `IOrderReadModel` nằm ở tầng nào?
+**A2.** Which layer does `IOrderReadModel` live in?
 A) Domain
 B) Api
-C) Application — nói bằng DTO, Infrastructure cài đặt
+C) Application — it speaks in DTOs, and Infrastructure implements it
 D) Test
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** 📖 🔍 *Read model là một port*.
+**C.** 📖 🔍 *The read model is a port*.
 </details>
 
-**A3.** Một trang danh sách trong solution tốn bao nhiêu câu SQL?
+**A3.** How many SQL commands does one list page cost in the solution?
 A) 1
-B) 2 — `COUNT` + một `SELECT … LIMIT`
-C) 1 + số dòng
-D) Tuỳ pageSize
+B) 2 — a `COUNT` + one `SELECT … LIMIT`
+C) 1 + the number of rows
+D) It depends on pageSize
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** Test `A_page_costs_two_SQL_commands_whatever_its_size`.
 </details>
 
-**A4.** Cách "tái sử dụng repository" trong Break & Fix gây ra vấn đề gì?
-A) N+1: 1 câu lấy id + N câu load từng đơn, đọc cả jsonb Lines, track mọi aggregate
-B) Sai kết quả
-C) Không có vấn đề
-D) Lỗi biên dịch
+**A4.** What problem does "reusing the repository" in Break & Fix cause?
+A) N+1: 1 query for the ids + N queries loading each order, reading the whole jsonb Lines, tracking every aggregate
+B) Wrong results
+C) No problem
+D) A compile error
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**A.** 📖 💥 — 3 test đỏ.
+**A.** 📖 💥 — 3 tests turn red.
 </details>
 
-**A5.** Test nào bắt được việc đọc cột thừa?
+**A5.** Which test catches reading unnecessary columns?
 A) `Reading_tracks_nothing`
 B) `Newer_orders_come_first`
 C) `The_list_reads_only_the_columns_it_shows`
 D) `Query_handlers_never_use_repositories`
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** Kiểm SQL không chứa `"Lines"`.
+**C.** It checks the SQL does not contain `"Lines"`.
 </details>
 
-**A6.** Làm sao test đếm được số câu SQL?
-A) Đọc log bằng regex
-B) `SqlRecorder` — một `DbCommandInterceptor` ghi lại mọi CommandText
-C) Hỏi PostgreSQL
-D) Stopwatch
+**A6.** How can a test count the SQL commands?
+A) Reading the log with a regex
+B) `SqlRecorder` — a `DbCommandInterceptor` that records every CommandText
+C) Asking PostgreSQL
+D) A stopwatch
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 🛠️ *Bước 3*.
+**B.** 📖 🛠️ *Step 3*.
 </details>
 
-**A7.** Vì sao không viết `o.Id.Value` trong `Select` trước `ToListAsync`?
-A) Chậm
-B) Sai kiểu
-C) EF không dịch được thành viên của property có value converter sang SQL
-D) Không có lý do
+**A7.** Why not write `o.Id.Value` in the `Select` before `ToListAsync`?
+A) It is slow
+B) Wrong type
+C) EF cannot translate a member of a property with a value converter into SQL
+D) No reason
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** Chọn `o.Id`, unwrap trong bộ nhớ. 📖 🔍 *Value object và LINQ*.
+**C.** Select `o.Id` and unwrap it in memory. 📖 🔍 *Value objects and LINQ*.
 </details>
 
-**A8.** `o.Price!.Subtotal.Amount` có dịch được sang SQL không?
-A) Có — thành viên complex type là cột thật (`SubtotalAmount`)
-B) Không
-C) Chỉ với JSON
-D) Chỉ khi tracking
+**A8.** Can `o.Price!.Subtotal.Amount` be translated to SQL?
+A) Yes — complex type members are real columns (`SubtotalAmount`)
+B) No
+C) Only with JSON
+D) Only when tracking
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **A.** 📖 🔍.
 </details>
 
-**A9.** Vì sao ép `(decimal?)` cho các phần giá trong projection?
-A) Cho đẹp
-B) Đơn nháp không có báo giá → cột NULL
-C) PostgreSQL bắt buộc
-D) Để làm tròn
+**A9.** Why cast the price parts to `(decimal?)` in the projection?
+A) For looks
+B) A draft order has no quote → the columns are NULL
+C) PostgreSQL requires it
+D) For rounding
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 🛠️ *Bước 2*; 🧯.
+**B.** 📖 🛠️ *Step 2*; 🧯.
 </details>
 
-**A10.** Danh sách được sắp theo gì?
-A) Email
-B) Không sắp
-C) Ngẫu nhiên
-D) `Id` giảm dần (Guid v7, tăng theo thời gian)
+**A10.** What is the list sorted by?
+A) E-mail
+B) It is not sorted
+C) Random
+D) `Id` descending (Guid v7, increasing over time)
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**D.** 📖 🔍 *Phân trang an toàn*.
+**D.** 📖 🔍 *Safe pagination*.
 </details>
 
-**A11.** Hai đơn tạo trong cùng mili-giây thì sao?
-A) Lỗi trùng khoá
-B) Thứ tự giữa chúng bất kỳ nhưng ổn định — phân trang vẫn không trùng, không sót
-C) Bị mất một đơn
-D) Luôn đúng thứ tạo
+**A11.** What about two orders created in the same millisecond?
+A) A duplicate-key error
+B) Their relative order is arbitrary but stable — paging still has no duplicates or gaps
+C) One order is lost
+D) Always in creation order
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** Test `Walking_the_pages_returns_every_order_exactly_once`.
 </details>
 
-**A12.** `pageSize=100000` được xử lý ở đâu?
-A) Database
-B) Controller
-C) `ListOrdersQueryValidator` → 400 `validation.failed` trước khi chạm DB
-D) Không xử lý
+**A12.** Where is `pageSize=100000` handled?
+A) The database
+B) The controller
+C) `ListOrdersQueryValidator` → 400 `validation.failed` before touching the DB
+D) It is not handled
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** 📖 🛠️ *Bước 1*.
+**C.** 📖 🛠️ *Step 1*.
 </details>
 
-**A13.** Vì sao `ListOrdersQuery` trả `Result<PagedResult<…>>` thay vì `PagedResult` trần?
-A) Để `ValidationBehavior` trả được lỗi thay vì ném exception
-B) Bắt buộc bởi EF
-C) Cho JSON đẹp hơn
-D) Không có lý do
+**A13.** Why does `ListOrdersQuery` return `Result<PagedResult<…>>` instead of a bare `PagedResult`?
+A) So `ValidationBehavior` can return an error instead of throwing
+B) EF requires it
+C) Nicer JSON
+D) No reason
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**A.** Xem Lab 15. 📖 🛠️ *Bước 1*.
+**A.** See Lab 15. 📖 🛠️ *Step 1*.
 </details>
 
-**A14.** Test convention mới của Lab 17 là gì?
+**A14.** What is Lab 17's new convention test?
 A) `Repository_ports_have_no_save_method`
 B) `Query_handlers_never_use_repositories`
 C) `Every_command_has_an_input_validator`
 D) `Domain_does_not_depend_on_frameworks`
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 🔍.
 </details>
 
-**A15.** Màn chi tiết đơn (`GetByIdAsync`) đọc thế nào?
-A) Qua repository, có tracking
-B) Projection không có lines
-C) Không đọc
-D) Đọc cả dòng (cần mọi thông tin) nhưng `AsNoTracking`, qua read model
+**A15.** How does the order detail screen (`GetByIdAsync`) read?
+A) Through the repository, with tracking
+B) A projection without lines
+C) It does not read
+D) It reads the whole row (it needs everything) but `AsNoTracking`, through the read model
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**D.** 📖 🛠️ *Bước 3*.
+**D.** 📖 🛠️ *Step 3*.
 </details>
 
-**A16.** `PagedResult.TotalPages` với 25 đơn, pageSize 10?
+**A16.** What is `PagedResult.TotalPages` for 25 orders with pageSize 10?
 A) 2
 B) 3
 C) 25
 D) 10
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** Test `Walking_the_pages_returns_every_order_exactly_once`.
 </details>
 
-**A17.** "Tái sử dụng write model để đọc cho DRY" — lab kết luận gì?
-A) Luôn tốt
-B) Bắt buộc trong DDD
-C) DRY sai chỗ: đọc và ghi có nhu cầu khác nhau
-D) Chỉ sai với PostgreSQL
+**A17.** "Reuse the write model for reading, for DRY" — what does the lab conclude?
+A) Always good
+B) Mandatory in DDD
+C) DRY in the wrong place: reading and writing have different needs
+D) Only wrong with PostgreSQL
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** 📖 💥 bước 4.
+**C.** 📖 💥 step 4.
 </details>
 
-**A18.** Vì sao ShopFlow back-office chọn offset pagination thay vì keyset?
-A) Màn hình cần nhảy tới số trang; keyset chỉ next/previous
-B) Keyset không chạy trên PostgreSQL
-C) Offset luôn nhanh hơn
-D) EF không hỗ trợ keyset
+**A18.** Why does ShopFlow's back office choose offset pagination over keyset?
+A) The screen needs to jump to a page number; keyset only does next/previous
+B) Keyset does not run on PostgreSQL
+C) Offset is always faster
+D) EF does not support keyset
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**A.** 📖 🔍 *Phân trang an toàn*.
+**A.** 📖 🔍 *Safe pagination*.
 </details>
 
-## Phần B — Từ các link Đọc thêm
+## Part B — From the 📚 links
 
-**B1.** Theo bài *CQRS reads* của Microsoft, vì sao query trong eShop được tách khỏi mô hình DDD?
-A) Nhu cầu của query và transaction "khác nhau rất nhiều"; query idempotent nên tách khỏi luật domain được
-B) Để dùng NoSQL
-C) Do giới hạn EF
-D) Để bảo mật
+**B1.** According to Microsoft's *CQRS reads*, why are eShop's queries separated from the DDD model?
+A) Query and transaction needs are "drastically different"; queries are idempotent, so they can be kept apart from domain
+rules
+B) To use NoSQL
+C) Because of EF limits
+D) For security
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **A.** 📖 [CQRS reads](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/cqrs-microservice-reads).
 </details>
 
-**B2.** Cùng bài: ViewModel của query có được bỏ qua ranh giới aggregate?
-A) Không bao giờ
-B) Chỉ với Dapper
-C) Có — có thể join dữ liệu từ nhiều bảng, nhiều aggregate
-D) Chỉ với một aggregate
+**B2.** Same article: may a query's ViewModel ignore aggregate boundaries?
+A) Never
+B) Only with Dapper
+C) Yes — it can join data from several tables and several aggregates
+D) Only within one aggregate
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **C.** 📖 [CQRS reads](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/cqrs-microservice-reads) — *Use ViewModels specifically made for client apps*.
 </details>
 
-**B3.** Cùng bài: kết luận về dynamic ViewModel và DTO định nghĩa sẵn?
-A) Dynamic tốt hơn cho API public
-B) DTO định nghĩa sẵn tốt hơn cho API public và lâu dài; team eShop bắt đầu bằng dynamic rồi refactor sang DTO
-C) Như nhau
-D) Chỉ dùng dynamic
+**B3.** Same article: what is the conclusion on dynamic ViewModels versus predefined DTOs?
+A) Dynamic is better for public APIs
+B) Predefined DTOs are better for public, long-lived APIs; the eShop team started with dynamic and refactored to DTOs
+C) They are the same
+D) Only use dynamic
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 [CQRS reads](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/cqrs-microservice-reads) — *Dynamic versus static ViewModels*.
 </details>
 
-**B4.** Cùng bài: công cụ nào được dùng cho query trong eShop?
-A) Chỉ stored procedure
+**B4.** Same article: which tool does eShop use for queries?
+A) Only stored procedures
 B) GraphQL
 C) OData
-D) Dapper (micro ORM); bài cũng nói có thể dùng EF Core hay ADO.NET
+D) Dapper (a micro ORM); the article also says EF Core or ADO.NET can be used
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **D.** 📖 [CQRS reads](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/cqrs-microservice-reads) — *Use Dapper as a micro ORM*.
 </details>
 
-**B5.** Theo *Tracking vs. No-Tracking*, query trả entity type mặc định có bị track không?
-A) Có — mặc định là tracking
-B) Không
-C) Chỉ khi có Include
-D) Chỉ trên SQL Server
+**B5.** According to *Tracking vs. No-Tracking*, are queries returning entity types tracked by default?
+A) Yes — tracking is the default
+B) No
+C) Only with Include
+D) Only on SQL Server
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **A.** 📖 [Tracking](https://learn.microsoft.com/en-us/ef/core/querying/tracking).
 </details>
 
-**B6.** Cùng trang: projection `new { Id = b.BlogId, b.Url }` có bị track?
-A) Có
-B) Không — kết quả không chứa entity type nên không có gì bị track
-C) Chỉ Url
-D) Tuỳ provider
+**B6.** Same page: is the projection `new { Id = b.BlogId, b.Url }` tracked?
+A) Yes
+B) No — the result contains no entity type, so nothing is tracked
+C) Only Url
+D) It depends on the provider
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 [Tracking](https://learn.microsoft.com/en-us/ef/core/querying/tracking) — *Tracking and custom projections*.
 </details>
 
-**B7.** Cùng trang: `AsNoTrackingWithIdentityResolution()` khác `AsNoTracking()` thế nào?
-A) Không khác
-B) Có track vào context
-C) Vẫn không track, nhưng trả cùng instance cho cùng entity (dùng change tracker độc lập)
-D) Chỉ cho keyless entity
+**B7.** Same page: how does `AsNoTrackingWithIdentityResolution()` differ from `AsNoTracking()`?
+A) No difference
+B) It tracks into the context
+C) Still no tracking, but it returns the same instance for the same entity (using a stand-alone change tracker)
+D) Only for keyless entities
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **C.** 📖 [Tracking](https://learn.microsoft.com/en-us/ef/core/querying/tracking) — *Identity resolution*.
 </details>
 
-**B8.** Theo *EF Core — Pagination*, cảnh báo quan trọng nhất về thứ tự là gì?
-A) Luôn sắp theo tên
-B) Không cần sắp
-C) Chỉ sắp khi dùng keyset
-D) Dù phân trang kiểu gì, thứ tự phải duy nhất hoàn toàn — DB không tự sắp, kể cả theo khoá chính
+**B8.** According to *EF Core — Pagination*, what is the most important warning about ordering?
+A) Always sort by name
+B) No sorting needed
+C) Only sort with keyset
+D) Whatever the pagination method, the ordering must be fully unique — the DB does not order by itself, not even by
+primary key
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **D.** 📖 [Pagination](https://learn.microsoft.com/en-us/ef/core/querying/pagination).
 </details>
 
-**B9.** Cùng trang: nhược điểm của offset pagination?
-A) DB vẫn phải xử lý các dòng bị bỏ qua (tải tăng theo số dòng skip), và thay đổi đồng thời có thể gây trùng/sót
-B) Không nhảy trang được
-C) Không hỗ trợ trên EF
-D) Cần index đặc biệt
+**B9.** Same page: what are the drawbacks of offset pagination?
+A) The DB still processes the skipped rows (load grows with the number skipped), and concurrent changes can cause
+duplicates/gaps
+B) You cannot jump to a page
+C) Not supported in EF
+D) It needs a special index
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **A.** 📖 [Pagination](https://learn.microsoft.com/en-us/ef/core/querying/pagination) — *Offset pagination*.
 </details>
 
-**B10.** Cùng trang: hạn chế của keyset pagination?
-A) Chậm
-B) Không hỗ trợ truy cập ngẫu nhiên (nhảy tới trang bất kỳ)
-C) Không dùng được index
-D) Bị ảnh hưởng mạnh bởi thay đổi đồng thời
+**B10.** Same page: what is the limitation of keyset pagination?
+A) It is slow
+B) No random access (jumping to any page)
+C) It cannot use indexes
+D) It is heavily affected by concurrent changes
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 [Pagination](https://learn.microsoft.com/en-us/ef/core/querying/pagination) — *Keyset pagination*.
 </details>
 
-**B11.** Theo *Efficient querying*, lazy loading gây ra vấn đề gì và nên làm gì?
-A) Không có vấn đề
-B) Tốn bộ nhớ; nên tắt tracking
-C) N+1 — nên tránh, dùng eager loading (`Include`) hoặc projection
-D) Sai dữ liệu; nên dùng raw SQL
+**B11.** According to *Efficient querying*, what problem does lazy loading cause and what should you do?
+A) No problem
+B) It uses memory; turn off tracking
+C) N+1 — avoid it, use eager loading (`Include`) or projections
+D) Wrong data; use raw SQL
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **C.** 📖 [Efficient querying](https://learn.microsoft.com/en-us/ef/core/performance/efficient-querying) — *Beware of lazy loading*.
 </details>
 
-**B12.** Cùng trang: vì sao vấn đề hiệu năng thường chỉ lộ ra ở production?
-A) Production dùng DB khác
-B) Database test thường có rất ít dữ liệu
-C) Log bị tắt
-D) Do Docker
+**B12.** Same page: why do performance problems often only show up in production?
+A) Production uses a different DB
+B) Test databases usually hold very little data
+C) Logging is off
+D) Because of Docker
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** Vì vậy lab đếm số SQL thay vì đo thời gian. 📖 [Efficient querying](https://learn.microsoft.com/en-us/ef/core/performance/efficient-querying) — *Limit the resultset size*.
+**B.** That is why the lab counts SQL commands instead of measuring time. 📖 [Efficient querying](https://learn.microsoft.com/en-us/ef/core/performance/efficient-querying) — *Limit the resultset size*.
 </details>

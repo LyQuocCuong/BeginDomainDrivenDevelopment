@@ -1,339 +1,340 @@
-# Lab 19 — Quiz (30 câu)
+# Lab 19 — Quiz (30 questions)
 
-> Làm **sau khi** học xong lab và đọc các link 📚. Mở ở **Markdown preview** để đáp án được ẩn.
-> **Phần A** (18 câu): kiến thức lab · **Phần B** (12 câu): từ các link 📚, mỗi câu ghi nguồn.
-> Thang điểm: **≥ 25/30** đạt · 20–24: đọc lại phần sai · < 20: học lại lab.
+> Take it **after** finishing the lab and reading the 📚 links. Open it in **Markdown preview** so the answers stay hidden.
+> **Part A** (18 questions): lab knowledge · **Part B** (12 questions): from the 📚 links, each with its source.
+> Scoring: **≥ 25/30** pass · 20–24: reread what you missed · < 20: redo the lab.
 
-## Phần A — Kiến thức của lab
+## Part A — Lab knowledge
 
-**A1.** Endpoint trong ShopFlow được phép làm gì?
-A) Load aggregate và sửa
-B) Dịch HTTP ⇄ use case: tạo command/query, gọi dispatcher, dịch Result → HTTP
-C) Kiểm luật nghiệp vụ
-D) Mở DbContext
+**A1.** What may an endpoint in ShopFlow do?
+A) Load an aggregate and change it
+B) Translate HTTP ⇄ use case: build the command/query, call the dispatcher, translate Result → HTTP
+C) Check business rules
+D) Open a DbContext
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 🔍 *Presentation layer*.
 </details>
 
-**A2.** Test nào bảo đảm endpoint không chạm aggregate/repository/EF?
+**A2.** Which test ensures endpoints never touch aggregates/repositories/EF?
 A) `Endpoints_never_touch_aggregates_repositories_or_EF`
 B) `Query_handlers_never_use_repositories`
 C) `Domain_does_not_depend_on_frameworks`
 D) `An_order_is_exposed_as_its_DTO_and_nothing_else`
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **A.** 📖 🔍.
 </details>
 
-**A3.** Vì sao request contract (`PlaceOrderRequest`) tách khỏi `PlaceOrderCommand`?
-A) Cho nhiều file hơn
-B) Bắt buộc bởi ASP.NET
-C) API là hợp đồng công khai: đổi command không làm vỡ client, và client không set được thứ server quyết định
-D) Command không serialize được
+**A3.** Why is the request contract (`PlaceOrderRequest`) separate from `PlaceOrderCommand`?
+A) To have more files
+B) ASP.NET requires it
+C) The API is a public contract: changing the command does not break clients, and clients cannot set what the server
+decides
+D) Commands cannot be serialised
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** 📖 🔍 bảng.
+**C.** 📖 🔍 table.
 </details>
 
-**A4.** Trả thẳng `Order` ra JSON lộ ra những gì (đo trong lab)?
-A) Không gì
-B) Chỉ thêm `id`
-C) Lỗi 500
-D) `domainEvents`, `status` dạng số, value object dạng `{"value": …}`, thuộc tính tính toán
+**A4.** What does returning `Order` straight as JSON expose (as measured in the lab)?
+A) Nothing
+B) Only an extra `id`
+C) A 500 error
+D) `domainEvents`, `status` as a number, value objects as `{"value": …}`, computed properties
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **D.** 📖 🔍; 💥.
 </details>
 
-**A5.** Media type của Problem Details là gì?
+**A5.** What is the media type of Problem Details?
 A) `application/problem+json`
 B) `application/json+error`
 C) `text/problem`
 D) `application/error`
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **A.** 📖 🔍.
 </details>
 
-**A6.** Client của ShopFlow nên `switch` trên member nào để xử lý lỗi?
+**A6.** Which member should a ShopFlow client `switch` on to handle errors?
 A) `title`
 B) `detail`
-C) Extension `code` (ổn định, ví dụ `order.not_refundable`)
+C) The `code` extension (stable, for example `order.not_refundable`)
 D) `traceId`
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** 📖 🔍 bảng member.
+**C.** 📖 🔍 the members table.
 </details>
 
-**A7.** Lỗi validation có thêm member nào?
+**A7.** Which member does a validation error add?
 A) `stack`
-B) `errors` — lỗi theo từng field (`Lines[0].Quantity`)
+B) `errors` — per-field errors (`Lines[0].Quantity`)
 C) `sql`
 D) `fields`
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** Test `Invalid_input_is_a_400_validation_problem_with_every_field_error`.
 </details>
 
-**A8.** Ba nguồn lỗi và nơi xử lý — cặp nào **sai**?
+**A8.** Three sources of errors and where they are handled — which pair is **wrong**?
 A) Result → `ToProblem()`
 B) Exception → `IExceptionHandler`
-C) 404 route lạ → `UseStatusCodePages`
-D) Lỗi nghiệp vụ → ném exception rồi để `IExceptionHandler` đoán
+C) 404 unknown route → `UseStatusCodePages`
+D) Business error → throw an exception and let `IExceptionHandler` guess
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**D.** Lỗi nghiệp vụ là Result (Lab 13). 📖 🔍 *Ba nguồn lỗi*.
+**D.** Business errors are Results (Lab 13). 📖 🔍 *Three sources of errors*.
 </details>
 
-**A9.** Response 500 của `UnexpectedExceptionHandler` chứa gì?
-A) Message và stack trace
-B) Connection string để debug
-C) Tên exception
-D) Title chung, `code = internal`, `traceId` — không chi tiết nội bộ
+**A9.** What does the 500 response from `UnexpectedExceptionHandler` contain?
+A) The message and stack trace
+B) The connection string, for debugging
+C) The exception's name
+D) A generic title, `code = internal`, a `traceId` — no internal details
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **D.** Test `A_crash_is_a_500_problem_that_leaks_nothing`.
 </details>
 
-**A10.** `traceId` dùng để làm gì?
-A) Khách đưa cho support để tìm đúng dòng log phía server
-B) Phân trang
+**A10.** What is the `traceId` for?
+A) The customer gives it to support to find the right log line on the server
+B) Pagination
 C) Concurrency
-D) Xác thực
+D) Authentication
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**A.** 📖 🛠️ *Bước 3*.
+**A.** 📖 🛠️ *Step 3*.
 </details>
 
-**A11.** JSON hỏng (`{ "customerId": `) trả gì?
+**A11.** What does broken JSON (`{ "customerId": `) return?
 A) 500
-B) 400 problem
+B) A 400 problem
 C) 200
 D) 404
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** Test `Malformed_json_is_a_400_problem`; handler nhận `BadHttpRequestException`.
+**B.** Test `Malformed_json_is_a_400_problem`; the handler receives a `BadHttpRequestException`.
 </details>
 
-**A12.** Header `Location` của 201 được sinh thế nào?
-A) Viết tay chuỗi
-B) Không có
-C) `CreatedAtRoute` theo tên route `GetOrder`
-D) Từ request
+**A12.** How is the `Location` header of a 201 generated?
+A) A hand-written string
+B) There is none
+C) `CreatedAtRoute` with the route name `GetOrder`
+D) From the request
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** 📖 🛠️ *Bước 1*.
+**C.** 📖 🛠️ *Step 1*.
 </details>
 
-**A13.** Versioning trong lab dùng cách nào?
-A) Header
-B) URL segment: `MapGroup("/api/v1")`
-C) Query string
-D) Không versioning
+**A13.** Which versioning approach does the lab use?
+A) A header
+B) A URL segment: `MapGroup("/api/v1")`
+C) A query string
+D) No versioning
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 🔍 *Versioning*.
 </details>
 
-**A14.** Khi nào cần tăng lên `/api/v2`?
-A) Mỗi lần deploy
-B) Khi thêm field mới
-C) Khi sửa bug
-D) Khi có thay đổi breaking (đổi tên/kiểu field)
+**A14.** When do you need to move to `/api/v2`?
+A) On every deployment
+B) When adding a new field
+C) When fixing a bug
+D) When there is a breaking change (renaming a field or changing its type)
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **D.** 📖 🔍.
 </details>
 
-**A15.** Test API chạy với adapter nào, vì sao?
-A) In-memory — môi trường `Testing` không có connection string
-B) PostgreSQL local
+**A15.** Which adapters do the API tests run with, and why?
+A) In-memory — the `Testing` environment has no connection string
+B) A local PostgreSQL
 C) SQLite
-D) EF InMemory provider
+D) The EF InMemory provider
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**A.** 📖 🛠️ *Bước 4*. Lab 20 chuyển sang PostgreSQL.
+**A.** 📖 🛠️ *Step 4*. Lab 20 moves them to PostgreSQL.
 </details>
 
-**A16.** Làm sao thay một service cho riêng một test API?
-A) Sửa `Program.cs`
-B) Biến toàn cục
+**A16.** How do you replace a service for one API test only?
+A) Edit `Program.cs`
+B) A global variable
 C) `factory.WithWebHostBuilder(b => b.ConfigureServices(…))`
-D) Không làm được
+D) It cannot be done
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** 📖 🛠️ *Bước 4*.
+**C.** 📖 🛠️ *Step 4*.
 </details>
 
-**A17.** `ConcurrencyConflictException` lọt ra từ một query được trả về thế nào?
+**A17.** How is a `ConcurrencyConflictException` escaping from a query returned?
 A) 500
-B) 409 problem `concurrency.conflict`
+B) A 409 problem `concurrency.conflict`
 C) 400
-D) Nuốt mất
+D) It is swallowed
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 🛠️ *Bước 3*.
+**B.** 📖 🛠️ *Step 3*.
 </details>
 
-**A18.** Break & Fix (trả aggregate) làm đỏ bao nhiêu test?
+**A18.** How many tests does the Break & Fix (returning the aggregate) turn red?
 A) 0
 B) 1
 C) 4 — contract, 404 problem, architecture, crash
-D) Tất cả
+D) All of them
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **C.** 📖 💥.
 </details>
 
-## Phần B — Từ các link Đọc thêm
+## Part B — From the 📚 links
 
-**B1.** Theo *Handle errors in ASP.NET Core*, Developer Exception Page bật mặc định khi nào?
-A) Luôn luôn
-B) Khi app ở môi trường Development và tạo bằng `WebApplication.CreateBuilder`
-C) Chỉ trong Production
-D) Khi có `UseStatusCodePages`
+**B1.** According to *Handle errors in ASP.NET Core*, when is the Developer Exception Page enabled by default?
+A) Always
+B) When the app runs in the Development environment and was created with `WebApplication.CreateBuilder`
+C) Only in Production
+D) When `UseStatusCodePages` is present
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 [Handle errors](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/error-handling) — *Developer exception page*.
 </details>
 
-**B2.** Cùng trang: `IExceptionHandler` có method nào và lifetime gì?
+**B2.** Same page: which method does `IExceptionHandler` have, and with which lifetime?
 A) `HandleAsync`, scoped
 B) `OnException`, transient
 C) `TryHandleAsync(HttpContext, Exception, CancellationToken)`, singleton
 D) `Catch`, singleton
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **C.** 📖 [Handle errors](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/error-handling) — *IExceptionHandler*.
 </details>
 
-**B3.** Cùng trang: `TryHandleAsync` trả `true` nghĩa là gì?
-A) Các handler còn lại bị bỏ qua, và handler này phải tự viết toàn bộ response
-B) Exception được ném lại
-C) Chuyển cho handler tiếp theo
-D) Bật Developer page
+**B3.** Same page: what does `TryHandleAsync` returning `true` mean?
+A) The remaining handlers are skipped, and this handler must write the whole response itself
+B) The exception is rethrown
+C) It passes to the next handler
+D) It enables the Developer page
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **A.** 📖 [Handle errors](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/error-handling).
 </details>
 
-**B4.** Cùng trang: đăng ký `IExceptionHandler` mà không gọi `app.UseExceptionHandler()` thì sao?
-A) Vẫn chạy
-B) Handler không làm gì cả
-C) Lỗi biên dịch
-D) Chỉ chạy trong Development
+**B4.** Same page: what happens if you register an `IExceptionHandler` without calling `app.UseExceptionHandler()`?
+A) It still runs
+B) The handler does nothing
+C) A compile error
+D) It only runs in Development
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 [Handle errors](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/error-handling).
 </details>
 
-**B5.** Cùng trang: gọi `app.UseExceptionHandler()` không tham số sẽ lỗi lúc khởi động trừ khi…
-A) Có Developer page
-B) Có `UseStatusCodePages`
-C) Chạy Production
-D) Có path/handler được đặt, hoặc đã gọi `AddProblemDetails`
+**B5.** Same page: calling `app.UseExceptionHandler()` with no arguments fails at startup unless…
+A) There is a Developer page
+B) There is `UseStatusCodePages`
+C) It runs in Production
+D) A path/handler is set, or `AddProblemDetails` has been called
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **D.** 📖 [Handle errors](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/error-handling).
 </details>
 
-**B6.** Cùng trang: `UseStatusCodePages` có bắt exception không?
-A) Không — nó chỉ cho status code không có body
-B) Có
-C) Chỉ exception HTTP
-D) Chỉ trong Development
+**B6.** Same page: does `UseStatusCodePages` catch exceptions?
+A) No — it only handles status codes without a body
+B) Yes
+C) Only HTTP exceptions
+D) Only in Development
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **A.** 📖 [Handle errors](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/error-handling) — *UseStatusCodePages*.
 </details>
 
-**B7.** RFC 9457 thay thế (obsoletes) RFC nào?
+**B7.** Which RFC does RFC 9457 obsolete?
 A) RFC 2616
 B) RFC 7231
 C) RFC 7807
 D) RFC 9110
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **C.** 📖 [RFC 9457](https://datatracker.ietf.org/doc/html/rfc9457).
 </details>
 
-**B8.** Theo RFC 9457, khi thiếu `type` thì giá trị được hiểu là gì?
+**B8.** According to RFC 9457, what value is assumed when `type` is missing?
 A) `null`
 B) `"about:blank"`
-C) URL của request
+C) The request URL
 D) `"error"`
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 [RFC 9457](https://datatracker.ietf.org/doc/html/rfc9457) — §3.1.1.
 </details>
 
-**B9.** Theo RFC 9457, `title` nên như thế nào?
-A) Thay đổi mỗi lần xảy ra
-B) Chứa stack trace
-C) Ngắn, dễ đọc, không đổi giữa các lần xảy ra (trừ khi dịch)
-D) Bằng `detail`
+**B9.** According to RFC 9457, what should `title` be like?
+A) Different on each occurrence
+B) It contains the stack trace
+C) Short, human-readable, unchanged from occurrence to occurrence (except for localisation)
+D) Equal to `detail`
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **C.** 📖 [RFC 9457](https://datatracker.ietf.org/doc/html/rfc9457) — §3.1.3.
 </details>
 
-**B10.** Theo RFC 9457, `detail` nên tập trung vào điều gì?
-A) Giúp client sửa vấn đề, không phải thông tin debug
-B) Stack trace
-C) Tên server
-D) Câu SQL
+**B10.** According to RFC 9457, what should `detail` focus on?
+A) Helping the client correct the problem, not debugging information
+B) The stack trace
+C) The server name
+D) The SQL statement
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **A.** 📖 [RFC 9457](https://datatracker.ietf.org/doc/html/rfc9457) — §3.1.4; *Security Considerations*.
 </details>
 
-**B11.** Theo RFC 9457, client gặp extension member không biết thì sao?
-A) Báo lỗi
-B) Phải ignore
-C) Dừng xử lý
-D) Gửi lại request
+**B11.** According to RFC 9457, what must a client do with an extension member it does not recognise?
+A) Report an error
+B) Ignore it
+C) Stop processing
+D) Resend the request
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** Vì vậy thêm `code`, `errors` không làm vỡ client chuẩn. 📖 [RFC 9457](https://datatracker.ietf.org/doc/html/rfc9457) — §3.2.
+**B.** That is why adding `code` and `errors` does not break standard clients. 📖 [RFC 9457](https://datatracker.ietf.org/doc/html/rfc9457) — §3.2.
 </details>
 
-**B12.** Theo *Minimal API route handlers*, tên endpoint (`WithName`) có tiêu chí gì?
-A) Không phân biệt hoa thường, được trùng
-B) Chỉ dùng cho log
-C) Tuỳ ý, không ảnh hưởng gì
-D) Phân biệt hoa thường, phải duy nhất toàn cục, và là operation ID của OpenAPI
+**B12.** According to *Minimal API route handlers*, what are the properties of an endpoint name (`WithName`)?
+A) Case-insensitive, may be duplicated
+B) Only used for logging
+C) Arbitrary, with no effect
+D) Case-sensitive, must be globally unique, and is the OpenAPI operation ID
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **D.** 📖 [Route handlers](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/minimal-apis/route-handlers) — *Named endpoints and link generation*.
 </details>

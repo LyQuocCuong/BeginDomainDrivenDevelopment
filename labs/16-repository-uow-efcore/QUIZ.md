@@ -1,339 +1,342 @@
-# Lab 16 — Quiz (30 câu)
+# Lab 16 — Quiz (30 questions)
 
-> Làm **sau khi** học xong lab và đọc các link 📚. Mở ở **Markdown preview** để đáp án được ẩn.
-> **Phần A** (18 câu): kiến thức lab · **Phần B** (12 câu): từ các link 📚, mỗi câu ghi nguồn.
-> Thang điểm: **≥ 25/30** đạt · 20–24: đọc lại phần sai · < 20: học lại lab.
+> Take it **after** finishing the lab and reading the 📚 links. Open it in **Markdown preview** so the answers stay hidden.
+> **Part A** (18 questions): lab knowledge · **Part B** (12 questions): from the 📚 links, each with its source.
+> Scoring: **≥ 25/30** pass · 20–24: reread what you missed · < 20: redo the lab.
 
-## Phần A — Kiến thức của lab
+## Part A — Lab knowledge
 
-**A1.** ShopFlow có bao nhiêu repository cho aggregate Order?
-A) Một cho Order, một cho OrderLine
-B) Một cho mỗi bảng
-C) Một — cho aggregate root `Order`
-D) Không có, dùng DbContext trực tiếp
+**A1.** How many repositories does ShopFlow have for the Order aggregate?
+A) One for Order, one for OrderLine
+B) One per table
+C) One — for the aggregate root `Order`
+D) None, it uses the DbContext directly
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **C.** 📖 🔍 *Repository ≠ Unit of Work*.
 </details>
 
-**A2.** Sau Lab 16, ai commit thay đổi xuống DB?
-A) Mỗi repository
+**A2.** After Lab 16, who commits changes to the DB?
+A) Each repository
 B) `IUnitOfWork.SaveChangesAsync`
-C) Domain
-D) Controller
+C) The Domain
+D) The controller
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 🔍.
 </details>
 
-**A3.** Vì sao bỏ `SaveChangesAsync` khỏi các repository port?
-A) Một use case có thể chạm nhiều aggregate; commit phải là một quyết định cho cả request, trong một transaction
-B) Vì EF không hỗ trợ
-C) Cho code ngắn hơn
-D) Vì repository chỉ để đọc
+**A3.** Why is `SaveChangesAsync` removed from the repository ports?
+A) A use case may touch several aggregates; committing must be one decision for the whole request, in one transaction
+B) EF does not support it
+C) Shorter code
+D) Repositories are read-only
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **A.** Test `Repository_ports_have_no_save_method`. 📖 🔍.
 </details>
 
-**A4.** `OrderId` được lưu thế nào?
+**A4.** How is `OrderId` persisted?
 A) Owned entity
 B) Complex type
 C) JSON
-D) Value converter: `id.Value` ↔ `new OrderId(value)`
+D) A value converter: `id.Value` ↔ `new OrderId(value)`
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**D.** 📖 🔍 bảng *Persistence ignorance*.
+**D.** 📖 🔍 the *Persistence ignorance* table.
 </details>
 
-**A5.** Vì sao converter của `Sku` gọi `new Sku(value)` khi đọc?
-A) Nhanh hơn
-B) EF bắt buộc
-C) Dữ liệu hỏng trong DB sẽ ném lỗi thay vì âm thầm tạo value object sai
-D) Để bỏ qua validation
+**A5.** Why does the `Sku` converter call `new Sku(value)` when reading?
+A) It is faster
+B) EF requires it
+C) Corrupt data in the DB throws an error instead of silently creating a wrong value object
+D) To skip validation
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **C.** 📖 🔍.
 </details>
 
-**A6.** `Money` được map bằng gì trong solution?
+**A6.** How is `Money` mapped in the solution?
 A) Owned entity (`OwnsOne`)
 B) Complex type (`ComplexProperty`)
-C) Bảng riêng
-D) Một cột string
+C) Its own table
+D) A string column
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 🔍 *Complex type hay owned entity?*
+**B.** 📖 🔍 *Complex type or owned entity?*
 </details>
 
-**A7.** Vì sao map `Money` bằng owned entity bị lỗi khi đổi số lượng một dòng?
-A) `OrderLine` mới (tạo bằng `with`) dùng lại cùng instance `Money`; owned entity có khoá ẩn nên EF tưởng nó chuyển sang chủ khác
-B) Money âm
-C) Thiếu migration
-D) Currency sai
+**A7.** Why does mapping `Money` as an owned entity fail when a line's quantity changes?
+A) The new `OrderLine` (created with `with`) reuses the same `Money` instance; an owned entity has a hidden key, so EF
+thinks it moved to another owner
+B) The money is negative
+C) A missing migration
+D) Wrong currency
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **A.** 📖 🔍.
 </details>
 
-**A8.** `Order.Lines` được lưu ở đâu?
-A) Bảng `OrderLines`
-B) Không lưu
-C) Một cột `jsonb` `Lines` trong bảng `Orders` (complex collection)
-D) Bảng `CartItems`
+**A8.** Where are `Order.Lines` stored?
+A) An `OrderLines` table
+B) They are not stored
+C) A `jsonb` column `Lines` in the `Orders` table (a complex collection)
+D) The `CartItems` table
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** 📖 🔍 bảng mapping; 🔭.
+**C.** 📖 🔍 the mapping table; 🔭.
 </details>
 
-**A9.** `Cart.Items` được map khác `Order.Lines` thế nào?
-A) Giống hệt
-B) Owned collection trong bảng riêng `CartItems`
-C) Value converter
-D) Không lưu
+**A9.** How is `Cart.Items` mapped differently from `Order.Lines`?
+A) Identically
+B) An owned collection in its own `CartItems` table
+C) A value converter
+D) Not stored
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** Để so sánh hai cách. 📖 🔍.
+**B.** To compare the two approaches. 📖 🔍.
 </details>
 
-**A10.** `PriceQuote?` optional cần cấu hình gì thêm?
+**A10.** What extra configuration does the optional `PriceQuote?` need?
 A) `IsRequired()`
-B) Bảng riêng bắt buộc
-C) `HasDiscriminator()` để phân biệt "không có báo giá" với báo giá có cột null
-D) Không cần gì
+B) A mandatory separate table
+C) `HasDiscriminator()` to tell "no quote" apart from a quote whose columns are null
+D) Nothing
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **C.** 📖 🧯.
 </details>
 
-**A11.** Hai "nhượng bộ" domain cho EF trong lab là gì?
-A) `public set` cho Status và Price
-B) Constructor rỗng **private** cho `OrderLine` và `PriceQuote`
-C) Thêm `virtual`
-D) Attribute `[Key]`
+**A11.** What are the two domain "concessions" to EF in the lab?
+A) `public set` for Status and Price
+B) A **private** parameterless constructor for `OrderLine` and `PriceQuote`
+C) Adding `virtual`
+D) A `[Key]` attribute
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 🔍.
 </details>
 
-**A12.** `EfUnitOfWork` làm gì theo thứ tự?
+**A12.** What does `EfUnitOfWork` do, in order?
 A) Dispatch → commit
 B) Commit → dispatch → pull
-C) Chỉ commit
-D) Commit → pull event của mọi aggregate đang track → dispatch
+C) Only commit
+D) Commit → pull the events of every tracked aggregate → dispatch
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**D.** 📖 🔍 *Dispatch event sau khi commit*.
+**D.** 📖 🔍 *Dispatch events after the commit*.
 </details>
 
-**A13.** Vì sao pull event **trước** khi dispatch?
-A) Handler có thể gọi `SaveChangesAsync` lần nữa; event đã pull không thể bị dispatch hai lần
-B) Nhanh hơn
-C) EF bắt buộc
-D) Để lưu event
+**A13.** Why pull the events **before** dispatching?
+A) A handler may call `SaveChangesAsync` again; an event already pulled cannot be dispatched twice
+B) It is faster
+C) EF requires it
+D) To save the events
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **A.** 📖 🔍; test `Events_of_every_saved_aggregate_are_dispatched_after_the_commit`.
 </details>
 
-**A14.** Commit thất bại do trùng e-mail (unique index) thì sao?
-A) Order vẫn được lưu
-B) Không event nào được dispatch, và cả order cùng transaction cũng không được lưu
-C) E-mail vẫn gửi
-D) Chỉ customer bị bỏ
+**A14.** What happens when the commit fails on a duplicate e-mail (unique index)?
+A) The order is still saved
+B) No event is dispatched, and the order in the same transaction is not saved either
+C) The e-mail is still sent
+D) Only the customer is dropped
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** Test `When_the_commit_fails_nothing_is_dispatched_and_nothing_is_stored`.
 </details>
 
-**A15.** Đổi từ in-memory sang PostgreSQL cần sửa gì ở Domain/Application?
-A) Mọi handler
-B) Mọi aggregate
-C) Không sửa — chỉ `AddInfrastructure(connectionString)` chọn adapter khác
-D) Controller
+**A15.** What has to change in the Domain/Application to switch from in-memory to PostgreSQL?
+A) Every handler
+B) Every aggregate
+C) Nothing — only `AddInfrastructure(connectionString)` picks a different adapter
+D) The controllers
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** 📖 🛠️ *Bước 4*.
+**C.** 📖 🛠️ *Step 4*.
 </details>
 
-**A16.** Vì sao test persistence load bằng **một DbContext khác** với DbContext đã lưu?
-A) Cho nhanh
-B) DbContext đầu đang track object, sẽ trả lại chính object đó; chỉ context mới chứng minh dữ liệu đi qua DB và quay về
-C) EF bắt buộc
-D) Không có lý do
+**A16.** Why do the persistence tests load with **a different DbContext** from the one that saved?
+A) For speed
+B) The first DbContext tracks the object and would return that same object; only a new context proves the data went to the
+DB and came back
+C) EF requires it
+D) No reason
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** Comment trong `OrderPersistenceTests`.
+**B.** The comment in `OrderPersistenceTests`.
 </details>
 
-**A17.** Break & Fix: thêm `public set` cho `Order.Status` làm đỏ test nào?
+**A17.** Break & Fix: adding `public set` to `Order.Status` turns which test red?
 A) `Order_state_can_only_change_through_its_methods`
-B) Test migration
-C) Test pipeline
-D) Không test nào
+B) The migration test
+C) The pipeline test
+D) No test
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **A.** 📖 💥.
 </details>
 
-**A18.** Vì sao test Lab 16 chạy PostgreSQL thật thay vì in-memory?
-A) Bắt buộc bởi xUnit
-B) In-memory nhanh hơn
-C) Lỗi mapping, constraint, dịch LINQ→SQL, transaction chỉ lộ ra trên DB thật
-D) Không có lý do
+**A18.** Why do Lab 16's tests run a real PostgreSQL instead of in-memory?
+A) xUnit requires it
+B) In-memory is faster
+C) Mapping errors, constraints, LINQ→SQL translation and transactions only show up on a real DB
+D) No reason
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** Comment `PostgresFixture`; `InMemoryUnitOfWork` không có transaction.
+**C.** The `PostgresFixture` comment; `InMemoryUnitOfWork` has no transaction.
 </details>
 
-## Phần B — Từ các link Đọc thêm
+## Part B — From the 📚 links
 
-**B1.** Theo Microsoft (*Design the infrastructure persistence layer*), EF `DbContext` cài đặt pattern nào?
-A) Chỉ Repository
-B) Chỉ Unit of Work
-C) Cả Repository và Unit of Work
-D) Không pattern nào
+**B1.** According to Microsoft (*Design the infrastructure persistence layer*), which patterns does the EF `DbContext`
+implement?
+A) Only Repository
+B) Only Unit of Work
+C) Both Repository and Unit of Work
+D) Neither
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **C.** 📖 [Design the infrastructure persistence layer](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/infrastructure-persistence-layer-design).
 </details>
 
-**B2.** Cùng bài: điều gì **không** nên làm?
-A) Một repository cho mỗi aggregate
-B) Tạo repository cho mỗi bảng trong DB
-C) Đặt interface repository ở domain
-D) Dùng Unit of Work
+**B2.** Same article: what should you **not** do?
+A) One repository per aggregate
+B) Create a repository for each table in the DB
+C) Put repository interfaces in the domain
+D) Use a Unit of Work
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 [Design the infrastructure persistence layer](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/infrastructure-persistence-layer-design) — *Define one repository per aggregate*.
 </details>
 
-**B3.** Cùng bài: query (không đổi state) có bắt buộc đi qua repository?
-A) Có, luôn luôn
-B) Không — có thể đi kênh khác, ví dụ query CQRS bằng Dapper
-C) Chỉ qua DbContext
-D) Chỉ qua stored procedure
+**B3.** Same article: must queries (which change no state) go through a repository?
+A) Yes, always
+B) No — they can take another path, for example CQRS queries with Dapper
+C) Only through the DbContext
+D) Only through stored procedures
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** Lab 17 làm đúng điều này. 📖 [Design the infrastructure persistence layer](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/infrastructure-persistence-layer-design).
+**B.** Lab 17 does exactly this. 📖 [Design the infrastructure persistence layer](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/infrastructure-persistence-layer-design).
 </details>
 
-**B4.** Theo bài *EF Core persistence layer*, vì sao dùng `IReadOnlyCollection<T>` + field `List<T>` private?
-A) Nhanh hơn
-B) EF chỉ hỗ trợ kiểu này
-C) `ICollection<T>` public cho phép ngoài aggregate thêm/xoá phần tử — trái với khuyến nghị DDD
-D) Để serialize JSON
+**B4.** According to *EF Core persistence layer*, why use `IReadOnlyCollection<T>` + a private `List<T>` field?
+A) It is faster
+B) EF only supports this type
+C) A public `ICollection<T>` lets code outside the aggregate add/remove elements — against DDD recommendations
+D) For JSON serialisation
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **C.** 📖 [Implement the persistence layer with EF Core](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/infrastructure-persistence-layer-implementation-entity-framework-core).
 </details>
 
-**B5.** Cùng bài: vì sao ưu tiên Fluent API hơn Data Annotations?
-A) Annotation phải đặt trên class entity — xâm phạm domain model hơn; Fluent API giữ entity sạch
-B) Annotation chậm
-C) Annotation không còn hỗ trợ
-D) Fluent API ngắn hơn
+**B5.** Same article: why prefer the Fluent API over Data Annotations?
+A) Annotations must sit on the entity class — more intrusive to the domain model; the Fluent API keeps entities clean
+B) Annotations are slow
+C) Annotations are no longer supported
+D) The Fluent API is shorter
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **A.** 📖 [Implement the persistence layer with EF Core](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/infrastructure-persistence-layer-implementation-entity-framework-core) — *Data Annotations versus Fluent API*.
 </details>
 
-**B6.** Cùng bài: lifetime khuyến nghị cho DbContext?
+**B6.** Same article: what is the recommended DbContext lifetime?
 A) Singleton
 B) Transient
-C) Scoped — mặc định của `AddDbContext`; không nên Transient hay Singleton
-D) Tuỳ ý
+C) Scoped — the `AddDbContext` default; not Transient or Singleton
+D) Any
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **C.** 📖 [Implement the persistence layer with EF Core](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/infrastructure-persistence-layer-implementation-entity-framework-core) — *DbContext and IUnitOfWork instance lifetime*.
 </details>
 
-**B7.** Theo *EF Core — Complex types*, điểm khác biệt chính giữa complex type và owned type?
-A) Complex type có khoá ẩn
-B) Owned type không lưu được
-C) Giống nhau hoàn toàn
-D) Complex type có ngữ nghĩa giá trị, không identity; owned type có khoá ẩn và ngữ nghĩa tham chiếu
+**B7.** According to *EF Core — Complex types*, what is the main difference between a complex type and an owned type?
+A) A complex type has a hidden key
+B) An owned type cannot be saved
+C) They are identical
+D) A complex type has value semantics and no identity; an owned type has a hidden key and reference semantics
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **D.** 📖 [Complex types](https://learn.microsoft.com/en-us/ef/core/modeling/complex-types) — *Complex types vs. owned entity types*.
 </details>
 
-**B8.** Cùng trang: có được gán **cùng một instance** cho nhiều property không?
-A) Được với complex type; không với owned type
-B) Được với owned type
-C) Không bao giờ
-D) Chỉ với JSON
+**B8.** Same page: can **the same instance** be assigned to several properties?
+A) Yes with a complex type; no with an owned type
+B) Yes with an owned type
+C) Never
+D) Only with JSON
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**A.** Chính là lỗi lab gặp với `OrderLine`. 📖 [Complex types](https://learn.microsoft.com/en-us/ef/core/modeling/complex-types).
+**A.** Exactly the bug the lab hit with `OrderLine`. 📖 [Complex types](https://learn.microsoft.com/en-us/ef/core/modeling/complex-types).
 </details>
 
-**B9.** Cùng trang: collection complex type trên DB quan hệ (EF Core 10) được lưu thế nào?
-A) Bảng riêng
-B) Một cột JSON (`ToJson`)
-C) Không hỗ trợ
-D) Nhiều cột phẳng
+**B9.** Same page: how is a collection of complex types stored on a relational DB (EF Core 10)?
+A) A separate table
+B) One JSON column (`ToJson`)
+C) Not supported
+D) Several flat columns
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 [Complex types](https://learn.microsoft.com/en-us/ef/core/modeling/complex-types) — *Collections of complex types*.
 </details>
 
-**B10.** Cùng trang khuyến nghị complex type nên như thế nào?
-A) Mutable, có setter public
-B) Bất biến (ví dụ `record` thay bằng `with`)
-C) Có khoá
-D) Là struct bắt buộc
+**B10.** What does the same page recommend complex types to be?
+A) Mutable, with public setters
+B) Immutable (for example a `record`, replaced with `with`)
+C) Keyed
+D) Necessarily structs
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 [Complex types](https://learn.microsoft.com/en-us/ef/core/modeling/complex-types) — *Mutability*.
 </details>
 
-**B11.** Theo *EF Core — Backing fields*, mặc định EF đọc/ghi qua đâu khi có backing field?
-A) Luôn qua property
-B) Qua constructor
-C) Luôn qua backing field, không qua property
-D) Qua reflection setter public
+**B11.** According to *EF Core — Backing fields*, by default how does EF read/write when there is a backing field?
+A) Always through the property
+B) Through the constructor
+C) Always through the backing field, not the property
+D) Through a public setter via reflection
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **C.** 📖 [Backing fields](https://learn.microsoft.com/en-us/ef/core/modeling/backing-field) — *Field and property access*.
 </details>
 
-**B12.** Theo *EF Core — Value conversions*, đâu là một giới hạn của value converter?
-A) Không dùng được với enum
-B) Một conversion không thể trải ra nhiều cột
-C) Không dùng với string
-D) Phải viết class riêng
+**B12.** According to *EF Core — Value conversions*, which is a limitation of value converters?
+A) They cannot be used with enums
+B) One conversion cannot span several columns
+C) They cannot be used with strings
+D) A separate class must be written
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** Vì vậy `Money` (2 giá trị) dùng complex type, không dùng converter. 📖 [Value conversions](https://learn.microsoft.com/en-us/ef/core/modeling/value-conversions) — *Limitations*.
+**B.** That is why `Money` (2 values) uses a complex type, not a converter. 📖 [Value conversions](https://learn.microsoft.com/en-us/ef/core/modeling/value-conversions) — *Limitations*.
 </details>
