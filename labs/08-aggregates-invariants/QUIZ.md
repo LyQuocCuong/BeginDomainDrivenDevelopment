@@ -1,339 +1,341 @@
-# Lab 08 — Quiz (30 câu)
+# Lab 08 — Quiz (30 questions)
 
-> Làm **sau khi** học xong lab và đọc các link 📚. Mở ở **Markdown preview** để đáp án được ẩn.
-> **Phần A** (18 câu): kiến thức lab · **Phần B** (12 câu): từ các link 📚, mỗi câu ghi nguồn.
-> Thang điểm: **≥ 25/30** đạt · 20–24: đọc lại phần sai · < 20: học lại lab.
+> Take it **after** finishing the lab and reading the 📚 links. Open it in **Markdown preview** so the answers stay hidden.
+> **Part A** (18 questions): lab knowledge · **Part B** (12 questions): from the 📚 links, each with its source.
+> Scoring: **≥ 25/30** pass · 20–24: reread what you missed · < 20: redo the lab.
 
-## Phần A — Kiến thức của lab
+## Part A — Lab knowledge
 
-**A1.** Invariant là gì?
-A) Một biến không đổi trong code
-B) Điều kiện nghiệp vụ luôn đúng trước và sau mọi thao tác trên aggregate
-C) Một hằng số cấu hình
-D) Kiểm tra định dạng email
+**A1.** What is an invariant?
+A) A variable that never changes in the code
+B) A business condition that is always true before and after every operation on the aggregate
+C) A configuration constant
+D) An e-mail format check
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 🔍 *Invariant là gì*.
+**B.** 📖 🔍 *What is an invariant*.
 </details>
 
-**A2.** Aggregate Root có vai trò gì?
-A) Là cửa ngõ duy nhất: bên ngoài chỉ tham chiếu và thay đổi aggregate qua root
-B) Là bảng chính trong database
-C) Là class cha của mọi entity
-D) Là service điều phối
+**A2.** What is the role of an Aggregate Root?
+A) It is the only gateway: the outside only references and changes the aggregate through the root
+B) It is the main database table
+C) It is the parent class of every entity
+D) It is an orchestration service
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **A.** 📖 🔍 *Aggregate & Aggregate Root*.
 </details>
 
-**A3.** Bug của ticket SF-1104 xảy ra thế nào?
-A) Database lỗi
-B) Người dùng sửa HTML
-C) Job đồng bộ gọi `order.Lines.Add(...)` thẳng vào danh sách, bỏ qua mọi luật
-D) Mạng chập chờn
+**A3.** How did the SF-1104 bug happen?
+A) A database error
+B) A user edited the HTML
+C) The sync job called `order.Lines.Add(...)` directly on the list, bypassing every rule
+D) A flaky network
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **C.** 📖 🎫.
 </details>
 
-**A4.** Vì sao `public IReadOnlyList<OrderLine> Lines => _lines;` vẫn chưa an toàn?
-A) Vì `IReadOnlyList` chậm
-B) Vì không có `Count`
-C) Vì nó không serialize được
-D) Vì object bên dưới vẫn là `List` — cast ngược về `List`/`ICollection` là sửa được
+**A4.** Why is `public IReadOnlyList<OrderLine> Lines => _lines;` still not safe?
+A) `IReadOnlyList` is slow
+B) It has no `Count`
+C) It cannot be serialised
+D) The underlying object is still a `List` — cast it back to `List`/`ICollection` and you can change it
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**D.** 📖 🔍 *Rò rỉ đóng gói*; 💥 bước 3.
+**D.** 📖 🔍 *Leaking encapsulation*; 💥 step 3.
 </details>
 
-**A5.** `_lines.AsReadOnly()` trả về gì và chặn sửa thế nào?
-A) `ReadOnlyCollection<T>`: cast về `ICollection` có `IsReadOnly == true`, `Add` ném `NotSupportedException`
-B) Một bản copy mới mỗi lần
-C) `ImmutableList<T>`
+**A5.** What does `_lines.AsReadOnly()` return, and how does it block changes?
+A) A `ReadOnlyCollection<T>`: cast to `ICollection` it has `IsReadOnly == true`, and `Add` throws `NotSupportedException`
+B) A new copy each time
+C) An `ImmutableList<T>`
 D) `null`
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**A.** 📖 🛠️ *Bước 1*; test `Lines_cannot_be_added_from_outside_the_aggregate`.
+**A.** 📖 🛠️ *Step 1*; test `Lines_cannot_be_added_from_outside_the_aggregate`.
 </details>
 
-**A6.** Trong ShopFlow, aggregate `Order` gồm những gì?
+**A6.** In ShopFlow, what does the `Order` aggregate contain?
 A) Order, Customer, Product
-B) Order và các OrderLine
-C) Order và Payment
-D) Mọi thứ có khoá ngoại tới Order
+B) Order and its OrderLines
+C) Order and Payment
+D) Everything with a foreign key to Order
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 🔍 sơ đồ *Aggregate*.
+**B.** 📖 🔍 the *Aggregate* diagram.
 </details>
 
-**A7.** "Tell, Don't Ask" nghĩa là gì trong lab này?
-A) Hỏi trạng thái trước khi gọi method
-B) Không dùng exception
-C) Gọi method nghiệp vụ của aggregate và để nó tự kiểm tra luật, thay vì caller hỏi trạng thái rồi tự quyết
-D) Không được đọc property
+**A7.** What does "Tell, Don't Ask" mean in this lab?
+A) Ask for the state before calling a method
+B) Do not use exceptions
+C) Call the aggregate's business method and let it check the rules itself, instead of the caller asking for the state and
+deciding
+D) Never read properties
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **C.** 📖 🔍 *Tell, Don't Ask*.
 </details>
 
-**A8.** Thêm dòng thứ 21 bị từ chối. Trạng thái đơn sau đó thế nào?
-A) Có 21 dòng
-B) Bị xoá hết dòng
-C) Chuyển sang Cancelled
-D) Vẫn 20 dòng — thao tác bị từ chối không để lại gì
+**A8.** Adding a 21st line is rejected. What state is the order in afterwards?
+A) It has 21 lines
+B) All lines are removed
+C) It moves to Cancelled
+D) Still 20 lines — a rejected operation leaves nothing behind
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **D.** Always-valid. 📖 🔍 *Always-valid*; test `An_order_has_at_most_20_lines_and_a_rejected_line_changes_nothing`.
 </details>
 
-**A9.** Vì sao guard `MaxLines` đặt **sau** nhánh cộng dồn SKU đã có?
-A) Để cộng thêm số lượng cho SKU cũ không bị từ chối oan khi đơn đã có 20 dòng
-B) Để chạy nhanh hơn
-C) Vì compiler bắt buộc
-D) Không quan trọng
+**A9.** Why is the `MaxLines` guard placed **after** the branch that tops up an existing SKU?
+A) So topping up an existing SKU is not wrongly rejected when the order already has 20 lines
+B) To run faster
+C) The compiler requires it
+D) It does not matter
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**A.** Test `Topping_up_an_existing_sku_does_not_count_as_a_new_line`. 📖 🛠️ *Bước 3*; 🧯.
+**A.** Test `Topping_up_an_existing_sku_does_not_count_as_a_new_line`. 📖 🛠️ *Step 3*; 🧯.
 </details>
 
-**A10.** `EnsureDraft()` giúp gì?
-A) Lưu đơn vào DB
-B) Một guard dùng chung cho mọi thao tác trên dòng — luật "chỉ sửa khi Draft" nằm ở một chỗ
-C) Tạo đơn nháp
-D) Gửi email
+**A10.** What does `EnsureDraft()` help with?
+A) Saving the order to the DB
+B) One shared guard for every line operation — the rule "only change while Draft" lives in one place
+C) Creating a draft order
+D) Sending an e-mail
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 🛠️ *Bước 2*; 🔭.
+**B.** 📖 🛠️ *Step 2*; 🔭.
 </details>
 
-**A11.** Đơn nào **không** được đặt (Place)?
-A) Đơn có 1 dòng 5.000.000 đ
-B) Đơn có 20 dòng
-C) Đơn có tổng 0 đồng
-D) Đơn có 2 dòng khác SKU
+**A11.** Which order **cannot** be placed?
+A) An order with 1 line of 5,000,000 VND
+B) An order with 20 lines
+C) An order with a total of 0 VND
+D) An order with 2 lines of different SKUs
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** 📖 🔍 bảng invariant; 🛠️ *Bước 3*.
+**C.** 📖 🔍 the invariants table; 🛠️ *Step 3*.
 </details>
 
-**A12.** Gọi `Ship()` cho đơn đang AwaitingPayment thì sao?
-A) Thành Shipped
-B) Thành Paid
-C) Không có gì xảy ra
-D) Ném `DomainException` — chỉ đơn Paid mới được giao
+**A12.** What happens when you call `Ship()` on an order that is AwaitingPayment?
+A) It becomes Shipped
+B) It becomes Paid
+C) Nothing happens
+D) It throws `DomainException` — only a Paid order can be shipped
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**D.** 📖 🛠️ *Bước 4*; test `Only_a_paid_order_can_be_shipped`.
+**D.** 📖 🛠️ *Step 4*; test `Only_a_paid_order_can_be_shipped`.
 </details>
 
-**A13.** `ChangeQuantity` cập nhật dòng thế nào?
-A) Thay dòng bằng bản mới `line with { Quantity = ... }` vì OrderLine là VO
-B) Sửa property `Quantity` của dòng
-C) Xoá đơn tạo lại
-D) Gọi database
+**A13.** How does `ChangeQuantity` update a line?
+A) It replaces the line with a new one, `line with { Quantity = ... }`, since OrderLine is a VO
+B) It sets the line's `Quantity` property
+C) It deletes the order and recreates it
+D) It calls the database
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**A.** 📖 🛠️ *Bước 2*.
+**A.** 📖 🛠️ *Step 2*.
 </details>
 
-**A14.** Khi nào nên dùng OrderLine là entity con (có `OrderLineId`) thay vì VO?
-A) Không bao giờ
-B) Khi cần tham chiếu từng dòng (đổi/trả từng dòng) hoặc một SKU có thể có nhiều dòng
-C) Khi đơn có nhiều hơn 20 dòng
-D) Khi dùng PostgreSQL
+**A14.** When should OrderLine be a child entity (with an `OrderLineId`) instead of a VO?
+A) Never
+B) When you need to reference individual lines (exchanging/returning one line) or one SKU may have several lines
+C) When the order has more than 20 lines
+D) When using PostgreSQL
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 🔍 *OrderLine: Value Object hay Entity con?*.
+**B.** 📖 🔍 *OrderLine: Value Object or child Entity?*.
 </details>
 
-**A15.** Hệ quả "đơn vị load/lưu" của aggregate là gì?
-A) Load cả aggregate, sửa, lưu cả aggregate trong một transaction
-B) Load từng dòng riêng lẻ
-C) Mỗi bảng một repository
-D) Không cần transaction
+**A15.** What does it mean that the aggregate is the "unit of load/save"?
+A) Load the whole aggregate, change it, save the whole aggregate in one transaction
+B) Load each line separately
+C) One repository per table
+D) No transaction needed
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **A.** 📖 🔍 *Aggregate & Aggregate Root*.
 </details>
 
-**A16.** Ranh giới aggregate nên được xác định theo tiêu chí nào?
-A) Theo khoá ngoại trong database
-B) Theo số lượng class
-C) Theo invariant cần bảo vệ cùng nhau
-D) Theo màn hình UI
+**A16.** Which criterion should decide an aggregate's boundary?
+A) The database foreign keys
+B) The number of classes
+C) The invariants that must be protected together
+D) The UI screens
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** 📖 🧯 hàng cuối (Lab 09 đi sâu).
+**C.** 📖 🧯 last row (Lab 09 goes deeper).
 </details>
 
-**A17.** Test `Order_state_can_only_change_through_its_methods` kiểm tra điều gì?
-A) Order không có public setter nào
-B) Order có constructor public
-C) Order có đúng 5 trạng thái
-D) Order lưu được
+**A17.** What does the test `Order_state_can_only_change_through_its_methods` check?
+A) Order has no public setters
+B) Order has a public constructor
+C) Order has exactly 5 states
+D) Order can be saved
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**A.** 📖 test trong `OrderInvariantTests`.
+**A.** 📖 the test in `OrderInvariantTests`.
 </details>
 
-**A18.** Khi số trạng thái và luật chuyển tăng lên, lab gợi ý hướng nào?
-A) Thêm nhiều `if` hơn
-B) Lưu trạng thái dạng string
-C) Bỏ kiểm tra trạng thái
-D) Cân nhắc State pattern hoặc state machine (Lab 21)
+**A18.** As the number of states and transition rules grows, which direction does the lab suggest?
+A) Add more `if`s
+B) Store the state as a string
+C) Drop the state checks
+D) Consider the State pattern or a state machine (Lab 21)
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**D.** 📖 🛠️ *Bước 4*; 🎤 câu 5.
+**D.** 📖 🛠️ *Step 4*; 🎤 question 5.
 </details>
 
-## Phần B — Từ các link Đọc thêm
+## Part B — From the 📚 links
 
-**B1.** Fowler định nghĩa aggregate là gì?
-A) Một bảng có nhiều cột
-B) Một cụm domain object có thể được coi như một đơn vị duy nhất
-C) Một collection generic như list hay map
-D) Một microservice
+**B1.** How does Fowler define an aggregate?
+A) A table with many columns
+B) A cluster of domain objects that can be treated as a single unit
+C) A generic collection such as a list or a map
+D) A microservice
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** Ví dụ: đơn hàng và các line item. 📖 [DDD_Aggregate — Fowler](https://martinfowler.com/bliki/DDD_Aggregate.html).
+**B.** Example: an order and its line items. 📖 [DDD_Aggregate — Fowler](https://martinfowler.com/bliki/DDD_Aggregate.html).
 </details>
 
-**B2.** Theo Fowler, tham chiếu từ bên ngoài aggregate nên trỏ tới đâu?
-A) Chỉ tới aggregate root
-B) Tới bất kỳ object nào
-C) Tới database
-D) Tới object con nhỏ nhất
+**B2.** According to Fowler, what should references from outside the aggregate point to?
+A) Only the aggregate root
+B) Any object
+C) The database
+D) The smallest child object
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**A.** Nhờ đó root đảm bảo được tính toàn vẹn. 📖 [DDD_Aggregate — Fowler](https://martinfowler.com/bliki/DDD_Aggregate.html).
+**A.** That is how the root can guarantee integrity. 📖 [DDD_Aggregate — Fowler](https://martinfowler.com/bliki/DDD_Aggregate.html).
 </details>
 
-**B3.** Fowler nói gì về transaction và aggregate?
-A) Một transaction phải bao nhiều aggregate
-B) Aggregate không liên quan transaction
-C) Transaction không nên vượt qua ranh giới aggregate
-D) Mỗi object con một transaction
+**B3.** What does Fowler say about transactions and aggregates?
+A) A transaction must span many aggregates
+B) Aggregates have nothing to do with transactions
+C) Transactions should not cross aggregate boundaries
+D) One transaction per child object
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** Aggregate cũng là đơn vị cơ bản để load và save. 📖 [DDD_Aggregate — Fowler](https://martinfowler.com/bliki/DDD_Aggregate.html).
+**C.** The aggregate is also the basic unit of loading and saving. 📖 [DDD_Aggregate — Fowler](https://martinfowler.com/bliki/DDD_Aggregate.html).
 </details>
 
-**B4.** Theo Fowler, list hay map có phải aggregate theo nghĩa DDD không?
-A) Có, mọi collection đều là aggregate
-B) Chỉ map là aggregate
-C) Chỉ list là aggregate
-D) Không — aggregate là khái niệm domain (đơn hàng, lượt khám, playlist), không phải collection chung chung
+**B4.** According to Fowler, is a list or a map an aggregate in the DDD sense?
+A) Yes, every collection is an aggregate
+B) Only maps
+C) Only lists
+D) No — an aggregate is a domain concept (an order, a clinic visit, a playlist), not a generic collection
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **D.** 📖 [DDD_Aggregate — Fowler](https://martinfowler.com/bliki/DDD_Aggregate.html).
 </details>
 
-**B5.** Loạt bài *Effective Aggregate Design* của Vernon gồm mấy phần và Part I bàn về gì?
-A) 3 phần; Part I bàn về việc mô hình hoá một aggregate
-B) 2 phần; Part I bàn về event sourcing
-C) 5 phần; Part I bàn về database
-D) 1 phần duy nhất
+**B5.** How many parts does Vernon's *Effective Aggregate Design* series have, and what does Part I cover?
+A) 3 parts; Part I covers modelling a single aggregate
+B) 2 parts; Part I covers event sourcing
+C) 5 parts; Part I covers databases
+D) Just one part
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**A.** Part II: các aggregate liên hệ nhau thế nào; Part III: quá trình khám phá. 📖 [Effective Aggregate Design — Vernon](https://www.dddcommunity.org/library/vernon_2011/).
+**A.** Part II: how aggregates relate to each other; Part III: the discovery process. 📖 [Effective Aggregate Design — Vernon](https://www.dddcommunity.org/library/vernon_2011/).
 </details>
 
-**B6.** Theo trang giới thiệu, loạt bài của Vernon giảm nhấn mạnh điều gì và tập trung vào điều gì?
-A) Giảm nhấn mạnh performance, tập trung vào UI
-B) Giảm nhấn mạnh test, tập trung vào code
-C) Giảm nhấn mạnh việc điều hướng object graph, tập trung vào ràng buộc nhất quán thật của nghiệp vụ
-D) Giảm nhấn mạnh nghiệp vụ, tập trung vào framework
+**B6.** According to its introduction page, what does Vernon's series de-emphasise and what does it focus on?
+A) De-emphasises performance, focuses on the UI
+B) De-emphasises testing, focuses on code
+C) De-emphasises navigating the object graph, focuses on the true business consistency constraints
+D) De-emphasises the business, focuses on frameworks
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **C.** 📖 [Effective Aggregate Design — Vernon](https://www.dddcommunity.org/library/vernon_2011/).
 </details>
 
-**B7.** Theo Khorikov (*Always-Valid Domain Model*), validation input và invariant khác nhau thế nào?
-A) Hoàn toàn khác nhau về bản chất
-B) Thực chất giống nhau; khác ở góc nhìn
-C) Invariant chỉ có ở database
-D) Validation chỉ có ở UI
+**B7.** According to Khorikov (*Always-Valid Domain Model*), how do input validation and invariants differ?
+A) They are fundamentally different
+B) They are essentially the same thing; they differ in point of view
+C) Invariants only exist in the database
+D) Validation only exists in the UI
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 [Always-Valid Domain Model](https://enterprisecraftsmanship.com/posts/always-valid-domain-model/) — *Validations vs invariants*.
 </details>
 
-**B8.** Theo Khorikov, vi phạm invariant nên xử lý thế nào, còn input không hợp lệ thì sao?
-A) Cả hai đều trả `Result`
-B) Cả hai đều bỏ qua
-C) Vi phạm invariant trả `null`, input sai ném exception
-D) Vi phạm invariant là tình huống ngoại lệ → ném exception; input sai → trả `Result`
+**B8.** According to Khorikov, how should an invariant violation be handled, and what about invalid input?
+A) Both return a `Result`
+B) Both are ignored
+C) An invariant violation returns `null`, invalid input throws
+D) An invariant violation is exceptional → throw; invalid input → return a `Result`
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**D.** Lab 13 dùng lại ý này. 📖 [Always-Valid Domain Model](https://enterprisecraftsmanship.com/posts/always-valid-domain-model/) — *Validations vs invariants*.
+**D.** Lab 13 reuses this idea. 📖 [Always-Valid Domain Model](https://enterprisecraftsmanship.com/posts/always-valid-domain-model/) — *Validations vs invariants*.
 </details>
 
-**B9.** Khorikov có phân biệt "data validation" và "business rules validation" không?
-A) Không — mọi validation đều xuất phát từ yêu cầu nghiệp vụ
-B) Có — data validation thuộc database
-C) Có — business validation thuộc UI
-D) Chỉ phân biệt trong microservices
+**B9.** Does Khorikov distinguish "data validation" from "business rules validation"?
+A) No — all validation stems from business requirements
+B) Yes — data validation belongs to the database
+C) Yes — business validation belongs to the UI
+D) Only in microservices
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **A.** 📖 [Always-Valid Domain Model](https://enterprisecraftsmanship.com/posts/always-valid-domain-model/) — *Simple vs complex validations*.
 </details>
 
-**B10.** Với form UI rất lớn (nhập nhiều bước), Khorikov gợi ý gì thay vì nới lỏng invariant của entity?
-A) Bỏ validation
-B) Cho entity public setter
-C) Tạo một entity riêng cho giai đoạn nhập liệu (ví dụ `StudentApplication`)
-D) Lưu thẳng vào database
+**B10.** For a very large UI form (multi-step input), what does Khorikov suggest instead of loosening the entity's
+invariants?
+A) Drop validation
+B) Give the entity public setters
+C) Create a separate entity for the data-entry phase (for example `StudentApplication`)
+D) Save straight to the database
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **C.** 📖 [Always-Valid Domain Model](https://enterprisecraftsmanship.com/posts/always-valid-domain-model/) — *Dealing with huge UI forms*.
 </details>
 
-**B11.** Theo Azure *Tactical DDD*, một aggregate có bao nhiêu root entity?
-A) Không có
-B) Đúng một
-C) Ít nhất hai
-D) Tuỳ số bảng
+**B11.** According to Azure *Tactical DDD*, how many root entities does an aggregate have?
+A) None
+B) Exactly one
+C) At least two
+D) It depends on the number of tables
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 [Using tactical DDD to design microservices](https://learn.microsoft.com/en-us/azure/architecture/microservices/model/tactical-ddd) — *Aggregates*.
 </details>
 
-**B12.** Theo Azure *Tactical DDD*, đặt logic nghiệp vụ trong service class thay vì trong entity dẫn tới gì?
-A) Anemic domain model — một antipattern
-B) Rich domain model
+**B12.** According to Azure *Tactical DDD*, putting business logic in service classes instead of entities leads to what?
+A) An anemic domain model — an antipattern
+B) A rich domain model
 C) Event sourcing
 D) CQRS
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **A.** 📖 [Using tactical DDD to design microservices](https://learn.microsoft.com/en-us/azure/architecture/microservices/model/tactical-ddd) — *Entities*.
 </details>

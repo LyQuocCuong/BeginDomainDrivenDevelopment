@@ -1,339 +1,341 @@
-# Lab 07 — Quiz (30 câu)
+# Lab 07 — Quiz (30 questions)
 
-> Làm **sau khi** học xong lab và đọc các link 📚. Mở ở **Markdown preview** để đáp án được ẩn.
-> **Phần A** (18 câu): kiến thức lab · **Phần B** (12 câu): từ các link 📚, mỗi câu ghi nguồn.
-> Thang điểm: **≥ 25/30** đạt · 20–24: đọc lại phần sai · < 20: học lại lab.
+> Take it **after** finishing the lab and reading the 📚 links. Open it in **Markdown preview** so the answers stay hidden.
+> **Part A** (18 questions): lab knowledge · **Part B** (12 questions): from the 📚 links, each with its source.
+> Scoring: **≥ 25/30** pass · 20–24: reread what you missed · < 20: redo the lab.
 
-## Phần A — Kiến thức của lab
+## Part A — Lab knowledge
 
-**A1.** Hai entity bằng nhau khi nào?
-A) Mọi thuộc tính giống nhau
-B) Cùng kiểu và cùng Id
-C) Cùng tham chiếu bộ nhớ
-D) Cùng `ToString()`
+**A1.** When are two entities equal?
+A) All their properties are the same
+B) Same type and same Id
+C) Same memory reference
+D) Same `ToString()`
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 🔍 *Entity là gì*; 🛠️ *Bước 1*.
+**B.** 📖 🔍 *What is an Entity*; 🛠️ *Step 1*.
 </details>
 
-**A2.** Bug "không tìm thấy đơn" trong ticket xảy ra vì sao?
-A) Database bị mất dữ liệu
-B) Mạng chậm
-C) `orders.GetAsync(customer.Id)` — cả hai ID đều là `Guid` nên compiler không bắt được
-D) Thiếu index
+**A2.** Why did the "order not found" bug in the ticket happen?
+A) The database lost data
+B) The network was slow
+C) `orders.GetAsync(customer.Id)` — both IDs are `Guid`, so the compiler could not catch it
+D) A missing index
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **C.** 📖 🎫; 🔍 *Bug 2*.
 </details>
 
-**A3.** Sau Lab 07, gọi `orders.GetAsync(customer.Id)` sẽ thế nào?
-A) Lỗi biên dịch (CS1503) vì `CustomerId` không phải `OrderId`
-B) Trả về null
-C) Ném exception lúc chạy
-D) Trả về đơn đầu tiên của khách
+**A3.** After Lab 07, what happens when you call `orders.GetAsync(customer.Id)`?
+A) A compile error (CS1503) because `CustomerId` is not an `OrderId`
+B) It returns null
+C) It throws at runtime
+D) It returns the customer's first order
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **A.** 📖 🔍 *Bug 2*; 🔭.
 </details>
 
-**A4.** Vì sao `GetHashCode` của entity chỉ dựa vào Id?
-A) Vì Id ngắn hơn
-B) Vì compiler bắt buộc
-C) Vì thuộc tính không hash được
-D) Vì thuộc tính thay đổi được; hash đổi thì object "lạc" khỏi `HashSet`/`Dictionary`
+**A4.** Why is an entity's `GetHashCode` based only on its Id?
+A) The Id is shorter
+B) The compiler requires it
+C) Properties cannot be hashed
+D) Properties can change; if the hash changes, the object gets "lost" in a `HashSet`/`Dictionary`
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**D.** 📖 🔍 *Bug 1*; 🎤 câu 3.
+**D.** 📖 🔍 *Bug 1*; 🎤 question 3.
 </details>
 
-**A5.** Bug "Loyalty cộng điểm 2 lần" bắt nguồn từ đâu?
-A) Equality mặc định của class là tham chiếu → hai lần load cùng khách thành 2 phần tử trong `HashSet`
-B) Lỗi làm tròn tiền
-C) Khách có 2 email
-D) Thiếu transaction
+**A5.** Where did the "Loyalty adds points twice" bug come from?
+A) A class's default equality is by reference → loading the same customer twice gives 2 elements in a `HashSet`
+B) A money rounding error
+C) The customer has 2 e-mail addresses
+D) A missing transaction
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **A.** 📖 🎫; 💥.
 </details>
 
-**A6.** Vì sao `OrderId` là `readonly record struct`?
-A) Vì struct nhanh hơn class trong mọi trường hợp
-B) Không cấp phát heap, có sẵn equality theo giá trị, bất biến
-C) Vì EF Core yêu cầu
-D) Vì struct không có `default`
+**A6.** Why is `OrderId` a `readonly record struct`?
+A) Structs are always faster than classes
+B) No heap allocation, built-in value equality, immutable
+C) EF Core requires it
+D) Structs have no `default`
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 🔍 *Bug 2*.
 </details>
 
-**A7.** `default(OrderId)` có giá trị `Guid.Empty`. ShopFlow chặn nó lọt vào entity bằng cách nào?
-A) Không chặn được
-B) Dùng `[Required]`
-C) Database từ chối
-D) Constructor của `Entity<TId>` ném `DomainException` khi id là `default`
+**A7.** `default(OrderId)` holds `Guid.Empty`. How does ShopFlow stop it from getting into an entity?
+A) It cannot
+B) With `[Required]`
+C) The database rejects it
+D) The `Entity<TId>` constructor throws `DomainException` when the id is `default`
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**D.** Test `An_entity_cannot_be_created_without_an_identity`. 📖 🔍 ghi chú; 🛠️ *Bước 1*.
+**D.** Test `An_entity_cannot_be_created_without_an_identity`. 📖 🔍 note; 🛠️ *Step 1*.
 </details>
 
-**A8.** Ưu điểm chính của `Guid.CreateVersion7()` so với `Guid.NewGuid()` khi làm khoá chính?
-A) Ngắn hơn
-B) Không bao giờ trùng
-C) 48 bit đầu là timestamp → gần tăng dần, index B-tree tốt hơn
-D) Đọc được bằng mắt
+**A8.** What is the main advantage of `Guid.CreateVersion7()` over `Guid.NewGuid()` as a primary key?
+A) It is shorter
+B) It never collides
+C) The first 48 bits are a timestamp → nearly increasing, better for a B-tree index
+D) It is human-readable
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** 📖 🔍 bảng *Sinh ID ở đâu*.
+**C.** 📖 🔍 the *Where to generate IDs* table.
 </details>
 
-**A9.** Hai `OrderId.New()` tạo trong **cùng một millisecond** có chắc được sắp đúng thứ tự không?
-A) Có, luôn luôn
-B) Không — Guid v7 chỉ có thứ tự theo millisecond, phần còn lại ngẫu nhiên
-C) Có, nếu chạy trên Linux
-D) Không bao giờ tạo được 2 ID trong 1 ms
+**A9.** Are two `OrderId.New()` values created in **the same millisecond** guaranteed to sort in creation order?
+A) Yes, always
+B) No — a v7 Guid is only ordered to the millisecond; the rest is random
+C) Yes, on Linux
+D) Two IDs can never be created in 1 ms
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** Nên test dùng timestamp tường minh. 📖 🔍 ghi chú; 🧯.
+**B.** So tests use an explicit timestamp. 📖 🔍 note; 🧯.
 </details>
 
-**A10.** Lợi ích DDD của việc sinh ID trong domain (thay vì DB identity)?
-A) Entity có ID ngay khi tạo → không có trạng thái "transient", raise event chứa ID trước khi lưu được
-B) Không cần database
-C) ID ngắn hơn
-D) Tăng bảo mật mật khẩu
+**A10.** What is the DDD benefit of generating IDs in the domain (instead of a DB identity)?
+A) The entity has its ID as soon as it is created → no "transient" state, and events carrying the ID can be raised before
+saving
+B) No database is needed
+C) Shorter IDs
+D) Better password security
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**A.** 📖 🔍 bảng *Sinh ID ở đâu*.
+**A.** 📖 🔍 the *Where to generate IDs* table.
 </details>
 
-**A11.** Application layer của ShopFlow xử lý ID thế nào?
-A) Dùng `OrderId` trong JSON
-B) Không dùng ID
-C) Dùng `int`
-D) Command/DTO giữ `Guid`; handler chuyển `new OrderId(guid)` khi vào và `order.Id.Value` khi ra
+**A11.** How does ShopFlow's Application layer handle IDs?
+A) Uses `OrderId` in the JSON
+B) Uses no IDs
+C) Uses `int`
+D) Commands/DTOs hold a `Guid`; the handler converts with `new OrderId(guid)` on the way in and `order.Id.Value` on the way
+out
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**D.** 📖 🛠️ *Bước 3*.
+**D.** 📖 🛠️ *Step 3*.
 </details>
 
-**A12.** Test `The_domain_does_not_expose_raw_guids` kiểm tra gì?
-A) Không có kiểu public nào trong Domain (trừ kiểu `*Id`) có property/parameter/return là `Guid`
-B) Mọi Guid đều là v7
-C) Không có Guid nào trong database
-D) Order không có Id
+**A12.** What does the test `The_domain_does_not_expose_raw_guids` check?
+A) No public Domain type (other than the `*Id` types) has a property/parameter/return of type `Guid`
+B) Every Guid is v7
+C) There are no Guids in the database
+D) Order has no Id
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**A.** 📖 🛠️ *Bước 3*.
+**A.** 📖 🛠️ *Step 3*.
 </details>
 
-**A13.** Vì sao không dùng `record` cho entity `Order`?
-A) Record không có constructor
-B) Record so sánh theo mọi giá trị — hai đơn khác nhau cùng nội dung sẽ bị coi là một
-C) Record không có method
-D) Record không kế thừa được
+**A13.** Why not use a `record` for the `Order` entity?
+A) Records have no constructors
+B) Records compare all values — two different orders with the same content would be treated as one
+C) Records have no methods
+D) Records cannot inherit
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** Test `Two_orders_are_never_equal_just_because_their_content_is_equal`. 📖 🧯.
 </details>
 
-**A14.** Câu hỏi giúp quyết định Entity hay VO là gì?
-A) "Nó có nhiều thuộc tính không?"
-B) "Nó có lưu vào database không?"
-C) "Nếu mọi thuộc tính giống hệt, có phải cùng một thứ không?"
-D) "Nó có method không?"
+**A14.** Which question helps decide between Entity and VO?
+A) "Does it have many properties?"
+B) "Is it stored in the database?"
+C) "If every property were identical, would it be the same thing?"
+D) "Does it have methods?"
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** 📖 🔍 *Entity là gì*.
+**C.** 📖 🔍 *What is an Entity*.
 </details>
 
-**A15.** Vì sao ShopFlow vẫn dùng `Entity<TId>` generic dù có lời cảnh báo "premature generalization"?
-A) Vì mỗi aggregate có kiểu ID riêng (`OrderId`, `CustomerId`) — generic có lý do tồn tại thật
-B) Vì generic luôn tốt hơn
-C) Vì C# bắt buộc
-D) Vì EF Core yêu cầu
+**A15.** Why does ShopFlow still use a generic `Entity<TId>` despite the "premature generalization" warning?
+A) Each aggregate has its own ID type (`OrderId`, `CustomerId`) — the generic has a real reason to exist
+B) Generics are always better
+C) C# requires it
+D) EF Core requires it
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**A.** 📖 🔍 *Base class Entity<TId>: nên hay không?*.
+**A.** 📖 🔍 *An Entity<TId> base class: yes or no?*.
 </details>
 
-**A16.** Khi dùng lazy-loading proxy của EF Core, `GetType()` trong `Equals` có vấn đề gì?
-A) Không có vấn đề
-B) Chạy chậm
-C) Trả về kiểu proxy (`Castle.Proxies.OrderProxy`) → cần "unproxy" trước khi so
-D) Luôn trả về `object`
+**A16.** With EF Core lazy-loading proxies, what is the problem with `GetType()` inside `Equals`?
+A) No problem
+B) It is slow
+C) It returns the proxy type (`Castle.Proxies.OrderProxy`) → you must "unproxy" before comparing
+D) It always returns `object`
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** 📖 🛠️ *Bước 1* ghi chú.
+**C.** 📖 🛠️ *Step 1* note.
 </details>
 
-**A17.** Thứ gì **không** nên đặt vào base class `Entity`?
+**A17.** What should **not** go into the `Entity` base class?
 A) Id
 B) Equals/GetHashCode
-C) Toán tử `==`
-D) Audit (CreatedAt, UpdatedBy), soft delete, domain events dồn hết vào
+C) The `==` operator
+D) Audit fields (CreatedAt, UpdatedBy), soft delete, domain events, all piled in
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**D.** Tránh God base class. 📖 🧯; 🎤 câu 5.
+**D.** Avoid a God base class. 📖 🧯; 🎤 question 5.
 </details>
 
-**A18.** Trong Break & Fix, xoá equality của `Entity<TId>` làm test nào đỏ?
+**A18.** In Break & Fix, removing the equality from `Entity<TId>` turns which test red?
 A) `New_ids_are_guid_version_7`
 B) `The_same_customer_loaded_twice_counts_once_in_a_set`
 C) `Domain_does_not_depend_on_frameworks`
 D) `Money_cannot_be_negative`
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** (cùng với `A_customer_who_changes_name_and_email_is_still_the_same_customer`). 📖 💥.
+**B.** (together with `A_customer_who_changes_name_and_email_is_still_the_same_customer`). 📖 💥.
 </details>
 
-## Phần B — Từ các link Đọc thêm
+## Part B — From the 📚 links
 
-**B1.** Theo Khorikov, vì sao dùng interface `IEntity` làm "base entity" thường là ý tồi?
-A) Interface chạy chậm
-B) Interface không chứa được logic (gây lặp code) và diễn tả quan hệ "can do" chứ không phải "is a"
-C) C# không cho phép
-D) EF Core không hỗ trợ interface
+**B1.** According to Khorikov, why is using an `IEntity` interface as the "base entity" usually a bad idea?
+A) Interfaces are slow
+B) An interface cannot hold logic (so code gets duplicated) and it expresses "can do" rather than "is a"
+C) C# does not allow it
+D) EF Core does not support interfaces
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 [Entity Base Class](https://enterprisecraftsmanship.com/posts/entity-base-class/) — *Interface as a base entity*.
 </details>
 
-**B2.** Khorikov nêu ba loại equality nào?
+**B2.** Which three kinds of equality does Khorikov name?
 A) Reference, identifier, structural
 B) Shallow, deep, partial
 C) Strong, weak, soft
 D) Static, dynamic, lazy
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**A.** Entity dùng reference + identifier; structural thuộc về value object. 📖 [Entity Base Class](https://enterprisecraftsmanship.com/posts/entity-base-class/).
+**A.** Entities use reference + identifier equality; structural equality belongs to value objects. 📖 [Entity Base Class](https://enterprisecraftsmanship.com/posts/entity-base-class/).
 </details>
 
-**B3.** Trong base class của Khorikov, hai entity **transient** (Id còn mặc định) có bằng nhau không?
-A) Có, luôn luôn
-B) Có, nếu cùng kiểu
-C) Không — `Equals` trả false khi Id là mặc định
-D) Ném exception
+**B3.** In Khorikov's base class, are two **transient** entities (Id still default) equal?
+A) Yes, always
+B) Yes, if they have the same type
+C) No — `Equals` returns false when the Id is the default
+D) It throws
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** ShopFlow tránh hẳn tình huống này bằng cách sinh Guid v7 ngay khi tạo. 📖 [Entity Base Class](https://enterprisecraftsmanship.com/posts/entity-base-class/) — *Entity base class: the code*.
+**C.** ShopFlow avoids this case entirely by generating a v7 Guid on creation. 📖 [Entity Base Class](https://enterprisecraftsmanship.com/posts/entity-base-class/) — *Entity base class: the code*.
 </details>
 
-**B4.** Khorikov nhận xét gì về `Entity<T>` generic với `T Id`?
-A) Bắt buộc phải dùng
-B) Là premature generalization nếu project chỉ dùng một kiểu Id; chỉ thêm khi cần nhiều kiểu
-C) Không biên dịch được
-D) Chỉ dùng được với NHibernate
+**B4.** What does Khorikov say about a generic `Entity<T>` with `T Id`?
+A) It is mandatory
+B) It is premature generalization if the project uses only one Id type; add it only when you need several types
+C) It does not compile
+D) It only works with NHibernate
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 [Entity Base Class](https://enterprisecraftsmanship.com/posts/entity-base-class/) — *How you shouldn't implement base classes*.
 </details>
 
-**B5.** Khorikov cảnh báo base class entity có nguy cơ trở thành gì?
-A) God Object
-B) Singleton
-C) Value Object
-D) Anemic model
+**B5.** Khorikov warns that an entity base class risks becoming what?
+A) A God Object
+B) A Singleton
+C) A Value Object
+D) An anemic model
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **A.** 📖 [Entity Base Class](https://enterprisecraftsmanship.com/posts/entity-base-class/) — *Summary*.
 </details>
 
-**B6.** Theo Microsoft, thuật ngữ "Seedwork" do ai đưa ra?
+**B6.** According to Microsoft, who coined the term "Seedwork"?
 A) Eric Evans
 B) Uncle Bob
 C) Vaughn Vernon
-D) Michael Feathers (Martin Fowler phổ biến)
+D) Michael Feathers (popularised by Martin Fowler)
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**D.** Seedwork là tập nhỏ class tái sử dụng, chưa đến mức framework. 📖 [Seedwork](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/seedwork-domain-model-base-classes-interfaces).
+**D.** Seedwork is a small set of reusable classes, short of a framework. 📖 [Seedwork](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/seedwork-domain-model-base-classes-interfaces).
 </details>
 
-**B7.** Thư mục SeedWork của eShopOnContainers **không** chứa thứ nào sau đây?
+**B7.** Which of these is **not** in eShopOnContainers' SeedWork folder?
 A) `Entity`
 B) `ValueObject`
 C) `OrderController`
 D) `IUnitOfWork`
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** SeedWork gồm `Entity`, `ValueObject`, `Enumeration`, `IRepository`, `IUnitOfWork`. 📖 [Seedwork](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/seedwork-domain-model-base-classes-interfaces).
+**C.** SeedWork has `Entity`, `ValueObject`, `Enumeration`, `IRepository`, `IUnitOfWork`. 📖 [Seedwork](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/seedwork-domain-model-base-classes-interfaces).
 </details>
 
-**B8.** `Entity` của eShop dùng method nào để biết entity chưa được lưu?
+**B8.** Which method does eShop's `Entity` use to tell that an entity has not been saved yet?
 A) `IsNew()`
-B) `IsTransient()` — kiểm tra Id bằng giá trị mặc định
+B) `IsTransient()` — checks whether the Id equals the default value
 C) `IsDirty()`
 D) `IsAttached()`
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 [Seedwork](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/seedwork-domain-model-base-classes-interfaces) — *The custom Entity base class*.
 </details>
 
-**B9.** Theo Microsoft (Seedwork), interface repository được đặt ở đâu và theo pattern nào?
-A) Ở domain model layer, implement ở infrastructure — pattern Separated Interface
-B) Ở API layer
-C) Ở infrastructure, implement ở domain
-D) Ở test project
+**B9.** According to Microsoft (Seedwork), where are repository interfaces placed, and following which pattern?
+A) In the domain model layer, implemented in infrastructure — the Separated Interface pattern
+B) In the API layer
+C) In infrastructure, implemented in the domain
+D) In the test project
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **A.** 📖 [Seedwork](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/seedwork-domain-model-base-classes-interfaces) — *Repository contracts*.
 </details>
 
-**B10.** Theo *Evans Classification*, entity là gì?
-A) Đối tượng chỉ có ý nghĩa qua tổ hợp thuộc tính
-B) Đối tượng không trạng thái
-C) Đối tượng có danh tính riêng xuyên suốt thời gian và các cách biểu diễn khác nhau
-D) Một bảng database
+**B10.** According to *Evans Classification*, what is an entity?
+A) An object that only matters through its combination of attributes
+B) A stateless object
+C) An object with its own identity, which stays the same over time and across different representations
+D) A database table
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** Fowler gọi chúng là reference objects; ví dụ Customer, Ship, Rental Agreement. 📖 [Evans Classification](https://martinfowler.com/bliki/EvansClassification.html).
+**C.** Fowler calls them reference objects; examples: Customer, Ship, Rental Agreement. 📖 [Evans Classification](https://martinfowler.com/bliki/EvansClassification.html).
 </details>
 
-**B11.** Theo tài liệu C# về `record`, vì sao record **không** phù hợp làm entity type của EF Core?
-A) Record không có property
-B) EF Core dựa vào equality tham chiếu, còn record so sánh theo giá trị
-C) Record không serialize được
-D) Record không có constructor
+**B11.** According to the C# documentation on `record`, why are records **not** suited to be EF Core entity types?
+A) Records have no properties
+B) EF Core relies on reference equality, while records compare by value
+C) Records cannot be serialised
+D) Records have no constructors
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 [Records — C# reference](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/record) — *Value equality*.
 </details>
 
-**B12.** Theo tài liệu C#, positional property của `record struct` (không `readonly`) thế nào?
+**B12.** According to the C# documentation, what are the positional properties of a (non-`readonly`) `record struct`?
 A) Init-only
-B) Chỉ đọc
+B) Read-only
 C) Private
-D) Mutable (đọc ghi được)
+D) Mutable (read-write)
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**D.** Vì vậy ID dùng `readonly record struct` (init-only). 📖 [Records — C# reference](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/record) — *Immutability*.
+**D.** That is why IDs use `readonly record struct` (init-only). 📖 [Records — C# reference](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/record) — *Immutability*.
 </details>

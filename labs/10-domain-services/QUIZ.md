@@ -1,339 +1,340 @@
-# Lab 10 — Quiz (30 câu)
+# Lab 10 — Quiz (30 questions)
 
-> Làm **sau khi** học xong lab và đọc các link 📚. Mở ở **Markdown preview** để đáp án được ẩn.
-> **Phần A** (18 câu): kiến thức lab · **Phần B** (12 câu): từ các link 📚, mỗi câu ghi nguồn.
-> Thang điểm: **≥ 25/30** đạt · 20–24: đọc lại phần sai · < 20: học lại lab.
+> Take it **after** finishing the lab and reading the 📚 links. Open it in **Markdown preview** so the answers stay hidden.
+> **Part A** (18 questions): lab knowledge · **Part B** (12 questions): from the 📚 links, each with its source.
+> Scoring: **≥ 25/30** pass · 20–24: reread what you missed · < 20: redo the lab.
 
-## Phần A — Kiến thức của lab
+## Part A — Lab knowledge
 
-**A1.** Vì sao luật tính giá được đặt vào domain service thay vì `Order`?
-A) Vì Order đã quá nhiều code
-B) Vì luật phụ thuộc Order, Customer (hạng) và Coupon — không đối tượng nào nên sở hữu luật về hai đối tượng kia
-C) Vì domain service nhanh hơn
-D) Vì EF Core yêu cầu
+**A1.** Why is the pricing rule put in a domain service rather than in `Order`?
+A) Order already has too much code
+B) The rule depends on Order, Customer (tier) and Coupon — no single object should own a rule about the other two
+C) Domain services are faster
+D) EF Core requires it
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 🔍 *Luật không thuộc về một entity nào*.
+**B.** 📖 🔍 *A rule that belongs to no single entity*.
 </details>
 
-**A2.** Bug "giỏ hàng 4.250.000 đ, checkout 4.500.000 đ" bắt nguồn từ đâu?
-A) Hai use case tự tính giá theo hai cách; một nơi cộng dồn giảm giá
-B) Lỗi làm tròn
-C) Database chậm
-D) Coupon hết hạn
+**A2.** Where did the bug "cart shows 4,250,000 VND, checkout charges 4,500,000 VND" come from?
+A) Two use cases computed the price in two different ways; one of them stacked the discounts
+B) A rounding error
+C) A slow database
+D) An expired coupon
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **A.** 📖 🎫; 💥 A.
 </details>
 
-**A3.** Khách Gold dùng coupon 10% cho đơn 5.000.000 đ được giảm bao nhiêu?
-A) 750.000 đ (15%)
-B) 250.000 đ (5%)
-C) 500.000 đ (10%) — không cộng dồn, lấy ưu đãi tốt hơn
-D) 0 đ
+**A3.** A Gold customer uses a 10% coupon on a 5,000,000 VND order. How much is the discount?
+A) 750,000 VND (15%)
+B) 250,000 VND (5%)
+C) 500,000 VND (10%) — no stacking, the better offer wins
+D) 0 VND
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **C.** 📖 🎫; test `Discounts_do_not_stack...`.
 </details>
 
-**A4.** Đơn 520.000 đ của khách Gold có bị tính phí ship không?
-A) Không, vì subtotal ≥ 500.000 đ
-B) Không, vì khách Gold luôn miễn ship
-C) Không xác định
-D) Có — sau giảm 5% còn 494.000 đ, dưới ngưỡng miễn phí
+**A4.** Is a Gold customer's 520,000 VND order charged for shipping?
+A) No, because the subtotal is ≥ 500,000 VND
+B) No, Gold customers always ship free
+C) Undefined
+D) Yes — after the 5% discount it is 494,000 VND, below the free-shipping threshold
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**D.** Miễn phí ship xét **sau** giảm giá. 📖 🎫; test `Free_shipping_is_judged_after_the_discount`.
+**D.** Free shipping is judged **after** the discount. 📖 🎫; test `Free_shipping_is_judged_after_the_discount`.
 </details>
 
-**A5.** Application service (`PlaceOrderHandler`) **không** nên làm việc nào?
-A) Lấy customer, coupon từ repository
-B) Quyết định khách Gold được giảm bao nhiêu
-C) Gọi `order.Place(...)`
-D) Lưu order
+**A5.** Which job should the application service (`PlaceOrderHandler`) **not** do?
+A) Load the customer and coupon from repositories
+B) Decide how much a Gold customer gets off
+C) Call `order.Place(...)`
+D) Save the order
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** Đó là quyết định nghiệp vụ → domain service. 📖 🔍 bảng ba loại service.
+**B.** That is a business decision → a domain service. 📖 🔍 the three kinds of service table.
 </details>
 
-**A6.** `UnpaidOrdersPolicy.EnsureCustomerMayPlaceAnother` nhận `int` thay vì `IOrderRepository` vì sao?
-A) Vì int nhanh hơn
-B) Vì không viết được interface
-C) Giữ domain pure: application lấy số đếm (I/O ở rìa), domain chỉ quyết định
-D) Vì repository chưa có
+**A6.** Why does `UnpaidOrdersPolicy.EnsureCustomerMayPlaceAnother` take an `int` instead of an `IOrderRepository`?
+A) An int is faster
+B) The interface could not be written
+C) To keep the domain pure: the application fetches the count (I/O at the edge), the domain only decides
+D) The repository did not exist yet
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **C.** 📖 🔍 *Domain model trilemma*.
 </details>
 
-**A7.** Ba thuộc tính của DDD trilemma là gì?
+**A7.** What are the three properties of the DDD trilemma?
 A) Completeness, purity, performance
 B) Speed, cost, quality
 C) Consistency, availability, partition tolerance
 D) Encapsulation, inheritance, polymorphism
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **A.** 📖 🔍 *Domain model trilemma*.
 </details>
 
-**A8.** Vì sao `Order.Place` nhận `PricingService` (double dispatch) thay vì nhận một `PriceQuote` tính sẵn từ ngoài?
-A) Vì PriceQuote không serialize được
-B) Order tự xin báo giá cho chính nó, ngay lúc đặt → không nhận nhầm báo giá của đơn khác hay báo giá cũ
-C) Vì C# không cho truyền record
-D) Để chạy nhanh hơn
+**A8.** Why does `Order.Place` take a `PricingService` (double dispatch) instead of a `PriceQuote` computed outside?
+A) PriceQuote cannot be serialised
+B) The Order asks for a quote for itself, at the moment it is placed → it cannot receive another order's quote or a stale
+one
+C) C# does not allow passing a record
+D) It runs faster
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 🔍 *Truyền domain service vào aggregate*.
+**B.** 📖 🔍 *Passing a domain service into the aggregate*.
 </details>
 
-**A9.** Vì sao `PricingService` nhận tham số `today` thay vì gọi `DateTime.Now`?
-A) Vì `DateTime.Now` không có trong .NET 10
-B) Vì today luôn là cố định
-C) Để giảm bộ nhớ
-D) Đồng hồ là I/O ẩn; truyền vào giữ service pure và test được theo ngày bất kỳ
+**A9.** Why does `PricingService` take a `today` parameter instead of calling `DateTime.Now`?
+A) `DateTime.Now` does not exist in .NET 10
+B) Today is always fixed
+C) To save memory
+D) The clock is hidden I/O; passing it in keeps the service pure and testable for any date
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **D.** 📖 💥 B; 🧯.
 </details>
 
-**A10.** Sau khi đặt hàng có phí ship, khách phải trả số tiền nào khi `ConfirmPayment`?
-A) `AmountDue` (tổng của báo giá)
-B) `TotalAmount` (subtotal)
-C) Bất kỳ số nào lớn hơn subtotal
-D) Chỉ phí ship
+**A10.** After an order is placed with a shipping fee, what amount must the customer pay in `ConfirmPayment`?
+A) `AmountDue` (the quote's total)
+B) `TotalAmount` (the subtotal)
+C) Any amount above the subtotal
+D) Only the shipping fee
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**A.** Test `The_customer_must_pay_the_amount_due_not_the_subtotal`. 📖 🛠️ *Bước 1*.
+**A.** Test `The_customer_must_pay_the_amount_due_not_the_subtotal`. 📖 🛠️ *Step 1*.
 </details>
 
-**A11.** Domain service trong ShopFlow được đăng ký DI với lifetime nào và vì sao?
-A) Scoped, vì giữ trạng thái theo request
-B) Singleton, vì stateless
-C) Transient, vì bắt buộc
-D) Không đăng ký
+**A11.** With which DI lifetime are ShopFlow's domain services registered, and why?
+A) Scoped, because they hold per-request state
+B) Singleton, because they are stateless
+C) Transient, because it is mandatory
+D) They are not registered
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 🛠️ *Bước 4*.
+**B.** 📖 🛠️ *Step 4*.
 </details>
 
-**A12.** Test `DomainServiceConventionTests` kiểm tra hai điều gì?
-A) Có interface và có async
-B) Có tên kết thúc bằng Service
-C) Không có field instance (stateless) và constructor không tham số (không với tới repository)
-D) Được đăng ký singleton
+**A12.** Which two things does `DomainServiceConventionTests` check?
+A) They have an interface and are async
+B) Their names end in Service
+C) No instance fields (stateless) and a parameterless constructor (cannot reach a repository)
+D) They are registered as singletons
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **C.** 📖 💥 B.
 </details>
 
-**A13.** Dấu hiệu lạm dụng domain service là gì?
-A) Có ít domain service
-B) Domain service stateless
-C) Domain service có tên theo UL
-D) Luật của một entity bị kéo ra service, entity chỉ còn getter/setter (anemic)
+**A13.** What is a sign of overusing domain services?
+A) Having few domain services
+B) Stateless domain services
+C) Domain services named after the UL
+D) An entity's rules are pulled out into services, leaving the entity with only getters/setters (anemic)
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**D.** 📖 🔍 ghi chú; 🎤 câu 2.
+**D.** 📖 🔍 note; 🎤 question 2.
 </details>
 
-**A14.** Coupon `WELCOME10` hết hạn 2027-12-31. Dùng vào đúng ngày 2027-12-31 thì sao?
-A) Bị từ chối
-B) Vẫn hợp lệ
-C) Giảm một nửa
-D) Không xác định
+**A14.** Coupon `WELCOME10` expires on 2027-12-31. What happens when it is used on 2027-12-31 itself?
+A) Rejected
+B) Still valid
+C) Half the discount
+D) Undefined
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** `IsExpiredOn(day) => day > ValidUntil`. 📖 test `A_coupon_is_valid_on_its_last_day`.
 </details>
 
-**A15.** Trong ShopFlow, `InMemoryCouponRepository` là loại service nào?
+**A15.** In ShopFlow, what kind of service is `InMemoryCouponRepository`?
 A) Domain service
 B) Application service
-C) Infrastructure (adapter của port `ICouponRepository`)
+C) Infrastructure (an adapter for the `ICouponRepository` port)
 D) Value object
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** 📖 🔍 bảng ba loại service.
+**C.** 📖 🔍 the three kinds of service table.
 </details>
 
-**A16.** Hai checkout đồng thời có thể làm khách có 4 đơn chưa thanh toán. Thiết kế xử lý thế nào?
-A) Chấp nhận và dùng corrective policy: huỷ đơn chưa thanh toán sau 24h
-B) Khoá toàn bộ database
-C) Đưa mọi đơn vào aggregate Customer
-D) Không xử lý
+**A16.** Two simultaneous checkouts could leave a customer with 4 unpaid orders. How does the design handle that?
+A) Accept it and use a corrective policy: cancel orders unpaid after 24 hours
+B) Lock the whole database
+C) Put every order into the Customer aggregate
+D) It does not handle it
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**A.** 📖 🔍 *Domain model trilemma*; Lab 09 canvas.
+**A.** 📖 🔍 *Domain model trilemma*; the Lab 09 canvas.
 </details>
 
-**A17.** Vì sao test Application dùng `FakeTimeProvider`?
-A) Vì `TimeProvider.System` không chạy trên Windows
-B) Để chạy nhanh hơn
-C) Vì xUnit yêu cầu
-D) Để cố định "hôm nay", test coupon hết hạn/còn hạn không phụ thuộc ngày chạy
+**A17.** Why do the Application tests use `FakeTimeProvider`?
+A) `TimeProvider.System` does not run on Windows
+B) To run faster
+C) xUnit requires it
+D) To fix "today", so coupon expiry tests do not depend on the day they run
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**D.** 📖 🛠️ *Bước 4*.
+**D.** 📖 🛠️ *Step 4*.
 </details>
 
-**A18.** Tên nào phù hợp nhất cho một domain service theo UL?
+**A18.** Which name best suits a domain service according to the UL?
 A) `OrderManager`
 B) `PricingService.Quote`
 C) `PriceHelper.Calc`
 D) `Utils.Compute`
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 🧯 hàng đầu.
+**B.** 📖 🧯 first row.
 </details>
 
-## Phần B — Từ các link Đọc thêm
+## Part B — From the 📚 links
 
-**B1.** Theo Khorikov, khác biệt chính giữa domain service và application service là gì?
-A) Domain service chứa domain logic, application service thì không
-B) Domain service async, application service sync
-C) Domain service có trạng thái
-D) Application service nằm trong Domain
+**B1.** According to Khorikov, what is the main difference between a domain service and an application service?
+A) A domain service contains domain logic; an application service does not
+B) Domain services are async, application services sync
+C) Domain services hold state
+D) Application services live in the Domain
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**A.** Cả hai đều stateless, làm việc trên entity và value object. 📖 [Domain services vs Application services](https://enterprisecraftsmanship.com/posts/domain-vs-application-services/).
+**A.** Both are stateless and work with entities and value objects. 📖 [Domain services vs Application services](https://enterprisecraftsmanship.com/posts/domain-vs-application-services/).
 </details>
 
-**B2.** Theo Khorikov, application service đối với các quyết định nghiệp vụ thì sao?
-A) Ra mọi quyết định
-B) Điều phối các quyết định; domain service (cùng entity/VO) tham gia ra quyết định
-C) Không liên quan
-D) Lưu quyết định vào cache
+**B2.** According to Khorikov, what is an application service's relationship to business decisions?
+A) It makes all of them
+B) It orchestrates the decisions; domain services (with entities/VOs) take part in making them
+C) It has nothing to do with them
+D) It caches them
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 [Domain services vs Application services](https://enterprisecraftsmanship.com/posts/domain-vs-application-services/).
 </details>
 
-**B3.** Theo Khorikov, khi nào **chắc chắn** cần tách domain service?
-A) Khi có câu lệnh `if`
-B) Khi code dài hơn 10 dòng
-C) Khi vi phạm DRY hoặc application service trở nên quá phức tạp
-D) Khi dùng async
+**B3.** According to Khorikov, when should you **definitely** extract a domain service?
+A) When there is an `if` statement
+B) When the code is longer than 10 lines
+C) When DRY is violated or the application service becomes too complex
+D) When using async
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** Số dòng code hay sự có mặt của `if` không tự nó nói lên điều gì. 📖 [Domain services vs Application services](https://enterprisecraftsmanship.com/posts/domain-vs-application-services/) — *When to extract a domain service?*.
+**C.** The number of lines or the presence of an `if` says nothing on its own. 📖 [Domain services vs Application services](https://enterprisecraftsmanship.com/posts/domain-vs-application-services/) — *When to extract a domain service?*.
 </details>
 
-**B4.** Khorikov nói gì về việc inject domain service vào entity?
-A) Domain service pure (isolated) thì dùng được từ entity/VO; impure thì không nên
-B) Luôn cấm
-C) Luôn khuyến khích
-D) Chỉ dùng được với NHibernate
+**B4.** What does Khorikov say about injecting a domain service into an entity?
+A) A pure (isolated) domain service can be used from entities/VOs; an impure one should not be
+B) Always forbidden
+C) Always encouraged
+D) Only works with NHibernate
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **A.** 📖 [Domain services vs Application services](https://enterprisecraftsmanship.com/posts/domain-vs-application-services/) — *Injecting a domain service into an entity*.
 </details>
 
-**B5.** Theo Khorikov (trilemma), domain model "pure" nghĩa là gì?
-A) Không có bug
-B) Không dùng inheritance
-C) Chỉ có value object
-D) Không với tới dependency ngoài process; chỉ phụ thuộc kiểu nguyên thuỷ hoặc class domain khác
+**B5.** According to Khorikov (trilemma), what does a "pure" domain model mean?
+A) It has no bugs
+B) It uses no inheritance
+C) It has only value objects
+D) It does not reach out-of-process dependencies; it depends only on primitive types or other domain classes
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **D.** 📖 [Domain model purity vs. completeness](https://enterprisecraftsmanship.com/posts/domain-model-purity-completeness/) — *Domain model purity*.
 </details>
 
-**B6.** Thay repository bằng interface (hoặc delegate) có giữ được purity không, theo Khorikov?
-A) Có, interface làm domain pure
-B) Không — domain class vẫn với tới database qua đó
-C) Chỉ với delegate
-D) Chỉ khi dùng DI
+**B6.** According to Khorikov, does replacing a repository with an interface (or a delegate) keep the model pure?
+A) Yes, an interface makes the domain pure
+B) No — the domain class still reaches the database through it
+C) Only with a delegate
+D) Only with DI
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 [Domain model purity vs. completeness](https://enterprisecraftsmanship.com/posts/domain-model-purity-completeness/) — *Domain model purity*.
 </details>
 
-**B7.** Lựa chọn "inject dependency ngoài process vào domain model" giữ được hai thuộc tính nào?
-A) Purity và performance
-B) Purity và completeness
-C) Performance và completeness
-D) Cả ba
+**B7.** Which two properties does "inject out-of-process dependencies into the domain model" keep?
+A) Purity and performance
+B) Purity and completeness
+C) Performance and completeness
+D) All three
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** Mất purity. 📖 [Domain model purity vs. completeness](https://enterprisecraftsmanship.com/posts/domain-model-purity-completeness/) — *The trilemma*.
+**C.** It gives up purity. 📖 [Domain model purity vs. completeness](https://enterprisecraftsmanship.com/posts/domain-model-purity-completeness/) — *The trilemma*.
 </details>
 
-**B8.** Khorikov khuyến nghị đánh đổi nào?
-A) Chọn domain model purity hơn completeness
-B) Chọn completeness hơn purity
-C) Luôn hy sinh performance
-D) Không khuyến nghị gì
+**B8.** Which trade-off does Khorikov recommend?
+A) Choose domain model purity over completeness
+B) Choose completeness over purity
+C) Always sacrifice performance
+D) No recommendation
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**A.** Trừ khi đẩy mọi đọc/ghi ra rìa mà không hại nhiều tới performance. 📖 [Domain model purity vs. completeness](https://enterprisecraftsmanship.com/posts/domain-model-purity-completeness/) — *Which one is better?* / *Summary*.
+**A.** Unless you can push all reads/writes to the edges without much harm to performance. 📖 [Domain model purity vs. completeness](https://enterprisecraftsmanship.com/posts/domain-model-purity-completeness/) — *Which one is better?* / *Summary*.
 </details>
 
-**B9.** Theo Azure *Tactical DDD*, domain service thường đóng gói loại luật nào?
-A) Luật hiển thị UI
-B) Luật nghiệp vụ trải trên nhiều entity hoặc aggregate
-C) Luật kết nối database
-D) Luật phân quyền
+**B9.** According to Azure *Tactical DDD*, what kind of rules does a domain service usually encapsulate?
+A) UI display rules
+B) Business rules that span several entities or aggregates
+C) Database connection rules
+D) Authorisation rules
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** Ví dụ `Scheduler` trong context giao hàng. 📖 [Using tactical DDD to design microservices](https://learn.microsoft.com/en-us/azure/architecture/microservices/model/tactical-ddd) — *Domain and application services*.
+**B.** For example the `Scheduler` in the delivery context. 📖 [Using tactical DDD to design microservices](https://learn.microsoft.com/en-us/azure/architecture/microservices/model/tactical-ddd) — *Domain and application services*.
 </details>
 
-**B10.** Theo Azure *Tactical DDD*, application service làm gì?
-A) Chứa luật tính giá
-B) Lưu trạng thái phiên
-C) Điều phối use case: phối hợp domain service, repository, transaction, xác thực — không chứa business logic
-D) Render UI
+**B10.** According to Azure *Tactical DDD*, what does an application service do?
+A) Holds the pricing rules
+B) Stores session state
+C) Orchestrates the use case: coordinates domain services, repositories, transactions, authentication — no business logic
+D) Renders the UI
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **C.** 📖 [Using tactical DDD to design microservices](https://learn.microsoft.com/en-us/azure/architecture/microservices/model/tactical-ddd) — *Domain and application services*.
 </details>
 
-**B11.** Theo Azure *Tactical DDD*, một "service" trong DDD được định nghĩa thế nào?
-A) Một object có trạng thái
-B) Một microservice
-C) Một REST endpoint
-D) Một object stateless hiện thực logic không thuộc tự nhiên về entity hay value object
+**B11.** According to Azure *Tactical DDD*, how is a "service" defined in DDD?
+A) A stateful object
+B) A microservice
+C) A REST endpoint
+D) A stateless object implementing logic that does not naturally belong to an entity or value object
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **D.** 📖 [Using tactical DDD to design microservices](https://learn.microsoft.com/en-us/azure/architecture/microservices/model/tactical-ddd) — *Domain and application services*.
 </details>
 
-**B12.** Trong *Evans Classification*, Fowler nói gì về việc service phải stateless?
-A) Luôn bắt buộc
-B) Ông không còn cho rằng điều đó là cần thiết
-C) Service phải có trạng thái
-D) Service là entity
+**B12.** In *Evans Classification*, what does Fowler say about services having to be stateless?
+A) It is always mandatory
+B) He no longer thinks it is necessary
+C) Services must hold state
+D) Services are entities
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** ShopFlow vẫn chọn stateless cho domain service vì dễ test và an toàn khi dùng chung. 📖 [Evans Classification](https://martinfowler.com/bliki/EvansClassification.html).
+**B.** ShopFlow still keeps domain services stateless because they are easy to test and safe to share. 📖 [Evans Classification](https://martinfowler.com/bliki/EvansClassification.html).
 </details>

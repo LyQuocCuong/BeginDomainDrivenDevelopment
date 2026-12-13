@@ -1,339 +1,343 @@
-# Lab 12 — Quiz (30 câu)
+# Lab 12 — Quiz (30 questions)
 
-> Làm **sau khi** học xong lab và đọc các link 📚. Mở ở **Markdown preview** để đáp án được ẩn.
-> **Phần A** (18 câu): kiến thức lab · **Phần B** (12 câu): từ các link 📚, mỗi câu ghi nguồn.
-> Thang điểm: **≥ 25/30** đạt · 20–24: đọc lại phần sai · < 20: học lại lab.
+> Take it **after** finishing the lab and reading the 📚 links. Open it in **Markdown preview** so the answers stay hidden.
+> **Part A** (18 questions): lab knowledge · **Part B** (12 questions): from the 📚 links, each with its source.
+> Scoring: **≥ 25/30** pass · 20–24: reread what you missed · < 20: redo the lab.
 
-## Phần A — Kiến thức của lab
+## Part A — Lab knowledge
 
-**A1.** Tên nào phù hợp cho một domain event?
+**A1.** Which name suits a domain event?
 A) `PlaceOrder`
 B) `OrderUpdate`
 C) `OrderPlaced`
 D) `OrderManagerEvent`
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** Thì quá khứ, nghĩa nghiệp vụ. 📖 🔍 *Chữ "khi"*; 🧯.
+**C.** Past tense, business meaning. 📖 🔍 *The word "when"*; 🧯.
 </details>
 
-**A2.** Bug của ticket SF-1108 là gì?
-A) Mail gửi từ trong `Order.Place()` trước khi biết lưu thành công → DB lỗi khách vẫn nhận mail
-B) Mail gửi hai lần
-C) Không gửi được mail
-D) Mail sai ngôn ngữ
+**A2.** What was the bug in ticket SF-1108?
+A) The e-mail was sent from inside `Order.Place()` before knowing the save succeeded → when the DB failed, the customer
+still got the e-mail
+B) The e-mail was sent twice
+C) The e-mail could not be sent
+D) The e-mail was in the wrong language
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **A.** 📖 🎫; 💥.
 </details>
 
-**A3.** Trong ShopFlow, aggregate làm gì với domain event?
-A) Gửi ngay tới handler
-B) Ghi lại vào danh sách của chính nó (raise); application phát sau
-C) Lưu vào database
-D) Bỏ qua
+**A3.** In ShopFlow, what does an aggregate do with a domain event?
+A) Sends it to the handlers immediately
+B) Records it in its own list (raise); the application dispatches it later
+C) Saves it to the database
+D) Ignores it
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 🔍 *Raise vs Dispatch*.
 </details>
 
-**A4.** Vì sao `Raise` đặt **sau** khi state đã đổi và mọi guard đã qua?
-A) Để chạy nhanh hơn
-B) Vì compiler bắt buộc
-C) Vì handler cần đọc state
-D) Command bị từ chối thì không được có event cho điều chưa xảy ra
+**A4.** Why is `Raise` placed **after** the state has changed and every guard has passed?
+A) To run faster
+B) The compiler requires it
+C) The handler needs to read the state
+D) A rejected command must not produce an event for something that never happened
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**D.** Test `A_rejected_command_records_no_event`. 📖 🛠️ *Bước 2*.
+**D.** Test `A_rejected_command_records_no_event`. 📖 🛠️ *Step 2*.
 </details>
 
-**A5.** `PullDomainEvents()` làm gì?
-A) Trả bản sao các event và xoá danh sách — mỗi event chỉ phát một lần
-B) Chỉ đọc danh sách
-C) Phát event
-D) Lưu event vào DB
+**A5.** What does `PullDomainEvents()` do?
+A) Returns a copy of the events and clears the list — each event is dispatched only once
+B) Only reads the list
+C) Dispatches the events
+D) Saves the events to the DB
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**A.** 📖 🛠️ *Bước 1*.
+**A.** 📖 🛠️ *Step 1*.
 </details>
 
-**A6.** ShopFlow phát domain event lúc nào?
-A) Ngay khi raise
-B) Trước `SaveChangesAsync`
-C) Sau `SaveChangesAsync` thành công
-D) Mỗi giờ một lần
+**A6.** When does ShopFlow dispatch domain events?
+A) As soon as they are raised
+B) Before `SaveChangesAsync`
+C) After `SaveChangesAsync` succeeds
+D) Once an hour
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** 📖 🔍 *Phát trước hay sau khi commit?*.
+**C.** 📖 🔍 *Dispatch before or after commit?*.
 </details>
 
-**A7.** Rủi ro còn lại của "phát sau commit" là gì và lab nào xử lý?
-A) Mail gửi hai lần — Lab 13
-B) Process chết giữa lưu và phát → mất event — Outbox ở Lab 28
-C) Không có rủi ro
-D) Chậm — Lab 16
+**A7.** What risk remains with "dispatch after commit", and which lab handles it?
+A) The e-mail is sent twice — Lab 13
+B) The process dies between saving and dispatching → the event is lost — the Outbox in Lab 28
+C) No risk
+D) It is slow — Lab 16
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 🔍 bảng trước/sau commit.
+**B.** 📖 🔍 the before/after commit table.
 </details>
 
-**A8.** Điểm thưởng được cộng khi nào theo yêu cầu Marketing?
-A) Khi đặt (`OrderPlaced`)
-B) Khi giao (`OrderShipped`)
-C) Khi đăng ký
-D) Khi thanh toán (`OrderPaid`)
+**A8.** According to Marketing, when are loyalty points earned?
+A) When the order is placed (`OrderPlaced`)
+B) When it is shipped (`OrderShipped`)
+C) On registration
+D) When it is paid (`OrderPaid`)
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **D.** 📖 🎫; test `Loyalty_points_are_earned_when_the_order_is_paid_not_when_it_is_placed`.
 </details>
 
-**A9.** Handler của domain event đặt ở layer nào trong ShopFlow?
+**A9.** In which layer does ShopFlow put domain event handlers?
 A) Application
 B) Domain
 C) Api
 D) Database
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**A.** 📖 🛠️ *Bước 4*; 🎤 câu 5.
+**A.** 📖 🛠️ *Step 4*; 🎤 question 5.
 </details>
 
-**A10.** Domain event nên chứa gì?
-A) Cả aggregate `Order`
-B) DbContext
-C) ID và value cần thiết, bất biến
-D) HTTP request
+**A10.** What should a domain event contain?
+A) The whole `Order` aggregate
+B) The DbContext
+C) The IDs and values needed, immutable
+D) The HTTP request
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **C.** Test `A_domain_event_carries_ids_and_values_never_an_aggregate`. 📖 🔍; 🧯.
 </details>
 
-**A11.** Một `OrderPlaced` kích hoạt bao nhiêu handler trong ShopFlow?
-A) Một
-B) Hai — gửi mail xác nhận và xoá giỏ hàng
-C) Ba
-D) Không có
+**A11.** How many handlers does one `OrderPlaced` trigger in ShopFlow?
+A) One
+B) Two — sending the confirmation e-mail and emptying the cart
+C) Three
+D) None
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 🔭.
 </details>
 
-**A12.** Vì sao xoá giỏ hàng là handler riêng thay vì làm trong `Cart.Checkout`?
-A) Vì Cart không có method Clear
-B) Vì xoá chậm
-C) Mỗi transaction một aggregate (Lab 09); xoá giỏ là transaction riêng khi có `OrderPlaced`
-D) Vì Marketing yêu cầu
+**A12.** Why is emptying the cart a separate handler rather than done in `Cart.Checkout`?
+A) Cart has no Clear method
+B) Emptying is slow
+C) One aggregate per transaction (Lab 09); emptying the cart is its own transaction when `OrderPlaced` arrives
+D) Marketing asked for it
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** 📖 code `ClearCartWhenOrderPlaced`; Lab 11.
+**C.** 📖 the `ClearCartWhenOrderPlaced` code; Lab 11.
 </details>
 
-**A13.** `Customer.Reconstitute` có raise `CustomerRegistered` không?
-A) Không — khách đã đăng ký từ trước; chỉ `Register` raise
-B) Có
-C) Chỉ khi tier Gold
-D) Chỉ trong test
+**A13.** Does `Customer.Reconstitute` raise `CustomerRegistered`?
+A) No — the customer registered long ago; only `Register` raises it
+B) Yes
+C) Only for the Gold tier
+D) Only in tests
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**A.** 📖 🛠️ *Bước 2*.
+**A.** 📖 🛠️ *Step 2*.
 </details>
 
-**A14.** Chữ nào trong yêu cầu nghiệp vụ thường báo hiệu domain event?
-A) "nếu"
-B) "luôn luôn"
-C) "không được"
-D) "khi"
+**A14.** Which word in a business requirement usually signals a domain event?
+A) "if"
+B) "always"
+C) "must not"
+D) "when"
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**D.** 📖 🔍 *Chữ "khi"*.
+**D.** 📖 🔍 *The word "when"*.
 </details>
 
-**A15.** Domain event khác integration event ở điểm nào?
-A) Không khác
-B) Domain event in-process trong một context; integration event vượt ranh giới service qua broker, là hợp đồng có version
-C) Integration event chỉ dùng trong test
-D) Domain event luôn bất đồng bộ
+**A15.** How does a domain event differ from an integration event?
+A) No difference
+B) A domain event is in-process within one context; an integration event crosses service boundaries through a broker and is
+a versioned contract
+C) Integration events are only for tests
+D) Domain events are always asynchronous
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 🔍 *Domain event vs Integration event*.
 </details>
 
-**A16.** Trong Break & Fix, gọi `SmtpClient` trong `Order.Place` làm test kiến trúc nào đỏ?
+**A16.** In Break & Fix, calling `SmtpClient` in `Order.Place` turns which architecture test red?
 A) `Infrastructure_does_not_depend_on_api`
 B) `An_aggregate_has_no_public_constructor`
 C) `Domain_does_not_depend_on_frameworks` (`System.Net.Mail`)
-D) Không test nào
+D) No test
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **C.** 📖 💥.
 </details>
 
-**A17.** `DomainEventDispatcher` tìm handler bằng cách nào?
-A) Dựng `IDomainEventHandler<KiểuRuntimeCủaEvent>` và lấy mọi handler đăng ký trong DI
-B) Đọc file cấu hình
-C) Gọi tất cả class trong assembly
-D) Hard-code từng event
+**A17.** How does `DomainEventDispatcher` find the handlers?
+A) It builds `IDomainEventHandler<RuntimeTypeOfTheEvent>` and gets every handler registered in DI
+B) It reads a configuration file
+C) It calls every class in the assembly
+D) Each event is hard-coded
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**A.** 📖 🛠️ *Bước 3*.
+**A.** 📖 🛠️ *Step 3*.
 </details>
 
-**A18.** Lợi ích của domain event khi thêm phản ứng mới (ví dụ gửi SMS)?
-A) Phải sửa `Order`
-B) Phải sửa mọi handler
-C) Không làm được
-D) Chỉ cần thêm handler mới; `Order` không đổi
+**A18.** What is the benefit of domain events when adding a new reaction (for example sending an SMS)?
+A) `Order` has to change
+B) Every handler has to change
+C) It cannot be done
+D) Just add a new handler; `Order` does not change
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**D.** 📖 🔍 bảng *Vì sao không gọi thẳng*; 🔭.
+**D.** 📖 🔍 the *Why not call it directly* table; 🔭.
 </details>
 
-## Phần B — Từ các link Đọc thêm
+## Part B — From the 📚 links
 
-**B1.** Trong bài của Udi Dahan, domain event được biểu diễn thế nào?
-A) Một class kế thừa `Exception`
-B) Một POCO đơn giản đánh dấu bằng marker interface `IDomainEvent`
-C) Một bảng database
-D) Một message của broker
+**B1.** In Udi Dahan's article, how is a domain event represented?
+A) A class inheriting `Exception`
+B) A simple POCO marked with an `IDomainEvent` marker interface
+C) A database table
+D) A broker message
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 [Domain Events – Salvation](https://udidahan.com/2009/06/14/domain-events-salvation/) — *Make Roles Explicit*.
 </details>
 
-**B2.** Theo Udi Dahan, entity raise event bằng cách nào?
-A) Gọi static class `DomainEvents.Raise(...)`
-B) Trả event về từ method
-C) Ghi vào log
-D) Gửi qua HTTP
+**B2.** According to Udi Dahan, how does an entity raise an event?
+A) By calling the static class `DomainEvents.Raise(...)`
+B) By returning the event from the method
+C) By writing to a log
+D) By sending it over HTTP
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**A.** Ông lập luận static không làm hại khả năng test (dùng `Register` callback). 📖 [Domain Events – Salvation](https://udidahan.com/2009/06/14/domain-events-salvation/) — *How to raise domain events*.
+**A.** He argues the static class does not hurt testability (using a `Register` callback). 📖 [Domain Events – Salvation](https://udidahan.com/2009/06/14/domain-events-salvation/) — *How to raise domain events*.
 </details>
 
-**B3.** Udi Dahan khuyên handler tránh điều gì?
-A) Đọc database
-B) Dùng interface
-C) Các hoạt động blocking (ví dụ gọi SMTP), ưu tiên messaging một chiều
-D) Dùng async
+**B3.** What does Udi Dahan advise handlers to avoid?
+A) Reading the database
+B) Using interfaces
+C) Blocking operations (for example calling SMTP), preferring one-way messaging
+D) Using async
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** Handler chạy cùng thread, cùng transaction với phần domain. 📖 [Domain Events – Salvation](https://udidahan.com/2009/06/14/domain-events-salvation/) — *Who handles domain events*.
+**C.** Handlers run on the same thread and in the same transaction as the domain code. 📖 [Domain Events – Salvation](https://udidahan.com/2009/06/14/domain-events-salvation/) — *Who handles domain events*.
 </details>
 
-**B4.** Jimmy Bogard chỉ ra vấn đề gì của static events class?
-A) Không có vấn đề
-B) Chạy quá chậm
-C) Không hỗ trợ generic
-D) Dispatch ngay lập tức → side effect chạy tại chỗ raise, khó test domain model
+**B4.** What problem of the static events class does Jimmy Bogard point out?
+A) No problem
+B) It is far too slow
+C) It does not support generics
+D) It dispatches immediately → side effects run at the point of raising, making the domain model hard to test
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **D.** 📖 [A better domain events pattern](https://lostechies.com/jimmybogard/2014/05/13/a-better-domain-events-pattern/).
 </details>
 
-**B5.** Phương án thay thế của Bogard là gì?
-A) Ghi event vào một collection trên entity và dispatch ngay trước khi commit transaction (hook vào `SaveChanges` với EF)
-B) Không dùng event
-C) Dùng static nhưng async
-D) Gửi event qua email
+**B5.** What is Bogard's alternative?
+A) Record events in a collection on the entity and dispatch them right before the transaction commits (hooking into
+`SaveChanges` with EF)
+B) Do not use events
+C) Static, but async
+D) Send events by e-mail
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **A.** 📖 [A better domain events pattern](https://lostechies.com/jimmybogard/2014/05/13/a-better-domain-events-pattern/).
 </details>
 
-**B6.** Bogard nói gì về side effect cần thay đổi entity khác **ngay lập tức**?
-A) Dùng static event
-B) Truyền entity đó vào như tham số
-C) Dùng thread mới
-D) Không bao giờ làm
+**B6.** What does Bogard say about a side effect that must change another entity **immediately**?
+A) Use a static event
+B) Pass that entity in as a parameter
+C) Use a new thread
+D) Never do it
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 [A better domain events pattern](https://lostechies.com/jimmybogard/2014/05/13/a-better-domain-events-pattern/).
 </details>
 
-**B7.** Theo Microsoft, tên class domain event nên thế nào?
-A) Động từ nguyên mẫu (`StartOrder`)
-B) Kết thúc bằng `Command`
-C) Thì quá khứ, ví dụ `OrderStartedDomainEvent`, và class nên bất biến
-D) Danh từ chung (`OrderEvent`)
+**B7.** According to Microsoft, how should a domain event class be named?
+A) A bare verb (`StartOrder`)
+B) Ending in `Command`
+C) In the past tense, for example `OrderStartedDomainEvent`, and the class should be immutable
+D) A generic noun (`OrderEvent`)
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **C.** 📖 [Domain events: design and implementation](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/domain-events-design-implementation) — *Implement domain events*.
 </details>
 
-**B8.** Theo Microsoft, integration event nên phát khi nào?
-A) Trước khi lưu entity
-B) Chỉ khi entity đã được lưu thành công, và luôn bất đồng bộ
-C) Ngay trong constructor
-D) Không bao giờ
+**B8.** According to Microsoft, when should integration events be published?
+A) Before saving the entity
+B) Only once the entity has been saved successfully, and always asynchronously
+C) In the constructor
+D) Never
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** Domain event thì dispatch in-process. 📖 [Domain events: design and implementation](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/domain-events-design-implementation) — *Domain events versus integration events*.
+**B.** Domain events, in contrast, are dispatched in-process. 📖 [Domain events: design and implementation](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/domain-events-design-implementation) — *Domain events versus integration events*.
 </details>
 
-**B9.** Theo Microsoft (deferred approach), dispatch ngay **sau** `SaveChanges` dẫn tới điều gì?
-A) Một transaction duy nhất
-B) Không cần handler
-C) Mất dữ liệu chắc chắn
-D) Nhiều transaction, cần eventual consistency và hành động bù trừ
+**B9.** According to Microsoft (the deferred approach), what does dispatching right **after** `SaveChanges` lead to?
+A) A single transaction
+B) No handlers needed
+C) Certain data loss
+D) Several transactions, requiring eventual consistency and compensating actions
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**D.** Dispatch **trước** `SaveChanges` cho một transaction. 📖 [Domain events: design and implementation](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/domain-events-design-implementation) — *The deferred approach*.
+**D.** Dispatching **before** `SaveChanges` gives one transaction. 📖 [Domain events: design and implementation](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/domain-events-design-implementation) — *The deferred approach*.
 </details>
 
-**B10.** Theo Microsoft, handler của domain event thuộc về đâu?
-A) Application layer — domain model layer không nên chứa handler
-B) Domain model layer
-C) Database
-D) UI
+**B10.** According to Microsoft, where do domain event handlers belong?
+A) The application layer — the domain model layer should not contain handlers
+B) The domain model layer
+C) The database
+D) The UI
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **A.** 📖 [Domain events: design and implementation](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/domain-events-design-implementation).
 </details>
 
-**B11.** Theo Khorikov, cách "dispatch trước khi commit" có vấn đề gì?
-A) Không có vấn đề
-B) Quá nhanh
-C) Hụt khi side effect trải trên nhiều transaction — ví dụ mail đi trước khi đơn được lưu
-D) Không hỗ trợ NHibernate
+**B11.** According to Khorikov, what is wrong with "dispatch before commit"?
+A) Nothing
+B) It is too fast
+C) It falls short when side effects span several transactions — for example the e-mail goes out before the order is saved
+D) It does not support NHibernate
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** Tóm tắt của ông: nên tránh dispatch trước commit. 📖 [Domain events: simple and reliable solution](https://enterprisecraftsmanship.com/posts/domain-events-simple-reliable-solution/).
+**C.** His summary: avoid dispatching before the commit. 📖 [Domain events: simple and reliable solution](https://enterprisecraftsmanship.com/posts/domain-events-simple-reliable-solution/).
 </details>
 
-**B12.** Khorikov mô tả giải pháp "lưu event cùng domain object vào bảng events + background worker" thế nào?
-A) Phức tạp và không đáng tin
-B) Đơn giản và đáng tin cậy, nhưng không dễ làm
-C) Chỉ dùng cho test
-D) Không khả thi
+**B12.** How does Khorikov describe the solution "save the events with the domain object into an events table + a
+background worker"?
+A) Complex and unreliable
+B) Simple and reliable, but not easy to implement
+C) Only for tests
+D) Not feasible
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** Đây là ý tưởng của Outbox (Lab 28). 📖 [Domain events: simple and reliable solution](https://enterprisecraftsmanship.com/posts/domain-events-simple-reliable-solution/).
+**B.** This is the idea behind the Outbox (Lab 28). 📖 [Domain events: simple and reliable solution](https://enterprisecraftsmanship.com/posts/domain-events-simple-reliable-solution/).
 </details>

@@ -1,339 +1,343 @@
-# Lab 09 — Quiz (30 câu)
+# Lab 09 — Quiz (30 questions)
 
-> Làm **sau khi** học xong lab và đọc các link 📚. Mở ở **Markdown preview** để đáp án được ẩn.
-> **Phần A** (18 câu): kiến thức lab · **Phần B** (12 câu): từ các link 📚, mỗi câu ghi nguồn.
-> Thang điểm: **≥ 25/30** đạt · 20–24: đọc lại phần sai · < 20: học lại lab.
+> Take it **after** finishing the lab and reading the 📚 links. Open it in **Markdown preview** so the answers stay hidden.
+> **Part A** (18 questions): lab knowledge · **Part B** (12 questions): from the 📚 links, each with its source.
+> Scoring: **≥ 25/30** pass · 20–24: reread what you missed · < 20: redo the lab.
 
-## Phần A — Kiến thức của lab
+## Part A — Lab knowledge
 
-**A1.** Sai lầm gốc của "Customer god aggregate" là gì?
-A) Dùng sai kiểu dữ liệu
-B) Vẽ ranh giới aggregate theo quan hệ dữ liệu thay vì theo invariant cần nhất quán ngay
-C) Thiếu index
-D) Dùng Guid làm khoá
+**A1.** What is the root mistake behind the "Customer god aggregate"?
+A) Wrong data types
+B) Drawing the aggregate boundary along data relationships instead of the invariants that must be consistent immediately
+C) A missing index
+D) Using a Guid as the key
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 🔍 *Nhầm "có quan hệ" với "cùng aggregate"*.
+**B.** 📖 🔍 *Mistaking "related" for "same aggregate"*.
 </details>
 
-**A2.** Quy tắc nào **không** thuộc 4 quy tắc của Vernon?
-A) Bảo vệ invariant thật trong consistency boundary
-B) Thiết kế aggregate nhỏ
-C) Tham chiếu aggregate khác bằng ID
-D) Mỗi bảng database là một aggregate
+**A2.** Which rule is **not** one of Vernon's 4 rules?
+A) Protect true invariants inside a consistency boundary
+B) Design small aggregates
+C) Reference other aggregates by ID
+D) Each database table is an aggregate
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**D.** Quy tắc thứ tư là dùng eventual consistency ngoài boundary. 📖 🔍 bảng *4 quy tắc*.
+**D.** The fourth rule is to use eventual consistency outside the boundary. 📖 🔍 the *4 rules* table.
 </details>
 
-**A3.** Vì sao Customer "god" gây `DbUpdateConcurrencyException` giờ cao điểm?
-A) Hai thao tác không liên quan (thêm giỏ, thanh toán đơn khác) cùng sửa một aggregate → cùng một version
-B) Database quá tải
-C) Mạng chậm
-D) Thiếu khoá chính
+**A3.** Why does the "god" Customer cause `DbUpdateConcurrencyException` at peak hours?
+A) Two unrelated operations (adding to the cart, paying for another order) change the same aggregate → the same version
+B) The database is overloaded
+C) The network is slow
+D) A missing primary key
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**A.** 📖 🎫; 🔍 *Chi phí đo được*.
+**A.** 📖 🎫; 🔍 *Measured costs*.
 </details>
 
-**A4.** Customer "god" sau 30 đơn đã thanh toán có khoảng bao nhiêu object trong graph?
+**A4.** How many objects are in the "god" Customer's graph after 30 paid orders, roughly?
 A) 4
 B) 12
 C) 343
 D) 30
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** Và tăng mãi theo lịch sử. 📖 🔍 bảng *Chi phí đo được*.
+**C.** And it keeps growing with history. 📖 🔍 the *Measured costs* table.
 </details>
 
-**A5.** Sau khi tách, Order biết khách hàng của nó qua gì?
-A) Property `Customer`
+**A5.** After the split, how does an Order know its customer?
+A) A `Customer` property
 B) `CustomerId`
-C) Tên khách
-D) Không biết gì
+C) The customer's name
+D) It does not know
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 🛠️ *Bước 4*; test `Order_refers_to_its_customer_by_CustomerId`.
+**B.** 📖 🛠️ *Step 4*; test `Order_refers_to_its_customer_by_CustomerId`.
 </details>
 
-**A6.** `Order.CustomerEmail` sau Lab 09 có ý nghĩa gì?
-A) Liên kết sống tới email hiện tại của Customer
-B) Khoá ngoại
-C) Bản sao email lúc checkout — khách đổi email sau đó không làm hoá đơn cũ đổi theo
-D) Không còn dùng
+**A6.** What does `Order.CustomerEmail` mean after Lab 09?
+A) A live link to the Customer's current e-mail
+B) A foreign key
+C) A copy of the e-mail at checkout — if the customer changes it later, the old invoice does not change
+D) It is no longer used
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** 📖 🛠️ *Bước 4*.
+**C.** 📖 🛠️ *Step 4*.
 </details>
 
-**A7.** Vì sao `CartItem` không có giá?
-A) Giá được quyết định lúc checkout (Pricing), không đóng băng trong giỏ
-B) Vì giá là bí mật
-C) Vì Money không serialize được
-D) Quên thêm
+**A7.** Why does a `CartItem` have no price?
+A) The price is decided at checkout (Pricing), not frozen in the cart
+B) The price is a secret
+C) Money cannot be serialised
+D) It was forgotten
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**A.** 📖 🛠️ *Bước 3*; 🧯.
+**A.** 📖 🛠️ *Step 3*; 🧯.
 </details>
 
-**A8.** Luật "khách tối đa 3 đơn chưa thanh toán" được xử lý thế nào trong thiết kế mới?
-A) Giữ trong Customer
-B) Bỏ hẳn
-C) Đưa vào Order
-D) Kiểm tra lúc đặt bằng domain service (Lab 10) + corrective policy (job huỷ đơn quá hạn)
+**A8.** How is the rule "a customer has at most 3 unpaid orders" handled in the new design?
+A) Kept in Customer
+B) Dropped entirely
+C) Moved into Order
+D) Checked when placing the order by a domain service (Lab 10) + a corrective policy (a job cancelling overdue orders)
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**D.** 📖 🛠️ *Bước 2*; canvas *Corrective Policies*; 🎤 câu 3.
+**D.** 📖 🛠️ *Step 2*; canvas *Corrective Policies*; 🎤 question 3.
 </details>
 
-**A9.** "1 transaction chỉ sửa 1 aggregate" — muốn cập nhật nhiều aggregate thì sao?
-A) Gộp tất cả vào một aggregate
-B) Nhiều transaction nối với nhau bằng domain event / process (eventual consistency)
-C) Tắt transaction
-D) Dùng stored procedure
+**A9.** "1 transaction changes only 1 aggregate" — what if several aggregates must be updated?
+A) Merge them all into one aggregate
+B) Several transactions linked by domain events / a process (eventual consistency)
+C) Turn off transactions
+D) Use a stored procedure
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 🔍 *4 quy tắc*.
+**B.** 📖 🔍 *4 rules*.
 </details>
 
-**A10.** Test `Aggregates_reference_each_other_only_by_identity` phát hiện điều gì?
-A) Field của một aggregate root có kiểu (hoặc collection) là aggregate root khác
-B) Aggregate không có Id
-C) Id không phải Guid v7
-D) Aggregate có public setter
+**A10.** What does the test `Aggregates_reference_each_other_only_by_identity` detect?
+A) A field of an aggregate root whose type (or collection type) is another aggregate root
+B) An aggregate without an Id
+C) An Id that is not a v7 Guid
+D) An aggregate with a public setter
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**A.** 📖 🛠️ cuối; 💥.
+**A.** 📖 🛠️ end; 💥.
 </details>
 
-**A11.** Trong Break & Fix, cần tên khách để in hoá đơn thì nên làm gì thay vì thêm `Order.Customer`?
-A) Thêm `Order.Customer` nhưng private
-B) Query riêng ở read side, hoặc chụp dữ liệu cần thiết lúc checkout
-C) Lưu Customer và Order trong một `SaveChanges`
-D) Bỏ tên khách khỏi hoá đơn
+**A11.** In Break & Fix, you need the customer's name to print the invoice. What should you do instead of adding
+`Order.Customer`?
+A) Add `Order.Customer` but private
+B) A separate query on the read side, or snapshot the needed data at checkout
+C) Save Customer and Order in one `SaveChanges`
+D) Remove the customer's name from the invoice
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 💥 bước 4.
+**B.** 📖 💥 step 4.
 </details>
 
-**A12.** Vì sao Cart nên là aggregate riêng?
-A) Vì Cart có nhiều method
-B) Vì Cart dùng Guid
-C) Vì nó thay đổi liên tục khi khách duyệt hàng — không nên chung boundary/version với hồ sơ khách hay đơn hàng
-D) Vì Cart không có invariant
+**A12.** Why should Cart be its own aggregate?
+A) Cart has many methods
+B) Cart uses a Guid
+C) It changes constantly while the customer browses — it should not share a boundary/version with the customer profile or
+the orders
+D) Cart has no invariants
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** 📖 comment trong `Cart.cs`; canvas *Throughput*.
+**C.** 📖 the comment in `Cart.cs`; canvas *Throughput*.
 </details>
 
-**A13.** Hai ô nào của Aggregate Design Canvas thường lộ ra aggregate quá lớn?
-A) Throughput và Size
-B) Name và Description
-C) Handled Commands và Created Events
-D) State Transitions và Name
+**A13.** Which two boxes of the Aggregate Design Canvas usually reveal an aggregate that is too big?
+A) Throughput and Size
+B) Name and Description
+C) Handled Commands and Created Events
+D) State Transitions and Name
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **A.** 📖 🔍 *Aggregate Design Canvas*.
 </details>
 
-**A14.** Quy tắc "aggregate nhỏ" áp dụng máy móc có rủi ro gì?
-A) Chạy chậm hơn
-B) Tách đôi một invariant thật → không còn bảo vệ được nó trong một transaction
-C) Không có rủi ro
-D) Không test được
+**A14.** What is the risk of applying "small aggregates" mechanically?
+A) It runs slower
+B) Splitting a true invariant in two → it can no longer be protected in one transaction
+C) No risk
+D) It cannot be tested
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** Quy tắc 1 (bảo vệ invariant thật) đứng đầu. 📖 🧯 hàng cuối.
+**B.** Rule 1 (protect true invariants) comes first. 📖 🧯 last row.
 </details>
 
-**A15.** Câu hỏi giúp thuyết phục business chấp nhận eventual consistency là gì?
-A) "Có cần database không?"
-B) "Có bao nhiêu người dùng?"
-C) "Dùng cloud nào?"
-D) "Nếu hai việc này lệch nhau vài giây thì sao?"
+**A15.** Which question helps convince the business to accept eventual consistency?
+A) "Do we need a database?"
+B) "How many users are there?"
+C) "Which cloud do we use?"
+D) "What if these two things are a few seconds out of step?"
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**D.** 📖 🎤 câu 4.
+**D.** 📖 🎤 question 4.
 </details>
 
-**A16.** Vì sao ShopFlow chọn tham chiếu bằng ID (Vernon) thay vì object reference?
-A) Boundary rõ, không vô tình sửa aggregate khác, load nhỏ, hợp hướng tách service, kết hợp strongly-typed ID
-B) Vì ID nhanh hơn trong mọi trường hợp
-C) Vì EF Core không hỗ trợ navigation
-D) Vì Khorikov khuyên vậy
+**A16.** Why does ShopFlow reference by ID (Vernon) rather than by object reference?
+A) Clear boundaries, no accidental change to another aggregate, small loads, ready for splitting services, combined with
+strongly-typed IDs
+B) IDs are faster in every case
+C) EF Core does not support navigations
+D) Because Khorikov recommends it
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**A.** 📖 🔍 bảng *Tham chiếu bằng ID hay bằng object?*.
+**A.** 📖 🔍 the *Reference by ID or by object?* table.
 </details>
 
-**A17.** Concurrency theo aggregate: mỗi aggregate có gì để phát hiện xung đột (Lab 18)?
-A) Một khoá toàn cục
-B) Một bảng log
-C) Một version
-D) Một thread riêng
+**A17.** Concurrency per aggregate: what does each aggregate have to detect conflicts (Lab 18)?
+A) A global lock
+B) A log table
+C) A version
+D) Its own thread
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** 📖 🔍 *Chi phí đo được*.
+**C.** 📖 🔍 *Measured costs*.
 </details>
 
-**A18.** Trong solution, file nào trong `Domain/Ordering` dùng namespace `ShopFlow.Domain.Carts`?
+**A18.** In the solution, which file in `Domain/Ordering` uses the `ShopFlow.Domain.Carts` namespace?
 A) `Order.cs`
 B) `OrderLine.cs`
 C) `IOrderRepository.cs`
-D) Không file nào — Order và Cart không biết nhau
+D) None — Order and Cart do not know each other
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **D.** 📖 🔭.
 </details>
 
-## Phần B — Từ các link Đọc thêm
+## Part B — From the 📚 links
 
-**B1.** Aggregate Design Canvas định nghĩa aggregate là gì?
-A) Một bảng database
-B) Một graph object là consistency boundary cho các policy của domain
-C) Một microservice
-D) Một DTO
+**B1.** How does the Aggregate Design Canvas define an aggregate?
+A) A database table
+B) A graph of objects that is a consistency boundary for the domain's policies
+C) A microservice
+D) A DTO
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 [Aggregate Design Canvas](https://github.com/ddd-crew/aggregate-design-canvas) — phần giới thiệu.
+**B.** 📖 [Aggregate Design Canvas](https://github.com/ddd-crew/aggregate-design-canvas) — introduction.
 </details>
 
-**B2.** Ô nào **không** có trong Aggregate Design Canvas?
+**B2.** Which box is **not** on the Aggregate Design Canvas?
 A) Corrective Policies
 B) Throughput
 C) Database Schema
 D) Enforced Invariants
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** Các ô: Name, Description, State Transitions, Enforced Invariants, Corrective Policies, Handled Commands, Created Events, Throughput, Size. 📖 [Aggregate Design Canvas](https://github.com/ddd-crew/aggregate-design-canvas).
+**C.** The boxes: Name, Description, State Transitions, Enforced Invariants, Corrective Policies, Handled Commands, Created
+Events, Throughput, Size. 📖 [Aggregate Design Canvas](https://github.com/ddd-crew/aggregate-design-canvas).
 </details>
 
-**B3.** Theo canvas, có **nhiều** corrective policy có thể là dấu hiệu gì?
-A) Nhiều logic nghiệp vụ đã bị đẩy ra ngoài aggregate
-B) Aggregate hoàn hảo
-C) Cần thêm database
-D) Cần thêm UI
+**B3.** According to the canvas, what can **many** corrective policies be a sign of?
+A) A lot of business logic has been pushed out of the aggregate
+B) A perfect aggregate
+C) The need for another database
+D) The need for more UI
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **A.** 📖 [Aggregate Design Canvas](https://github.com/ddd-crew/aggregate-design-canvas) — *Enforced Invariants & Corrective Policies*.
 </details>
 
-**B4.** Theo canvas, ô *Size* đo bằng gì?
-A) Số cột trong bảng
-B) Số byte của class
-C) Số method
-D) Số event trên một instance aggregate (snapshot có thể giúp khi lớn)
+**B4.** According to the canvas, what does the *Size* box measure?
+A) The number of table columns
+B) The class's size in bytes
+C) The number of methods
+D) The number of events per aggregate instance (snapshots can help when it grows)
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **D.** 📖 [Aggregate Design Canvas](https://github.com/ddd-crew/aggregate-design-canvas) — *9. Size*.
 </details>
 
-**B5.** Theo canvas, quá nhiều state transition có thể nghĩa là gì?
-A) Ranh giới process bị mô hình hoá sai
-B) Aggregate tốt
-C) Cần thêm enum
-D) Cần event sourcing
+**B5.** According to the canvas, what can too many state transitions mean?
+A) The process boundaries are modelled wrongly
+B) A good aggregate
+C) More enums are needed
+D) Event sourcing is needed
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**A.** Ngược lại, chuyển tiếp quá đơn giản có thể là aggregate anaemic. 📖 [Aggregate Design Canvas](https://github.com/ddd-crew/aggregate-design-canvas) — *3. State Transitions*.
+**A.** Conversely, overly simple transitions may mean an anaemic aggregate. 📖 [Aggregate Design Canvas](https://github.com/ddd-crew/aggregate-design-canvas) — *3. State Transitions*.
 </details>
 
-**B6.** Khorikov (*reference or Id?*) khuyên mặc định nên làm gì?
-A) Luôn dùng Id
-B) Ưu tiên tham chiếu trực tiếp tới aggregate, dựa trên phép thử Persistence Ignorance
-C) Dùng tên làm khoá
-D) Dùng string
+**B6.** What does Khorikov (*reference or Id?*) recommend by default?
+A) Always use the Id
+B) Prefer a direct reference to the aggregate, based on the Persistence Ignorance test
+C) Use the name as the key
+D) Use a string
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 [Link to an aggregate: reference or Id?](https://enterprisecraftsmanship.com/posts/link-to-an-aggregate-reference-or-id/).
 </details>
 
-**B7.** Khorikov gọi Id là gì trong bài viết?
-A) Một Value Object hoàn hảo
-B) Một khái niệm nghiệp vụ
-C) Một leaking abstraction
-D) Một Entity
+**B7.** What does Khorikov call the Id in that article?
+A) A perfect Value Object
+B) A business concept
+C) A leaking abstraction
+D) An Entity
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** Ông khuyên so sánh entity bằng `Equals`/`==` thay vì so `Id`. 📖 [Link to an aggregate: reference or Id?](https://enterprisecraftsmanship.com/posts/link-to-an-aggregate-reference-or-id/).
+**C.** He advises comparing entities with `Equals`/`==` instead of comparing `Id`s. 📖 [Link to an aggregate: reference or Id?](https://enterprisecraftsmanship.com/posts/link-to-an-aggregate-reference-or-id/).
 </details>
 
-**B8.** Theo phần Update của Khorikov, ở đâu thì Id là lựa chọn duy nhất?
-A) Trong value object
-B) Trong UI
-C) Trong unit test
-D) Trong repository và application service
+**B8.** According to Khorikov's Update section, where is the Id the only option?
+A) In value objects
+B) In the UI
+C) In unit tests
+D) In repositories and application services
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **D.** 📖 [Link to an aggregate: reference or Id?](https://enterprisecraftsmanship.com/posts/link-to-an-aggregate-reference-or-id/) — Update.
 </details>
 
-**B9.** Khorikov dẫn cách tiếp cận nào của Vernon như một lựa chọn tốt khi dùng Id?
-A) Strongly-typed Id như `CustomerId`
-B) Dùng `int`
-C) Dùng string
-D) Dùng tên khách
+**B9.** Which approach of Vernon's does Khorikov cite as a good choice when using Ids?
+A) Strongly-typed Ids such as `CustomerId`
+B) Use `int`
+C) Use a string
+D) Use the customer's name
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **A.** 📖 [Link to an aggregate: reference or Id?](https://enterprisecraftsmanship.com/posts/link-to-an-aggregate-reference-or-id/) — *A relationship between aggregates*.
 </details>
 
-**B10.** Theo trang giới thiệu, các quy tắc trong *Effective Aggregate Design* được mô tả là gì?
-A) Luật bắt buộc của ngôn ngữ C#
-B) "Rules of thumb" thể hiện quan điểm đồng thuận của các chuyên gia DDD
-C) Tiêu chuẩn ISO
-D) Quy định của Microsoft
+**B10.** According to its introduction page, how are the rules in *Effective Aggregate Design* described?
+A) Mandatory rules of the C# language
+B) "Rules of thumb" reflecting the consensus view of DDD experts
+C) ISO standards
+D) Microsoft regulations
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 [Effective Aggregate Design — Vernon](https://www.dddcommunity.org/library/vernon_2011/).
 </details>
 
-**B11.** Theo Azure *Tactical DDD*, các aggregate nên tham chiếu nhau thế nào?
-A) Chỉ bằng identity
-B) Bằng object reference
-C) Bằng khoá ngoại có cascade delete
-D) Bằng tên
+**B11.** According to Azure *Tactical DDD*, how should aggregates reference each other?
+A) Only by identity
+B) By object reference
+C) By foreign keys with cascade delete
+D) By name
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **A.** 📖 [Using tactical DDD to design microservices](https://learn.microsoft.com/en-us/azure/architecture/microservices/model/tactical-ddd) — *Aggregates*.
 </details>
 
-**B12.** Theo Azure *Tactical DDD*, nhất quán giữa các aggregate đạt được bằng gì?
-A) Distributed transaction
-B) Gộp aggregate
-C) Eventual consistency thông qua domain event
-D) Khoá bảng
+**B12.** According to Azure *Tactical DDD*, how is consistency between aggregates achieved?
+A) Distributed transactions
+B) Merging aggregates
+C) Eventual consistency through domain events
+D) Table locks
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **C.** 📖 [Using tactical DDD to design microservices](https://learn.microsoft.com/en-us/azure/architecture/microservices/model/tactical-ddd) — *Aggregates*.
 </details>

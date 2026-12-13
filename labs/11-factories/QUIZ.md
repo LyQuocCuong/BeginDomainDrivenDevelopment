@@ -1,339 +1,339 @@
-# Lab 11 — Quiz (30 câu)
+# Lab 11 — Quiz (30 questions)
 
-> Làm **sau khi** học xong lab và đọc các link 📚. Mở ở **Markdown preview** để đáp án được ẩn.
-> **Phần A** (18 câu): kiến thức lab · **Phần B** (12 câu): từ các link 📚, mỗi câu ghi nguồn.
-> Thang điểm: **≥ 25/30** đạt · 20–24: đọc lại phần sai · < 20: học lại lab.
+> Take it **after** finishing the lab and reading the 📚 links. Open it in **Markdown preview** so the answers stay hidden.
+> **Part A** (18 questions): lab knowledge · **Part B** (12 questions): from the 📚 links, each with its source.
+> Scoring: **≥ 25/30** pass · 20–24: reread what you missed · < 20: redo the lab.
 
-## Phần A — Kiến thức của lab
+## Part A — Lab knowledge
 
-**A1.** Factory trong DDD có mục đích chính là gì?
-A) Tăng tốc độ tạo object
-B) Đóng gói logic tạo phức tạp, trả về aggregate hợp lệ ngay khi tạo, đặt tên theo UL
-C) Thay thế repository
-D) Tạo bảng database
+**A1.** What is the main purpose of a Factory in DDD?
+A) Create objects faster
+B) Encapsulate complex creation logic, return an aggregate that is valid from the start, named after the UL
+C) Replace the repository
+D) Create database tables
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 🔍 *Tạo aggregate là nghiệp vụ*.
+**B.** 📖 🔍 *Creating an aggregate is business logic*.
 </details>
 
-**A2.** Lỗ hổng bảo mật trong ticket SF-1107 là gì?
-A) Mật khẩu lưu dạng text
-B) Thiếu HTTPS
-C) API checkout nhận giá do client gửi lên
+**A2.** What was the security hole in ticket SF-1107?
+A) Passwords stored as plain text
+B) No HTTPS
+C) The checkout API accepted prices sent by the client
 D) SQL injection
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** 📖 🎫; 🎤 câu 5.
+**C.** 📖 🎫; 🎤 question 5.
 </details>
 
-**A3.** `Cart.Checkout(...)` thuộc dạng factory nào?
-A) Factory method trên một aggregate để tạo aggregate khác
+**A3.** What kind of factory is `Cart.Checkout(...)`?
+A) A factory method on one aggregate that creates another aggregate
 B) Abstract Factory
 C) Reconstitution
 D) Singleton
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**A.** 📖 🔍 bảng *Dạng factory*.
+**A.** 📖 🔍 the *Factory forms* table.
 </details>
 
-**A4.** Vì sao `Cart.Checkout` không xoá giỏ hàng?
-A) Vì quên
-B) Vì Cart không có method Clear
-C) Vì xoá giỏ chậm
-D) Xoá giỏ là sửa aggregate thứ hai trong cùng transaction; Lab 12 xoá khi nhận event `OrderPlaced`
+**A4.** Why doesn't `Cart.Checkout` empty the cart?
+A) It was forgotten
+B) Cart has no Clear method
+C) Emptying the cart is slow
+D) Emptying the cart changes a second aggregate in the same transaction; Lab 12 empties it on the `OrderPlaced` event
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **D.** 📖 🔍 *Cart.Checkout*; test `Checking_out_does_not_empty_the_cart_in_the_same_transaction`.
 </details>
 
-**A5.** Giỏ 21 sản phẩm checkout thì sao?
-A) Ném `DomainException` — factory gọi `Order.AddLine` nên invariant tối đa 20 dòng của Order vẫn được kiểm
-B) Tạo đơn 21 dòng
-C) Tạo hai đơn
-D) Bỏ qua sản phẩm thứ 21
+**A5.** What happens when a cart with 21 products checks out?
+A) Throws `DomainException` — the factory calls `Order.AddLine`, so the Order's 20-line invariant is still checked
+B) An order with 21 lines is created
+C) Two orders are created
+D) The 21st product is skipped
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **A.** 📖 🔍 *Cart.Checkout*; 🔭.
 </details>
 
-**A6.** `Customer.Reconstitute` khác `Customer.Register` thế nào?
-A) Giống hệt nhau
-B) `Reconstitute` sinh Id mới
-C) `Reconstitute` dựng lại khách đã tồn tại với Id đã lưu, không áp luật tạo mới
-D) `Register` dùng cho database
+**A6.** How does `Customer.Reconstitute` differ from `Customer.Register`?
+A) They are identical
+B) `Reconstitute` generates a new Id
+C) `Reconstitute` rebuilds an existing customer with its stored Id, without applying the rules for new ones
+D) `Register` is for the database
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** 📖 🔍 *Tạo mới vs dựng lại*.
+**C.** 📖 🔍 *Creating vs reconstituting*.
 </details>
 
-**A7.** Sản phẩm không còn trong bảng giá khi checkout thì sao?
-A) Lấy giá 0
-B) `PriceList.PriceOf` ném `DomainException` "no longer sold" và checkout dừng
-C) Lấy giá cũ trong giỏ
-D) Bỏ qua sản phẩm
+**A7.** What happens when a product is no longer in the price list at checkout?
+A) It gets a price of 0
+B) `PriceList.PriceOf` throws a "no longer sold" `DomainException` and the checkout stops
+C) The old price in the cart is used
+D) The product is skipped
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 🛠️ *Bước 1*; test `A_product_that_is_no_longer_sold_stops_the_checkout`.
+**B.** 📖 🛠️ *Step 1*; test `A_product_that_is_no_longer_sold_stops_the_checkout`.
 </details>
 
-**A8.** Vì sao `CartItem` (Lab 09) không có giá và giá được lấy lúc checkout?
-A) Để giá đúng thời điểm mua và không tin giá cũ/giá từ client
-B) Để tiết kiệm bộ nhớ
-C) Vì Money không lưu được
-D) Vì yêu cầu của EF Core
+**A8.** Why does `CartItem` (Lab 09) have no price, with the price fetched at checkout?
+A) So the price is correct at the moment of purchase and no stale or client-supplied price is trusted
+B) To save memory
+C) Money cannot be stored
+D) EF Core requires it
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **A.** Test `Checkout_prices_the_order_from_the_catalog_not_from_the_client`. 📖 🔭.
 </details>
 
-**A9.** `OrderBuilder` khác việc gán field bằng reflection thế nào?
-A) Nhanh hơn
-B) Không khác
-C) Builder đi qua method domain thật nên không thể dựng order mà domain từ chối
-D) Builder dùng database
+**A9.** How does `OrderBuilder` differ from setting fields through reflection?
+A) It is faster
+B) No difference
+C) The builder goes through the real domain methods, so it cannot build an order the domain would refuse
+D) The builder uses the database
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** 📖 🔍 *Builder cho test*; test `The_builder_cannot_build_what_the_domain_refuses`.
+**C.** 📖 🔍 *A builder for tests*; test `The_builder_cannot_build_what_the_domain_refuses`.
 </details>
 
-**A10.** Test `An_aggregate_has_no_public_constructor` quét những aggregate nào?
-A) Chỉ Order
+**A10.** Which aggregates does the test `An_aggregate_has_no_public_constructor` scan?
+A) Only Order
 B) Order, Cart, Customer
-C) Mọi class trong Domain
-D) Chỉ value object
+C) Every class in the Domain
+D) Only value objects
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 🛠️ *Bước 2*.
+**B.** 📖 🛠️ *Step 2*.
 </details>
 
-**A11.** Trong Break & Fix, `public Order()` + `Status { get; set; }` cho phép tạo ra thứ gì?
-A) Đơn hợp lệ
-B) Không tạo được gì
-C) Đơn Draft
-D) Đơn "đã thanh toán" không có dòng hàng, không có khách
+**A11.** In Break & Fix, what do `public Order()` + `Status { get; set; }` allow you to create?
+A) A valid order
+B) Nothing
+C) A Draft order
+D) A "paid" order with no lines and no customer
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**D.** 📖 💥 bước 3.
+**D.** 📖 💥 step 3.
 </details>
 
-**A12.** Vì sao `Cart.Checkout` nhận `PriceList` thay vì tự gọi `ICatalogPrices`?
-A) Giữ factory pure: application lấy giá qua port (I/O ở rìa) rồi truyền vào
-B) Vì interface không dùng được trong Domain
-C) Vì PriceList nhanh hơn
-D) Vì Cart không có constructor
+**A12.** Why does `Cart.Checkout` take a `PriceList` instead of calling `ICatalogPrices` itself?
+A) To keep the factory pure: the application fetches prices through the port (I/O at the edge) and passes them in
+B) Interfaces cannot be used in the Domain
+C) PriceList is faster
+D) Cart has no constructor
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **A.** 📖 🔍 *Cart.Checkout*.
 </details>
 
-**A13.** Khi nào nên tách một Factory class riêng thay vì static factory method?
-A) Luôn luôn
-B) Không bao giờ
-C) Khi cần nhiều nguồn dữ liệu và logic tạo dài, làm aggregate phình
-D) Khi dùng record
+**A13.** When should you extract a separate Factory class instead of a static factory method?
+A) Always
+B) Never
+C) When creation needs several data sources and long logic that would bloat the aggregate
+D) When using records
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** 📖 🔍 bảng *Dạng factory*; 🧯.
+**C.** 📖 🔍 the *Factory forms* table; 🧯.
 </details>
 
-**A14.** Tại sao `Reconstitute` không nên gửi mail chào mừng?
-A) Vì mail chậm
-B) Vì khách đó đã tồn tại — dựng lại từ storage không phải sự kiện "đăng ký mới"
-C) Vì không có SMTP
-D) Vì Reconstitute là private
+**A14.** Why shouldn't `Reconstitute` send a welcome e-mail?
+A) E-mail is slow
+B) That customer already exists — rebuilding from storage is not a "new registration" event
+C) There is no SMTP
+D) Reconstitute is private
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 🧯.
 </details>
 
-**A15.** `PlaceOrderCommand` (nhận `UnitPrice`) còn được dùng cho mục đích nào trong lab?
-A) Back-office tạo đơn thủ công; storefront dùng `CheckoutCartCommand`
-B) Storefront
-C) Mobile app
-D) Không dùng nữa
+**A15.** What is `PlaceOrderCommand` (which takes a `UnitPrice`) still used for in the lab?
+A) The back office creating orders by hand; the storefront uses `CheckoutCartCommand`
+B) The storefront
+C) The mobile app
+D) Nothing any more
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**A.** 📖 🛠️ *Bước 4*.
+**A.** 📖 🛠️ *Step 4*.
 </details>
 
-**A16.** "Constructor 12 tham số" dễ gây lỗi gì?
-A) Không biên dịch được
-B) Chạy chậm
-C) Tốn bộ nhớ
-D) Truyền nhầm thứ tự các tham số cùng kiểu (ví dụ `discount` với `shipping`)
+**A16.** What error does a "12-parameter constructor" invite?
+A) It does not compile
+B) It is slow
+C) It uses too much memory
+D) Passing parameters of the same type in the wrong order (for example `discount` and `shipping`)
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **D.** 📖 🎫.
 </details>
 
-**A17.** EF Core dựng lại entity đã lưu (reconstitution) có cần constructor public không?
-A) Không — EF Core dùng được constructor private (Lab 16)
-B) Có, bắt buộc
-C) Chỉ với SQLite
-D) Chỉ khi dùng record
+**A17.** Does EF Core need a public constructor to rebuild a stored entity (reconstitution)?
+A) No — EF Core can use a private constructor (Lab 16)
+B) Yes, mandatory
+C) Only with SQLite
+D) Only with records
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**A.** 📖 🔍 bảng *Dạng factory*; 🧯.
+**A.** 📖 🔍 the *Factory forms* table; 🧯.
 </details>
 
-**A18.** `OrderBuilder.AnOrder().Paid().Build()` không khai báo dòng nào. Kết quả?
-A) Ném exception vì không có dòng
-B) Đơn Paid với một dòng mặc định hợp lệ
-C) Đơn Draft
+**A18.** `OrderBuilder.AnOrder().Paid().Build()` declares no lines. What is the result?
+A) It throws because there are no lines
+B) A Paid order with one valid default line
+C) A Draft order
 D) `null`
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** Mặc định hợp lý. 📖 test `The_builder_only_states_what_matters_the_rest_has_sensible_defaults`.
+**B.** Sensible defaults. 📖 test `The_builder_only_states_what_matters_the_rest_has_sensible_defaults`.
 </details>
 
-## Phần B — Từ các link Đọc thêm
+## Part B — From the 📚 links
 
-**B1.** Factory Method còn được gọi là gì (refactoring.guru)?
+**B1.** What else is Factory Method called (refactoring.guru)?
 A) Virtual Constructor
 B) Static Builder
 C) Object Pool
 D) Service Locator
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **A.** 📖 [Factory Method](https://refactoring.guru/design-patterns/factory-method).
 </details>
 
-**B2.** Ví dụ "vấn đề" của Factory Method trên refactoring.guru là gì?
-A) Ứng dụng ngân hàng
-B) Ứng dụng logistics gắn chặt với `Truck`, muốn thêm `Ship`
-C) Trò chơi điện tử
-D) Ứng dụng chat
+**B2.** What is the "problem" example for Factory Method on refactoring.guru?
+A) A banking app
+B) A logistics app tightly coupled to `Truck`, which wants to add `Ship`
+C) A video game
+D) A chat app
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 [Factory Method](https://refactoring.guru/design-patterns/factory-method) — *Problem*.
 </details>
 
-**B3.** Theo refactoring.guru, factory method có thể trả về object có sẵn không?
-A) Không bao giờ
-B) Chỉ trả null
-C) Có — ví dụ từ cache hoặc object pool
-D) Chỉ khi dùng Singleton
+**B3.** According to refactoring.guru, can a factory method return an existing object?
+A) Never
+B) It only returns null
+C) Yes — for example from a cache or an object pool
+D) Only with a Singleton
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** Tạo product không phải trách nhiệm chính của creator. 📖 [Factory Method](https://refactoring.guru/design-patterns/factory-method) — *Structure*.
+**C.** Creating products is not the creator's main responsibility. 📖 [Factory Method](https://refactoring.guru/design-patterns/factory-method) — *Structure*.
 </details>
 
-**B4.** Nhược điểm được nêu của Factory Method là gì?
-A) Không tuân theo Open/Closed
-B) Gây coupling chặt
-C) Không test được
-D) Code có thể phức tạp hơn vì cần nhiều subclass mới
+**B4.** Which drawback of Factory Method is listed?
+A) It does not follow Open/Closed
+B) It causes tight coupling
+C) It cannot be tested
+D) The code may become more complicated because many new subclasses are needed
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**D.** Ưu điểm: tránh coupling chặt, SRP, OCP. 📖 [Factory Method](https://refactoring.guru/design-patterns/factory-method) — *Pros and Cons*.
+**D.** Pros: avoids tight coupling, SRP, OCP. 📖 [Factory Method](https://refactoring.guru/design-patterns/factory-method) — *Pros and Cons*.
 </details>
 
-**B5.** Theo refactoring.guru, Factory Method là trường hợp đặc biệt của pattern nào?
+**B5.** According to refactoring.guru, Factory Method is a specialisation of which pattern?
 A) Template Method
 B) Observer
 C) Strategy
 D) Decorator
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **A.** 📖 [Factory Method](https://refactoring.guru/design-patterns/factory-method) — *Relations with Other Patterns*.
 </details>
 
-**B6.** Factory Method phù hợp khi nào (refactoring.guru)?
-A) Khi chỉ có một kiểu object duy nhất mãi mãi
-B) Khi không biết trước chính xác kiểu object cần tạo, hoặc muốn tái sử dụng object thay vì tạo lại
-C) Khi không có kế thừa
-D) Khi dùng database
+**B6.** When does Factory Method fit (refactoring.guru)?
+A) When there is only one object type forever
+B) When you do not know beforehand the exact types to create, or you want to reuse objects instead of rebuilding them
+C) When there is no inheritance
+D) When using a database
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 [Factory Method](https://refactoring.guru/design-patterns/factory-method) — *Applicability*.
 </details>
 
-**B7.** Intent của Builder là gì?
-A) Đảm bảo chỉ có một instance
-B) Sao chép object
-C) Xây dựng object phức tạp từng bước
-D) Theo dõi thay đổi
+**B7.** What is Builder's intent?
+A) Ensure there is only one instance
+B) Copy objects
+C) Construct complex objects step by step
+D) Track changes
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** Cùng code xây dựng có thể tạo nhiều biểu diễn khác nhau. 📖 [Builder](https://refactoring.guru/design-patterns/builder) — *Intent*.
+**C.** The same construction code can produce different representations. 📖 [Builder](https://refactoring.guru/design-patterns/builder) — *Intent*.
 </details>
 
-**B8.** Builder giải quyết vấn đề constructor nào?
-A) Telescoping constructor — constructor khổng lồ nhiều tham số, đa số không dùng
-B) Private constructor
-C) Static constructor
-D) Copy constructor
+**B8.** Which constructor problem does Builder solve?
+A) The telescoping constructor — a huge constructor with many parameters, most of them unused
+B) Private constructors
+C) Static constructors
+D) Copy constructors
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **A.** 📖 [Builder](https://refactoring.guru/design-patterns/builder) — *Problem*; *Applicability*.
 </details>
 
-**B9.** Vai trò của Director trong Builder là gì, và nó có bắt buộc không?
-A) Lưu product vào database; bắt buộc
-B) Tạo builder; bắt buộc
-C) Thay thế builder; bắt buộc
-D) Định nghĩa thứ tự các bước xây dựng; không bắt buộc
+**B9.** What is the Director's role in Builder, and is it mandatory?
+A) Saves the product to the database; mandatory
+B) Creates the builder; mandatory
+C) Replaces the builder; mandatory
+D) Defines the order of the construction steps; optional
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **D.** 📖 [Builder](https://refactoring.guru/design-patterns/builder) — *Director*.
 </details>
 
-**B10.** Trong Builder, vì sao product thường được lấy từ builder chứ không từ director?
-A) Vì director không tồn tại
-B) Vì các concrete builder có thể tạo product không có interface chung
-C) Vì builder nhanh hơn
-D) Vì director là static
+**B10.** In Builder, why is the product usually retrieved from the builder rather than the director?
+A) The director does not exist
+B) Concrete builders may produce products that share no common interface
+C) The builder is faster
+D) The director is static
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 [Builder](https://refactoring.guru/design-patterns/builder) — *Structure*.
 </details>
 
-**B11.** Builder có cho object khác truy cập product khi đang xây dựng không?
-A) Có, luôn luôn
-B) Chỉ director được
-C) Không
-D) Chỉ khi product là record
+**B11.** Does Builder let other objects access the product while it is being built?
+A) Yes, always
+B) Only the director
+C) No
+D) Only when the product is a record
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **C.** 📖 [Builder](https://refactoring.guru/design-patterns/builder) — *Solution*.
 </details>
 
-**B12.** Khác biệt giữa Abstract Factory và Builder theo refactoring.guru?
-A) Abstract Factory trả product ngay; Builder cho chạy thêm các bước trước khi lấy product
-B) Hai pattern giống hệt nhau
-C) Builder trả product ngay; Abstract Factory cho chạy thêm bước
-D) Abstract Factory chỉ dùng cho test
+**B12.** According to refactoring.guru, how does Abstract Factory differ from Builder?
+A) Abstract Factory returns the product immediately; Builder lets you run extra steps before fetching the product
+B) They are identical
+C) Builder returns the product immediately; Abstract Factory lets you run extra steps
+D) Abstract Factory is only for tests
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **A.** 📖 [Builder](https://refactoring.guru/design-patterns/builder) — *Relations with Other Patterns*.
 </details>

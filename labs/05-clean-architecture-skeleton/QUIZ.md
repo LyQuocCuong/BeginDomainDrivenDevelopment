@@ -1,339 +1,346 @@
-# Lab 05 — Quiz (30 câu)
+# Lab 05 — Quiz (30 questions)
 
-> Làm **sau khi** học xong lab và đọc các link 📚. Mở ở **Markdown preview** để đáp án được ẩn.
-> **Phần A** (18 câu): kiến thức lab · **Phần B** (12 câu): từ các link 📚, mỗi câu ghi nguồn.
-> Thang điểm: **≥ 25/30** đạt · 20–24: đọc lại phần sai · < 20: học lại lab.
+> Take it **after** finishing the lab and reading the 📚 links. Open it in **Markdown preview** so the answers stay hidden.
+> **Part A** (18 questions): lab knowledge · **Part B** (12 questions): from the 📚 links, each with its source.
+> Scoring: **≥ 25/30** pass · 20–24: reread what you missed · < 20: redo the lab.
 
-## Phần A — Kiến thức của lab
+## Part A — Lab knowledge
 
-**A1.** Dependency Rule của Clean Architecture nói gì?
-A) Phụ thuộc trong source code chỉ được hướng vào trong; vòng trong không biết gì về vòng ngoài
-B) Mỗi layer chỉ được gọi layer ngay dưới nó
-C) Database là trung tâm của hệ thống
-D) UI phải được viết trước
+**A1.** What does Clean Architecture's Dependency Rule say?
+A) Source code dependencies may only point inwards; an inner circle knows nothing about the outer ones
+B) Each layer may only call the layer directly below it
+C) The database is the centre of the system
+D) The UI must be written first
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **A.** 📖 🔍 *Clean Architecture (Robert C. Martin, 2012)*.
 </details>
 
-**A2.** Trong ShopFlow, project nào **không được tham chiếu** bất kỳ project hay package nào?
+**A2.** In ShopFlow, which project **must not reference** any other project or package?
 A) ShopFlow.Api
 B) ShopFlow.Infrastructure
 C) ShopFlow.Domain
 D) ShopFlow.Application
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** Domain là lõi thuần C#. Test `Domain_project_references_no_other_ShopFlow_project`. 📖 🔍 bảng các vòng; 🔭.
+**C.** The Domain is a plain C# core. Test `Domain_project_references_no_other_ShopFlow_project`. 📖 🔍 the circles table;
+🔭.
 </details>
 
-**A3.** Vì sao `IOrderRepository` được đặt ở Domain chứ không ở Infrastructure?
-A) Vì Infrastructure không được chứa interface
-B) Vì bên cần nó là lõi; đặt ở Infrastructure thì lõi phải tham chiếu ra ngoài, phá Dependency Rule
-C) Vì interface chạy nhanh hơn trong Domain
-D) Vì EF Core yêu cầu
+**A3.** Why is `IOrderRepository` placed in the Domain rather than in Infrastructure?
+A) Infrastructure may not contain interfaces
+B) The side that needs it is the core; putting it in Infrastructure would make the core reference outwards, breaking the
+Dependency Rule
+C) Interfaces run faster in the Domain
+D) EF Core requires it
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** Dependency Inversion: lõi định nghĩa port, ngoài implement adapter. 📖 🔍 *Port & Adapter*; 🎤 câu 2.
+**B.** Dependency Inversion: the core defines the port, the outside implements the adapter. 📖 🔍 *Port & Adapter*; 🎤
+question 2.
 </details>
 
-**A4.** "Composition root" của ShopFlow nằm ở đâu?
+**A4.** Where is ShopFlow's "composition root"?
 A) `Order.cs`
 B) `PlaceOrderHandler`
 C) `InMemoryOrderRepository`
-D) `Program.cs` của ShopFlow.Api
+D) `Program.cs` of ShopFlow.Api
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**D.** Nơi duy nhất nối port với adapter qua DI. 📖 🔍 *Composition root*.
+**D.** The one place that wires ports to adapters through DI. 📖 🔍 *Composition root*.
 </details>
 
-**A5.** Application layer (`PlaceOrderHandler`) nên làm gì?
-A) Chứa mọi luật nghiệp vụ của đơn hàng
-B) Gọi thẳng `DbContext`
-C) Trả entity `Order` ra JSON
-D) Điều phối use case: tạo/lấy aggregate, gọi method nghiệp vụ, lưu qua port — không chứa luật
+**A5.** What should the Application layer (`PlaceOrderHandler`) do?
+A) Hold every business rule of the order
+B) Call `DbContext` directly
+C) Return the `Order` entity as JSON
+D) Orchestrate the use case: create/load the aggregate, call the business method, save through a port — no rules
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**D.** Luật nằm trong `Order`; handler mỏng. 📖 🛠️ *Bước 3*; 🧯 "Handler chứa if nghiệp vụ".
+**D.** The rules live in `Order`; the handler is thin. 📖 🛠️ *Step 3*; 🧯 "The handler contains business ifs".
 </details>
 
-**A6.** Trong Break & Fix, thêm EF Core và `[Index]` vào `Order` làm test nào đỏ?
+**A6.** In Break & Fix, adding EF Core and `[Index]` to `Order` turns which test red?
 A) `Domain_does_not_depend_on_frameworks`
 B) `Infrastructure_does_not_depend_on_api`
-C) Không test nào
-D) Test của Application
+C) No test
+D) The Application tests
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**A.** Fix: cấu hình index ở Infrastructure (Lab 16). 📖 💥.
+**A.** Fix: configure the index in Infrastructure (Lab 16). 📖 💥.
 </details>
 
-**A7.** Vì sao chỉ thêm `using Microsoft.EntityFrameworkCore;` (không dùng kiểu nào) thì test kiến trúc không bắt được?
-A) Vì NetArchTest bị lỗi
-B) Vì `using` luôn bị cấm bởi compiler
-C) Vì NetArchTest đọc IL đã biên dịch, và `using` thừa không để lại dấu vết trong IL
-D) Vì Domain không có file nào
+**A7.** Why does adding only `using Microsoft.EntityFrameworkCore;` (without using any type) not get caught by the
+architecture test?
+A) NetArchTest has a bug
+B) The compiler always forbids `using`
+C) NetArchTest reads the compiled IL, and an unused `using` leaves no trace in IL
+D) The Domain has no files
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** 📖 💥 ghi chú cuối.
+**C.** 📖 💥 the closing note.
 </details>
 
-**A8.** Api tham chiếu Infrastructure có vi phạm Clean Architecture không?
-A) Có, luôn luôn
-B) Không, nếu chỉ để đăng ký DI ở composition root và endpoint không dùng trực tiếp kiểu của Infrastructure
-C) Có, Api chỉ được tham chiếu Domain
-D) Không, Api được phép gọi thẳng repository implementation
+**A8.** Does Api referencing Infrastructure violate Clean Architecture?
+A) Yes, always
+B) No, as long as it is only for DI registration in the composition root and the endpoints do not use Infrastructure types
+directly
+C) Yes, Api may only reference the Domain
+D) No, Api may call the repository implementation directly
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 🔍 *Composition root*; 🎤 câu 4.
+**B.** 📖 🔍 *Composition root*; 🎤 question 4.
 </details>
 
-**A9.** So với N-Layer truyền thống (UI → BLL → DAL), Clean Architecture khác ở điểm cốt lõi nào?
-A) Mọi phụ thuộc hướng vào Domain; data access là adapter cắm vào port
-B) Có nhiều project hơn
-C) Không dùng database
-D) BLL phụ thuộc DAL
+**A9.** Compared with traditional N-Layer (UI → BLL → DAL), what is the core difference of Clean Architecture?
+A) Every dependency points towards the Domain; data access is an adapter plugged into a port
+B) It has more projects
+C) It uses no database
+D) The BLL depends on the DAL
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**A.** Ở N-Layer, BLL phụ thuộc DAL. 📖 🔍 bảng *Clean Architecture vs N-Layer*.
+**A.** In N-Layer, the BLL depends on the DAL. 📖 🔍 the *Clean Architecture vs N-Layer* table.
 </details>
 
-**A10.** `GetOrderHandler` trả về `OrderDto` thay vì `Order` vì sao?
-A) Vì `Order` không serialize được
-B) Để không lộ model domain ra ngoài và không khoá cấu trúc nội bộ của nó
-C) Vì DTO nhanh hơn
-D) Vì Minimal API không hỗ trợ class
+**A10.** Why does `GetOrderHandler` return `OrderDto` instead of `Order`?
+A) `Order` cannot be serialised
+B) So the domain model is not exposed and its internal structure is not locked in
+C) DTOs are faster
+D) Minimal APIs do not support classes
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 🛠️ *Bước 3*; 🧯 "Trả entity Order thẳng ra JSON".
+**B.** 📖 🛠️ *Step 3*; 🧯 "Returning the Order entity straight as JSON".
 </details>
 
-**A11.** Lợi ích rõ nhất của Domain thuần khi viết test là gì?
-A) Không cần viết test
-B) Test chạy được trên mọi hệ điều hành
-C) Có thể bỏ qua Application
-D) Test luật nghiệp vụ không cần web server, database hay DI — chạy cực nhanh
+**A11.** What is the clearest benefit of a pure Domain when writing tests?
+A) No tests are needed
+B) Tests run on every operating system
+C) The Application layer can be skipped
+D) Business rules can be tested without a web server, database or DI — very fast
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **D.** 📖 🔭; `OrderTests`.
 </details>
 
-**A12.** Lab 16 đổi từ in-memory sang EF Core + PostgreSQL. Layer nào phải sửa?
-A) Domain và Application
-B) Mọi layer
-C) Infrastructure (và đăng ký DI)
-D) Chỉ Domain
+**A12.** Lab 16 switches from in-memory to EF Core + PostgreSQL. Which layer has to change?
+A) Domain and Application
+B) Every layer
+C) Infrastructure (and the DI registration)
+D) Only the Domain
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** Đó là giá trị của port & adapter. 📖 🔍 *Port & Adapter*; 🔭.
+**C.** That is the value of ports & adapters. 📖 🔍 *Port & Adapter*; 🔭.
 </details>
 
-**A13.** Lỗi `NU1008` khi thêm project mới nghĩa là gì?
-A) Thiếu .NET SDK
-B) Sai tên namespace
-C) csproj khai báo `Version` trong khi repo quản lý version tập trung (`Directory.Packages.props`)
-D) Thiếu file `global.json`
+**A13.** What does error `NU1008` mean when adding a new project?
+A) The .NET SDK is missing
+B) Wrong namespace name
+C) The csproj declares a `Version` while the repo manages versions centrally (`Directory.Packages.props`)
+D) The `global.json` file is missing
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **C.** 📖 🧯.
 </details>
 
-**A14.** Phát biểu nào **đúng**?
-A) Có 4 project Clean Architecture nghĩa là đang làm DDD
-B) DDD bắt buộc đúng 4 layer
-C) Clean Architecture thay thế Ubiquitous Language
-D) Clean Architecture là cái khung; DDD là cách thiết kế model bên trong Domain
+**A14.** Which statement is **true**?
+A) Having 4 Clean Architecture projects means you are doing DDD
+B) DDD requires exactly 4 layers
+C) Clean Architecture replaces the Ubiquitous Language
+D) Clean Architecture is the frame; DDD is how you design the model inside the Domain
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**D.** 📖 🧯 hàng cuối.
+**D.** 📖 🧯 last row.
 </details>
 
-**A15.** `DbContext` thuộc layer nào?
+**A15.** Which layer does `DbContext` belong to?
 A) Infrastructure
 B) Domain
 C) Application
 D) Api
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**A.** 📖 🔍 bảng các vòng; 🧯.
+**A.** 📖 🔍 the circles table; 🧯.
 </details>
 
-**A16.** Vì sao test `ArchitectureTests` dùng `Assembly.Load("ShopFlow.Domain")` thay vì `typeof(...)`?
-A) Vì nhanh hơn
-B) Để file test biên dịch được ngay cả khi các layer chưa tồn tại (start của Lab 05)
-C) Vì NetArchTest bắt buộc
-D) Vì `typeof` không dùng được trong xUnit
+**A16.** Why does `ArchitectureTests` use `Assembly.Load("ShopFlow.Domain")` instead of `typeof(...)`?
+A) It is faster
+B) So the test file compiles even when the layers do not exist yet (Lab 05's start)
+C) NetArchTest requires it
+D) `typeof` cannot be used in xUnit
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** Ở start test đỏ vì không load được assembly; khi đã tham chiếu thì xanh. 📖 `LayerDependencyTests.cs`; 🧯 dòng đầu.
+**B.** In start the tests are red because the assembly cannot be loaded; once it is referenced, they turn green. 📖
+`LayerDependencyTests.cs`; 🧯 first row.
 </details>
 
-**A17.** Vấn đề nào của prototype `start/` **không** được giải quyết bằng việc tách layer?
-A) Không test được luật nếu không có DB
-B) Luật bị copy giữa các endpoint
-C) Model bị database "nặn"
-D) Bán quá tồn kho khi hai request đồng thời
+**A17.** Which problem of the `start/` prototype is **not** solved by separating layers?
+A) Rules cannot be tested without a database
+B) Rules are copied between endpoints
+C) The model is shaped by the database
+D) Overselling stock when two requests arrive at the same time
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**D.** Concurrency cần giải pháp riêng (Lab 18). Ba vấn đề còn lại đều do trộn layer. 📖 🔍 *Mọi thứ trong một chỗ*.
+**D.** Concurrency needs its own solution (Lab 18). The other three are all caused by mixing layers. 📖 🔍 *Everything in
+one place*.
 </details>
 
-**A18.** Hexagonal Architecture còn được gọi là gì?
+**A18.** What is Hexagonal Architecture also called?
 A) Ports and Adapters
 B) N-Tier
 C) MVC
 D) Microservices
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**A.** Của Alistair Cockburn; Clean Architecture gom các ý tưởng này. 📖 🔍 *Clean Architecture*.
+**A.** By Alistair Cockburn; Clean Architecture brings these ideas together. 📖 🔍 *Clean Architecture*.
 </details>
 
-## Phần B — Từ các link Đọc thêm
+## Part B — From the 📚 links
 
-**B1.** Theo Uncle Bob, các kiến trúc nào được ông coi là tiền thân của Clean Architecture?
+**B1.** According to Uncle Bob, which architectures are the forerunners of Clean Architecture?
 A) MVC, MVVM, MVP
 B) Hexagonal, Onion, Screaming Architecture, DCI, BCE
 C) SOA, ESB, Microservices
 D) Layered, Pipe-and-filter, Blackboard
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 [The Clean Architecture](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html) — phần mở đầu.
+**B.** 📖 [The Clean Architecture](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html) — opening.
 </details>
 
-**B2.** Theo Uncle Bob, vòng **Entities** chứa gì?
-A) Controller và Presenter
-B) Database và Web framework
-C) Luật nghiệp vụ riêng của ứng dụng
-D) Luật nghiệp vụ toàn doanh nghiệp, ít thay đổi nhất khi bên ngoài đổi
+**B2.** According to Uncle Bob, what does the **Entities** circle contain?
+A) Controllers and Presenters
+B) The database and web framework
+C) Application-specific business rules
+D) Enterprise-wide business rules, the least likely to change when something external changes
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**D.** Luật riêng của ứng dụng nằm ở vòng Use Cases. 📖 [The Clean Architecture](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html) — mục *Entities*.
+**D.** Application-specific rules live in the Use Cases circle. 📖 [The Clean Architecture](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html) — *Entities*.
 </details>
 
-**B3.** Uncle Bob nói gì về Web và Database?
-A) Chúng là "detail" (chi tiết)
-B) Chúng là trung tâm của kiến trúc
-C) Phải chọn trước khi thiết kế
-D) Phải nằm trong vòng Entities
+**B3.** What does Uncle Bob say about the Web and the Database?
+A) They are "details"
+B) They are the centre of the architecture
+C) They must be chosen before designing
+D) They belong in the Entities circle
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**A.** 📖 [The Clean Architecture](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html) — mục *Frameworks and Drivers*.
+**A.** 📖 [The Clean Architecture](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html) — *Frameworks and Drivers*.
 </details>
 
-**B4.** Theo Uncle Bob, khi luồng điều khiển phải đi từ vòng trong ra vòng ngoài thì xử lý thế nào?
-A) Cho vòng trong tham chiếu thẳng vòng ngoài
-B) Dùng biến toàn cục
-C) Dùng Dependency Inversion: vòng trong định nghĩa interface (output port), vòng ngoài implement
-D) Gộp hai vòng làm một
+**B4.** According to Uncle Bob, how do you handle flow of control that must go from an inner circle to an outer one?
+A) Let the inner circle reference the outer one directly
+B) Use global variables
+C) Use Dependency Inversion: the inner circle defines an interface (output port), the outer circle implements it
+D) Merge the two circles
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** 📖 [The Clean Architecture](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html) — mục *Crossing boundaries*.
+**C.** 📖 [The Clean Architecture](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html) — *Crossing boundaries*.
 </details>
 
-**B5.** Theo Uncle Bob, dữ liệu đi qua ranh giới giữa các vòng nên là gì?
-A) Entity
-B) Dòng database (row structure)
-C) Cấu trúc dữ liệu đơn giản, độc lập
-D) Đối tượng HTTP request
+**B5.** According to Uncle Bob, what should the data crossing the boundaries between circles be?
+A) Entities
+B) Database rows (row structures)
+C) Simple, isolated data structures
+D) HTTP request objects
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** Không truyền Entity hay row database qua ranh giới. 📖 [The Clean Architecture](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html) — mục *What data crosses the boundaries*.
+**C.** Do not pass Entities or database rows across a boundary. 📖 [The Clean Architecture](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html) — *What data crosses the boundaries*.
 </details>
 
-**B6.** Theo Microsoft (*Common web application architectures*), "layer" khác "tier" thế nào?
-A) Layer là phân tách logic; tier là phân tách triển khai vật lý
-B) Hai từ đồng nghĩa
-C) Layer là vật lý; tier là logic
-D) Tier chỉ dùng cho database
+**B6.** According to Microsoft (*Common web application architectures*), how does a "layer" differ from a "tier"?
+A) A layer is a logical separation; a tier is a physical deployment separation
+B) They are synonyms
+C) A layer is physical; a tier is logical
+D) A tier is only for databases
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**A.** Một ứng dụng N-layer vẫn có thể chạy trên một tier. 📖 [Common web application architectures](https://learn.microsoft.com/en-us/dotnet/architecture/modern-web-apps-azure/common-web-application-architectures) — mục *What are layers?*.
+**A.** An N-layer application can still run on one tier. 📖 [Common web application architectures](https://learn.microsoft.com/en-us/dotnet/architecture/modern-web-apps-azure/common-web-application-architectures) — *What are layers?*.
 </details>
 
-**B7.** Theo Microsoft, thứ nào thuộc **Application Core** trong Clean Architecture?
-A) DbContext và Migration
-B) Controller và Middleware
-C) FileLogger và SmtpNotifier
+**B7.** According to Microsoft, what belongs to the **Application Core** in Clean Architecture?
+A) DbContext and Migrations
+B) Controllers and Middleware
+C) FileLogger and SmtpNotifier
 D) Entities, Aggregates, Interfaces, Domain Services, Specifications, Domain Events
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**D.** EF Core, logger, SMTP thuộc Infrastructure; controller/middleware thuộc UI. 📖 [Common web application architectures](https://learn.microsoft.com/en-us/dotnet/architecture/modern-web-apps-azure/common-web-application-architectures) — *Application Core types*.
+**D.** EF Core, loggers and SMTP belong to Infrastructure; controllers/middleware to the UI. 📖 [Common web application architectures](https://learn.microsoft.com/en-us/dotnet/architecture/modern-web-apps-azure/common-web-application-architectures) — *Application Core types*.
 </details>
 
-**B8.** Microsoft nói gì về việc UI layer tham chiếu Infrastructure?
-A) Bị cấm hoàn toàn
-B) Có thể tham chiếu để nối DI, nhưng nên giới hạn tham chiếu thực sự trong composition root
-C) Bắt buộc mọi controller dùng trực tiếp repository implementation
-D) UI phải chứa DbContext
+**B8.** What does Microsoft say about the UI layer referencing Infrastructure?
+A) It is strictly forbidden
+B) It may reference it to wire up DI, but actual references should be limited to the composition root
+C) Every controller must use the repository implementation directly
+D) The UI must contain the DbContext
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 [Common web application architectures](https://learn.microsoft.com/en-us/dotnet/architecture/modern-web-apps-azure/common-web-application-architectures) — *UI Layer*.
 </details>
 
-**B9.** Theo README của NetArchTest, thư viện lấy cảm hứng từ đâu?
-A) ArchUnit của Java
+**B9.** According to the NetArchTest README, what inspired the library?
+A) Java's ArchUnit
 B) JUnit
 C) SonarQube
 D) Roslyn Analyzers
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**A.** NetArchTest là fluent API để kiểm tra luật kiến trúc trong unit test. 📖 [NetArchTest](https://github.com/BenMorris/NetArchTest) — phần giới thiệu.
+**A.** NetArchTest is a fluent API for checking architecture rules in unit tests. 📖 [NetArchTest](https://github.com/BenMorris/NetArchTest) — introduction.
 </details>
 
-**B10.** Trong NetArchTest, `Should()` / `ShouldNot()` thuộc nhóm nào của API?
+**B10.** In NetArchTest, which part of the API do `Should()` / `ShouldNot()` belong to?
 A) Predicates
 B) Executors
 C) Policies
 D) Conditions
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**D.** Predicates là `That/And/Or`; executors là `GetTypes/GetResult`. 📖 [NetArchTest](https://github.com/BenMorris/NetArchTest) — mục *Writing rules*.
+**D.** Predicates are `That/And/Or`; executors are `GetTypes/GetResult`. 📖 [NetArchTest](https://github.com/BenMorris/NetArchTest) — *Writing rules*.
 </details>
 
-**B11.** NetArchTest cho phép gom nhiều luật thành gì?
-A) Một Pipeline
-B) Một Policy (`Policy.Define(...).For(...).Add(...).Evaluate()`)
-C) Một Specification
-D) Một Saga
+**B11.** What does NetArchTest let you group several rules into?
+A) A Pipeline
+B) A Policy (`Policy.Define(...).For(...).Add(...).Evaluate()`)
+C) A Specification
+D) A Saga
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 [NetArchTest](https://github.com/BenMorris/NetArchTest) — mục *Grouping rules into Policies*.
+**B.** 📖 [NetArchTest](https://github.com/BenMorris/NetArchTest) — *Grouping rules into Policies*.
 </details>
 
-**B12.** Template `min-clean` của ardalis/CleanArchitecture dành cho trường hợp nào?
-A) Hệ thống lớn, sống lâu, nhiều project
-B) Chỉ dùng cho microservices
-C) MVP và ứng dụng nhỏ: một project tổ chức theo vertical slice, ranh giới được canh bằng NsDepCop
-D) Ứng dụng desktop
+**B12.** What is the `min-clean` template of ardalis/CleanArchitecture for?
+A) Large, long-lived systems with many projects
+B) Microservices only
+C) MVPs and small apps: one project organised by vertical slice, with boundaries guarded by NsDepCop
+D) Desktop applications
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** Bản đầy đủ `clean-arch` gồm Core, UseCases, Infrastructure, Web. 📖 [ardalis/CleanArchitecture](https://github.com/ardalis/CleanArchitecture) — mục *Getting Started*.
+**C.** The full `clean-arch` version has Core, UseCases, Infrastructure, Web. 📖 [ardalis/CleanArchitecture](https://github.com/ardalis/CleanArchitecture) — *Getting Started*.
 </details>
