@@ -1,0 +1,19 @@
+namespace ShopFlow.Api.Contracts;
+
+// Lab 19 — the PUBLIC contract of the HTTP API, versioned with it (/api/v1). Deliberately separate from the
+// application commands: renaming a command property must not break a mobile app, and a client must never be able to
+// set something the server decides (later: the customer id comes from the login, not from the body).
+
+public sealed record PlaceOrderRequest(Guid CustomerId, IReadOnlyList<PlaceOrderLineRequest>? Lines, string? CouponCode);
+
+public sealed record PlaceOrderLineRequest(string Sku, int Quantity, decimal UnitPrice);
+
+public sealed record ConfirmPaymentRequest(decimal AmountReceived);
+
+public sealed record RefundRequest(decimal Amount, string Reason);
+
+// Lab 24: CouponCodes is ADDED (optional) — old clients that send only couponCode keep working, no /api/v2 needed.
+public sealed record CheckoutRequest(string? CouponCode, string? Carrier = null, string? Zone = null,
+    IReadOnlyList<string>? CouponCodes = null);
+
+public sealed record CreatedResponse(Guid Id);

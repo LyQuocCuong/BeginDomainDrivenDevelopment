@@ -403,6 +403,11 @@ Code: solution `ShopFlow` (Clean Architecture) — Module 1 chỉ làm **Domain*
 - L: **Decorator** quanh repository/port (`CachedProductCatalog`, `RetryingPaymentGateway`, `LoggingCommandHandler`),
   đăng ký bằng **Scrutor** `Decorate<>()`; so với sửa thẳng code, so với pipeline behavior (Lab 15), so với middleware.
 - B&F: cache ở repository của aggregate có ghi → đọc dữ liệu cũ → lỗi nghiệp vụ; chỉ cache read model/dữ liệu ít thay đổi.
+- **Đã làm thêm (2026-12-13):** decorator thật là `CachedCatalogPrices`, `RetryingPaymentGateway`, `LoggingPaymentGateway` (port
+  thanh toán thay cho `CachedProductCatalog`/`LoggingCommandHandler`: log use case đã có `LoggingBehavior`; decorator open generic
+  quanh `ICommandHandler<,>` chỉ nằm trong test để so với pipeline). Fake gateway giả lập 503 (`BeUnavailableFor`) và timeout sau
+  khi đã trả tiền. B&F: (1) `CachedCustomerRepository` → test rào chắn + test integration mới `PaidOrders should be 1 but was 0`
+  (in-memory không lộ); (2) thêm — retry mọi exception → hoàn tiền 2 lần; (3) thêm — đổi thứ tự `Decorate` → mất log từng lần thử.
 
 **Lab 26 — `26-policy-double-dispatch`: "Luật huỷ đơn khác nhau tuỳ người huỷ là khách, admin hay hệ thống"**
 - L: **Policy pattern** (`ICancellationPolicy`), **Double Dispatch** (`order.Cancel(requestedBy, policy)` → policy gọi lại

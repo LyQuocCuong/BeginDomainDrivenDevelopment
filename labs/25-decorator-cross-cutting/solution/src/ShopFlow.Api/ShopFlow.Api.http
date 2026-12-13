@@ -1,0 +1,60 @@
+# Lab 19: every route is versioned under /api/v1, and every error is application/problem+json (RFC 9457).
+@host = http://localhost:5090/api/v1
+
+# Lab 16: data now lives in PostgreSQL. From the repository root:  docker compose up -d postgres
+# The API applies the migrations at start-up (Development only) — restart it and your orders are still there.
+# Look inside:  docker exec -it shopflow-postgres psql -U shopflow -d shopflow -c 'SELECT * FROM "Orders";'
+
+### Place an order — Nguyen An (Regular), under 500.000 đ → shipping 30.000 đ
+POST {{host}}/orders
+Content-Type: application/json
+
+{ "customerId": "0193f0aa-0000-7000-8000-000000000001", "lines": [ { "sku": "CASE-01", "quantity": 2, "unitPrice": 150000 } ] }
+
+### Tran Linh (Gold) with coupon WELCOME10 — 10% beats the 5% Gold discount, free shipping
+POST {{host}}/orders
+Content-Type: application/json
+
+{ "customerId": "0193f0aa-0000-7000-8000-000000000002", "lines": [ { "sku": "APP-PRO2", "quantity": 1, "unitPrice": 5000000 } ], "couponCode": "WELCOME10" }
+
+### Expired coupon → 400 { "code": "coupon.expired" }
+POST {{host}}/orders
+Content-Type: application/json
+
+{ "customerId": "0193f0aa-0000-7000-8000-000000000002", "lines": [ { "sku": "APP-PRO2", "quantity": 1, "unitPrice": 5000000 } ], "couponCode": "BLACKFRIDAY" }
+
+### Get it (paste the id) — see discount, shippingFee, amountDue
+GET {{host}}/orders/00000000-0000-0000-0000-000000000000
+
+### Pay it (paste the id) — 204; send it AGAIN → 409 { "code": "order.not_awaiting_payment" }
+POST {{host}}/orders/00000000-0000-0000-0000-000000000000/payments
+Content-Type: application/json
+
+{ "amountReceived": 4500000 }
+
+### Unknown customer → 404 { "code": "customer.not_found" }
+POST {{host}}/orders
+Content-Type: application/json
+
+{ "customerId": "0193f0aa-0000-7000-8000-0000000000ff", "lines": [ { "sku": "CASE-01", "quantity": 1, "unitPrice": 150000 } ] }
+
+### Lab 14 — cancel an order awaiting payment (paste the id) → 204; cancel a paid one → 409 order.already_paid
+POST {{host}}/orders/00000000-0000-0000-0000-000000000000/cancel
+
+### Lab 15 — malformed input: every field error at once → 400 validation.failed with details
+POST {{host}}/orders
+Content-Type: application/json
+
+{ "customerId": "00000000-0000-0000-0000-000000000000", "lines": [ { "sku": "a", "quantity": 0, "unitPrice": -1 } ] }
+
+### Lab 17 — back-office list: newest first, filtered, one page (watch the console: COUNT + one SELECT, no "Lines")
+GET {{host}}/orders?customerId=0193f0aa-0000-7000-8000-000000000002&status=AwaitingPayment&page=1&pageSize=20
+
+### Lab 17 — a page size nobody should ask for → 400 validation.failed
+GET {{host}}/orders?pageSize=100000
+
+### Lab 18 — refund part of a PAID order (paste the id) → 204; repeat → 409 order.refund_exceeds_paid once nothing is left
+POST {{host}}/orders/00000000-0000-0000-0000-000000000000/refunds
+Content-Type: application/json
+
+{ "amount": 3000000, "reason": "Damaged on delivery" }

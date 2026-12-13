@@ -72,6 +72,9 @@
 | Testcontainers | Thư viện chạy DB thật trong container dùng-một-lần cho test | 16, 20 |
 | Specification | Object đóng gói một luật "candidate có thoả không" (`IsSatisfiedBy`); dùng cho validation, selection (query), building to order (Evans & Fowler). Viết bằng `Expression` để EF dịch sang SQL | 23 |
 | Composite (Specification) | Ghép luật nhỏ (lá) thành cây bằng nút And / Or / Not; client dùng lá và cây như nhau | 23 |
+| Decorator | Object cùng interface bọc object khác, thêm việc trước/sau rồi luôn gọi tiếp (không chặn luồng như CoR). Ghép bằng Scrutor `Decorate` — lệnh cuối là lớp ngoài cùng | 25 |
+| Cache-aside | Đọc cache; trượt thì đọc nguồn rồi nạp vào cache. Chỉ dùng cho reference data / read model, **không** cho aggregate sắp sửa | 25 |
+| Transient fault · Idempotent | Lỗi tạm thời (503) có thể thử lại · thao tác gọi nhiều lần cho cùng kết quả. Timeout không rõ kết quả → chỉ retry khi có idempotency key | 25, 28 |
 | Chain of Responsibility | Chuỗi handler; mỗi handler làm phần của mình rồi TỰ quyết định chuyển tiếp hay dừng. Khác Pipeline (vòng lặp chạy mọi bước) và rules engine (luật là dữ liệu + priority) | 24 |
 
 ## 2. Ubiquitous Language của ShopFlow

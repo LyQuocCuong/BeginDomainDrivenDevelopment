@@ -130,8 +130,10 @@
 - ⭐ [refactoring.guru — Chain of Responsibility](https://refactoring.guru/design-patterns/chain-of-responsibility) *(Lab 24; kiểm tra 2026-12-12)*
 - [Rules Engine — Martin Fowler (bliki, 2009)](https://martinfowler.com/bliki/RulesEngine.html) — production rule system, chaining khó debug, "business tự viết luật" hiếm khi thành. *(Lab 24; kiểm tra 2026-12-12)*
 - ⭐ [ASP.NET Core Middleware — Microsoft Learn](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/middleware/) — chain thật trong .NET: `next`, short-circuit / terminal middleware, thứ tự. *(Lab 24; kiểm tra 2026-12-12)*
-- [refactoring.guru — Decorator](https://refactoring.guru/design-patterns/decorator) *(Lab 25)*
-- [Scrutor (GitHub)](https://github.com/khellang/Scrutor) *(Lab 25)*
+- ⭐ [refactoring.guru — Decorator](https://refactoring.guru/design-patterns/decorator) *(Lab 25; kiểm tra 2026-12-13)*
+- ⭐ [Scrutor (GitHub)](https://github.com/khellang/Scrutor) — `Scan` + `Decorate`; MIT; bản 7.0.0 (NuGet, target net8.0/net10.0). *(Lab 25; kiểm tra 2026-12-13)*
+- [Retry pattern — Azure Architecture Center](https://learn.microsoft.com/en-us/azure/architecture/patterns/retry) — cancel / retry ngay / retry sau delay, idempotency, log Information cho lần đầu, tránh retry lồng tầng. *(Lab 25; kiểm tra 2026-12-13)*
+- [Cache-Aside pattern — Azure Architecture Center](https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside) — đọc–trượt–nạp, expiration, không đảm bảo nhất quán, cache cục bộ nhiều instance. *(Lab 25; kiểm tra 2026-12-13)*
 - [refactoring.guru — Visitor and Double Dispatch](https://refactoring.guru/design-patterns/visitor-double-dispatch) *(Lab 26)*
 - [refactoring.guru — Builder](https://refactoring.guru/design-patterns/builder) *(Lab 11, 20)*
 - [refactoring.guru — Adapter](https://refactoring.guru/design-patterns/adapter) · [Facade](https://refactoring.guru/design-patterns/facade) *(Lab 30)*
