@@ -414,6 +414,11 @@ Code: solution `ShopFlow` (Clean Architecture) — Module 1 chỉ làm **Domain*
   order), truyền domain service vào method aggregate vs gọi từ application service; Visitor (giới thiệu); giữ luật trong
   Domain.
 - B&F: kiểm tra `if (user.IsAdmin)` ở endpoint → luật bị lặp ở job tự huỷ đơn quá hạn, lệch nhau.
+- **Đã làm thêm (2026-12-13):** ba policy `CustomerCancellation` / `SupportCancellation` / `OverduePaymentCancellation`; `Order`
+  có `PlacedAt` (UTC, nullable cho đơn cũ, migration `AddOrderPlacedAt`) và `Place(..., DateTimeOffset now)`; job
+  `CancelOverdueOrdersCommand` + read model `AwaitingPaymentPlacedBeforeAsync`. Visitor và `switch` chỉ ở `Domain.Tests` làm mô
+  hình so sánh (contract 12 dòng × 3 thiết kế). B&F: (1) luật chủ đơn lên endpoint + job dùng policy CSKH → 5 test đỏ, test API
+  vẫn xanh; (2) thêm — lưu `PlacedAt` +07:00 → Npgsql "only offset 0 (UTC) is supported" (15 test đỏ).
 
 ### Module 4 — Tích hợp giữa các Bounded Context (Lab 27–31)
 

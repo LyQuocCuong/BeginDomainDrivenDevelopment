@@ -53,7 +53,7 @@
   - [Link to an aggregate: reference or Id?](https://enterprisecraftsmanship.com/posts/link-to-an-aggregate-reference-or-id/) *(Lab 09)*
   - ⭐ [Always-Valid Domain Model](https://enterprisecraftsmanship.com/posts/always-valid-domain-model/) *(Lab 08, 13)*
   - ⭐ [Domain services vs Application services](https://enterprisecraftsmanship.com/posts/domain-vs-application-services/) *(Lab 10, 14)*
-  - ⭐ [Domain model purity vs completeness (DDD Trilemma)](https://enterprisecraftsmanship.com/posts/domain-model-purity-completeness/) *(Lab 10, 26)*
+  - ⭐ [Domain model purity vs completeness (DDD Trilemma)](https://enterprisecraftsmanship.com/posts/domain-model-purity-completeness/) *(Lab 10, 26; kiểm tra 2026-12-13)*
   - ⭐ [Error handling: Exception or Result?](https://enterprisecraftsmanship.com/posts/error-handling-exception-or-result/) *(Lab 13)*
   - [Validation and DDD](https://enterprisecraftsmanship.com/posts/validation-and-ddd/) *(Lab 13, 15)*
   - [Domain events: simple and reliable solution](https://enterprisecraftsmanship.com/posts/domain-events-simple-reliable-solution/) *(Lab 12, 28)*
@@ -134,7 +134,9 @@
 - ⭐ [Scrutor (GitHub)](https://github.com/khellang/Scrutor) — `Scan` + `Decorate`; MIT; bản 7.0.0 (NuGet, target net8.0/net10.0). *(Lab 25; kiểm tra 2026-12-13)*
 - [Retry pattern — Azure Architecture Center](https://learn.microsoft.com/en-us/azure/architecture/patterns/retry) — cancel / retry ngay / retry sau delay, idempotency, log Information cho lần đầu, tránh retry lồng tầng. *(Lab 25; kiểm tra 2026-12-13)*
 - [Cache-Aside pattern — Azure Architecture Center](https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside) — đọc–trượt–nạp, expiration, không đảm bảo nhất quán, cache cục bộ nhiều instance. *(Lab 25; kiểm tra 2026-12-13)*
-- [refactoring.guru — Visitor and Double Dispatch](https://refactoring.guru/design-patterns/visitor-double-dispatch) *(Lab 26)*
+- ⭐ [refactoring.guru — Visitor and Double Dispatch](https://refactoring.guru/design-patterns/visitor-double-dispatch) *(Lab 26; kiểm tra 2026-12-13)*
+- [refactoring.guru — Visitor](https://refactoring.guru/design-patterns/visitor) — ý định, ưu nhược điểm, cái giá khi thêm element. *(Lab 26; kiểm tra 2026-12-13)*
+- ⭐ [Strengthening your domain: The double dispatch pattern — Jimmy Bogard (2010)](https://lostechies.com/jimmybogard/2010/03/30/strengthening-your-domain-the-double-dispatch-pattern/) — truyền domain service vào method của aggregate (`Fee.RecordPayment(amount, IBalanceCalculator)`). *(Lab 26; kiểm tra 2026-12-13)*
 - [refactoring.guru — Builder](https://refactoring.guru/design-patterns/builder) *(Lab 11, 20)*
 - [refactoring.guru — Adapter](https://refactoring.guru/design-patterns/adapter) · [Facade](https://refactoring.guru/design-patterns/facade) *(Lab 30)*
 

@@ -6,9 +6,9 @@
 
 - **Giai đoạn:** Module 0 (Lab 00–04), Module 1 (Lab 05–13) và **Module 2 (Lab 14–20)** đã soạn xong: code start/solution,
   README, QUIZ, Confluence — Module 2 xong 2026-12-12.
-- **Module 3 đang soạn:** Lab 21 (State vs State Machine), Lab 22 (Strategy & Smart Enum), Lab 23 (Specification & Composite), Lab 24 (Chain of Responsibility), Lab 25 (Decorator) xong.
-- **Bước tiếp theo:** Lab 26 Policy & Double Dispatch — start Lab 26 = solution Lab 25 (472 test xanh, cần Docker cho
-  33 test integration) + TODO. Sau Lab 26: tổng kết Module 3 (PROGRESS, glossary, interview bank, trang Confluence).
+- **Module 3 đang soạn:** Lab 21 (State vs State Machine), Lab 22 (Strategy & Smart Enum), Lab 23 (Specification & Composite), Lab 24 (Chain of Responsibility), Lab 25 (Decorator), Lab 26 (Policy & Double Dispatch) xong — **code + docs Module 3 đủ 6 lab**.
+- **Bước tiếp theo:** tổng kết Module 3 (PROGRESS, glossary, interview bank, trang Confluence "DDD Module 3 – …"), rồi
+  Module 4 Lab 27 Modular Monolith — start Lab 27 = solution Lab 26 (530 test xanh, cần Docker cho 34 test integration) + TODO.
 
 ## Bảng tiến độ
 
@@ -40,7 +40,7 @@
 | 23 | Specification + Composite | 🟨 |
 | 24 | Chain of Responsibility (promotions) | 🟨 |
 | 25 | Decorator (cross-cutting) | 🟨 |
-| 26 | Policy & Double Dispatch | ⬜ |
+| 26 | Policy & Double Dispatch | 🟨 |
 | 27 | Modular Monolith | ⬜ |
 | 28 | Outbox & Integration Events | ⬜ |
 | 29 | Messaging với RabbitMQ (Wolverine) | ⬜ |
@@ -107,6 +107,7 @@ Confluence — 1 trang con / module (tạo sau khi implement xong module):
 
 | Ngày | Quyết định |
 |---|---|
+| 2026-12-13 | Lab 26: `Order.Cancel(ICancellationPolicy)` (bỏ `Cancel()` không tham số) — lifecycle trước, rồi hỏi policy (double dispatch). Policy trong Domain, thuần: `CustomerCancellation` (đơn của người khác → `order.not_found`/404), `SupportCancellation` (bắt buộc lý do), `OverduePaymentCancellation(now)` (≥ 24 h). `Order.PlacedAt` (UTC, **nullable** cho đơn cũ; migration `AddOrderPlacedAt` + index `(Status, PlacedAt)`); `Place(..., DateTimeOffset now, ...)` thay `DateOnly today`. `OrderCancelled` thêm `CancelledBy`, `Reason`. `CancelOrderCommand(OrderId, CustomerId?, AgentId?, Reason?)` — đúng một người huỷ; job `CancelOverdueOrdersCommand` (query tìm ứng viên, policy quyết định, mỗi đơn một transaction). API: route khách `/customers/{id}/orders/{orderId}/cancel`; route back office `/orders/{id}/cancel` giờ **bắt buộc body** (phá v1 có chủ đích — vá bảo mật); `/orders/cancel-overdue` cho scheduler. |
 | 2026-12-13 | Lab 25: cross-cutting bằng **Decorator quanh port**, ghép bằng Scrutor `Decorate` trong Infrastructure: `CachedCatalogPrices` (cache-aside, TTL 60 s đã chốt với Pricing, chỉ cache giá tìm thấy), `Retrying(Logging(InMemoryPaymentGateway))` — retry chỉ `PaymentGatewayUnavailableException` (khai báo cạnh port ở Application), **không** retry timeout (cần idempotency key, Lab 28). Thời gian qua `TimeProvider`. Aggregate repository **không bao giờ** cache (test rào chắn + test integration `PaidOrders`). `LoggingCommandHandler` của SPEC chỉ làm mô hình trong test (`AuditingCommandHandler`, open generic) vì `LoggingBehavior` đã có. |
 | 2026-12-12 | Lab 24: giảm giá **cộng dồn** (thay cho "lấy mức tốt nhất") bằng Chain of Responsibility `DiscountChain.Standard` (Domain): CouponRules → hạng → 1 khuyến mãi tốt nhất → coupon % → coupon trừ tiền → trần 50%; mỗi % trên phần còn lại; tối đa 1 coupon mỗi `CouponKind`. `Quote`/`Place` nhận `IReadOnlyCollection<Coupon>?`. API thêm `couponCodes` (optional, không phá v1). Cột `DiscountReason` 100 → 250 (migration `WidenDiscountReason`). Pipeline và rules engine chỉ nằm trong test để so sánh. Glossary: *Discount Order*, *Discount Cap*. |
 | 2026-12-12 | Lab 23: `Specification<T>` tự viết trên `Expression` (ghép bằng thay parameter). Luật khuyến mãi cần lịch sử mua → `Customer.PaidOrders` (migration `AddCustomerPaidOrders`), `PricingService.Quote`/`Order.Place` nhận `Customer` + danh sách promotion (best-of, Lab 24 cho cộng dồn). Promotion có `Audience` (chạy SQL) tách khỏi `Eligibility`. Selection qua read side `ICustomerReadModel` (không qua repository). `PromotionCatalog` static trong Domain (Lab 36 chuyển sang store). |

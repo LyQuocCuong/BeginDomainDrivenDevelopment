@@ -20,7 +20,7 @@
 | Event Storming | Workshop cộng tác (Brandolini) khám phá domain bằng sticky note quanh domain event | 02 |
 | Domain Event | Việc đã xảy ra mà domain expert quan tâm, thì quá khứ (*Order placed*) | 02, 12 |
 | Command | Yêu cầu làm gì đó, có thể bị từ chối (*Place order*) | 02, 14 |
-| Policy | Phản ứng tự động "hễ X xảy ra thì làm Y" | 02 |
+| Policy (Event Storming) | Phản ứng tự động "hễ X xảy ra thì làm Y" — khác *Policy* của Lab 26 | 02 |
 | Read Model | Thông tin người dùng cần nhìn để ra quyết định | 02, 17 |
 | Hotspot | Mâu thuẫn / câu hỏi mở đánh dấu trong workshop | 02 |
 | Pivotal Event | Vài event quan trọng nhất chia timeline thành giai đoạn | 02 |
@@ -75,6 +75,9 @@
 | Decorator | Object cùng interface bọc object khác, thêm việc trước/sau rồi luôn gọi tiếp (không chặn luồng như CoR). Ghép bằng Scrutor `Decorate` — lệnh cuối là lớp ngoài cùng | 25 |
 | Cache-aside | Đọc cache; trượt thì đọc nguồn rồi nạp vào cache. Chỉ dùng cho reference data / read model, **không** cho aggregate sắp sửa | 25 |
 | Transient fault · Idempotent | Lỗi tạm thời (503) có thể thử lại · thao tác gọi nhiều lần cho cùng kết quả. Timeout không rõ kết quả → chỉ retry khi có idempotency key | 25, 28 |
+| Policy (domain) | Luật nghiệp vụ có tên trong UL, đóng gói thành object thay được cho nhau (Evans: *Strategy a.k.a. Policy*). Lab 26: `ICancellationPolicy` quyết định "người này có được huỷ đơn này không" | 26 |
+| Double Dispatch | Hành vi phụ thuộc kiểu runtime của HAI object: `order.Cancel(policy)` → `policy.Allows(this)`; cách truyền domain service/policy vào method của aggregate | 10, 26 |
+| Visitor | `element.Accept(visitor)` → `visitor.Visit(this)`: thêm thao tác cho một hierarchy đóng mà không sửa nó; thêm kiểu mới thì phải sửa mọi visitor | 26 |
 | Chain of Responsibility | Chuỗi handler; mỗi handler làm phần của mình rồi TỰ quyết định chuyển tiếp hay dừng. Khác Pipeline (vòng lặp chạy mọi bước) và rules engine (luật là dữ liệu + priority) | 24 |
 
 ## 2. Ubiquitous Language của ShopFlow
@@ -85,6 +88,8 @@
 | Thuật ngữ | Context | Nghĩa | Không dùng |
 |---|---|---|---|
 | Order / Order Line | Ordering | Đơn hàng của khách / một dòng: SKU × số lượng × đơn giá lúc đặt | OrderData, item data |
+| Cancelled by Customer · Support · System | Ordering | Ai huỷ đơn (Lab 26): khách chỉ huỷ đơn của mình; CSKH phải ghi lý do; hệ thống chỉ huỷ đơn quá hạn thanh toán | "admin xoá đơn" |
+| Placed At · Payment Window | Ordering | Thời điểm đặt (UTC) · 24 giờ để thanh toán, hết hạn thì hệ thống tự huỷ (Lab 26) | "ngày tạo" |
 | Draft · Awaiting Payment · Paid · Cancelled | Ordering | Trạng thái đơn (Lab 01; mở rộng ở Lab 21) | "confirmed", "deleted", số |
 | Place · Confirm Payment · Cancel · Refund | Ordering | Động từ nghiệp vụ trên đơn | submit, process, delete |
 | SKU | Shared Kernel | Mã mặt hàng — khoá chung duy nhất giữa các context | code |

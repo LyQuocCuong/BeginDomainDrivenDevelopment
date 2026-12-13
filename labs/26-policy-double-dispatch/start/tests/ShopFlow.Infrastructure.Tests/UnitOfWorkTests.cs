@@ -1,0 +1,70 @@
+using Microsoft.EntityFrameworkCore;
+using ShopFlow.Application.Common;
+using ShopFlow.Domain.Common;
+using ShopFlow.Domain.Customers;
+using ShopFlow.Domain.Ordering;
+using ShopFlow.Domain.SharedKernel;
+using ShopFlow.Infrastructure.Persistence.EfCore;
+
+namespace ShopFlow.Infrastructure.Tests;
+
+[Collection(PostgresCollection.Name)]
+public class UnitOfWorkTests(PostgresFixture postgres)
+{
+    private sealed class RecordingDispatcher : IDomainEventDispatcher
+    {
+        public List<IDomainEvent> Dispatched { get; } = [];
+
+        public Task DispatchAsync(IEnumerable<IDomainEvent> domainEvents, CancellationToken ct = default)
+        {
+            Dispatched.AddRange(domainEvents);
+            return Task.CompletedTask;
+        }
+    }
+
+    [Fact]
+    public async Task Events_of_every_saved_aggregate_are_dispatched_after_the_commit()
+    {
+        var events = new RecordingDispatcher();
+        await using var db = postgres.NewDbContext();
+        var customer = CustomerMother.Unique("Do Mai");
+        var order = Order.StartCheckout(customer.Id, customer.Email);
+        order.AddLine(new Sku("CASE-01"), new Quantity(1), Money.Vnd(150_000m));
+        order.Place();
+        await new EfCustomerRepository(db).AddAsync(customer);
+        await new EfOrderRepository(db).AddAsync(order);
+
+        await new EfUnitOfWork(db, events).SaveChangesAsync();
+
+        events.Dispatched.Select(e => e.GetType()).ShouldBe([typeof(CustomerRegistered), typeof(OrderPlaced)], ignoreOrder: true);
+        order.DomainEvents.ShouldBeEmpty();                              // pulled: a second commit dispatches nothing
+        await new EfUnitOfWork(db, events).SaveChangesAsync();
+        events.Dispatched.Count.ShouldBe(2);
+    }
+
+    [Fact]
+    public async Task When_the_commit_fails_nothing_is_dispatched_and_nothing_is_stored()
+    {
+        var events = new RecordingDispatcher();
+        var email = CustomerMother.UniqueEmail();
+        await using (var first = postgres.NewDbContext())
+        {
+            await new EfCustomerRepository(first).AddAsync(Customer.Register("First", email));
+            await new EfUnitOfWork(first, new RecordingDispatcher()).SaveChangesAsync();
+        }
+
+        await using var db = postgres.NewDbContext();
+        var duplicate = Customer.Register("Second", email);              // violates the unique index on Email
+        var order = Order.StartCheckout(duplicate.Id, email);
+        order.AddLine(new Sku("CASE-01"), new Quantity(1), Money.Vnd(150_000m));
+        order.Place();
+        await new EfCustomerRepository(db).AddAsync(duplicate);
+        await new EfOrderRepository(db).AddAsync(order);
+
+        await Should.ThrowAsync<DbUpdateException>(() => new EfUnitOfWork(db, events).SaveChangesAsync());
+
+        events.Dispatched.ShouldBeEmpty();
+        await using var check = postgres.NewDbContext();
+        (await new EfOrderRepository(check).GetAsync(order.Id)).ShouldBeNull();   // one transaction: the order rolled back too
+    }
+}
