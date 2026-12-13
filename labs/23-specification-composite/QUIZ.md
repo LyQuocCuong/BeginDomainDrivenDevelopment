@@ -1,339 +1,356 @@
-# Lab 23 — Quiz (30 câu)
+# Lab 23 — Quiz (30 questions)
 
-> Làm **sau khi** học xong lab và đọc các link 📚. Mở ở **Markdown preview** để đáp án được ẩn.
-> **Phần A** (18 câu): kiến thức lab · **Phần B** (12 câu): từ các link 📚, mỗi câu ghi nguồn.
-> Thang điểm: **≥ 25/30** đạt · 20–24: đọc lại phần sai · < 20: học lại lab.
+> Take it **after** finishing the lab and reading the 📚 links. Open it in **Markdown preview** so the answers stay hidden.
+> **Part A** (18 questions): lab knowledge · **Part B** (12 questions): from the 📚 links, each with its source.
+> Scoring: **≥ 25/30** pass · 20–24: reread what you missed · < 20: redo the lab.
 
-## Phần A — Kiến thức của lab
+## Part A — Lab knowledge
 
-**A1.** Tuấn lo điều gì khi luật WELCOME-VIP được viết một lần bằng `if` lúc checkout và một lần bằng LINQ cho màn đếm khách?
-A) Chạy chậm
-B) Hai bản sẽ lệch nhau, nên Marketing thông báo cho một nhóm khách còn checkout lại giảm giá cho nhóm khác
-C) Không test được
-D) Vi phạm dependency rule
+**A1.** What worries Tuấn when the WELCOME-VIP rule is written once as an `if` at checkout and once in LINQ for the
+customer-count screen?
+A) It runs slowly
+B) The two copies will drift apart, so Marketing announces it to one group of customers while checkout discounts another
+C) It cannot be tested
+D) It violates the dependency rule
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 🎫 và 🔍 "Luật nghiệp vụ bị rải và bị nhân bản".
+**B.** 📖 🎫 and 🔍 "Business rules scattered and duplicated".
 </details>
 
-**A2.** Ý tưởng cốt lõi của Specification là gì?
-A) Mỗi entity tự validate chính nó
-B) Tách mô tả "khớp thế nào" ra khỏi đối tượng được đem ra kiểm tra
-C) Thay repository
-D) Lưu luật vào database
+**A2.** What is the core idea of a Specification?
+A) Each entity validates itself
+B) Separate the description of "how to match" from the object being checked
+C) Replace the repository
+D) Store rules in the database
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 🔍.
 </details>
 
-**A3.** Trong lab, `PricingService` gọi `promotion.AppliesTo(candidate)` lúc checkout. Đó là công dụng nào của Specification?
+**A3.** In the lab, `PricingService` calls `promotion.AppliesTo(candidate)` at checkout. Which use of a Specification is
+that?
 A) Selection
 B) Validation
 C) Building to order
 D) Subsumption
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** Kiểm tra **một** đối tượng trong RAM. 📖 🔍 bảng 3 công dụng.
+**B.** It checks **one** object in memory. 📖 🔍 the table of 3 uses.
 </details>
 
-**A4.** `GET /api/v1/promotions/welcome-vip/audience` đếm khách bằng spec. Đó là công dụng nào?
+**A4.** `GET /api/v1/promotions/welcome-vip/audience` counts customers with a spec. Which use is that?
 A) Validation
 B) Selection
 C) Building to order
 D) Composite
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 🔍 và 🛠️ Bước 5.
+**B.** 📖 🔍 and 🛠️ Step 5.
 </details>
 
-**A5.** Vì sao `Specification<T>` khai báo `ToExpression()` là trừu tượng, còn `IsSatisfiedBy` chỉ compile expression đó?
-A) Expression nhanh hơn Func
-B) Chỉ một Expression mới được EF Core dịch sang SQL, và nó vẫn compile được để dùng trong RAM. Một luật chạy được ở cả hai nơi
-C) Func không dùng được trong C# 14
-D) Để có `Description`
+**A5.** Why does `Specification<T>` declare `ToExpression()` as abstract, while `IsSatisfiedBy` only compiles that
+expression?
+A) Expressions are faster than Funcs
+B) Only an Expression can be translated to SQL by EF Core, and it can still be compiled for in-memory use. One rule runs
+in both places
+C) Funcs cannot be used in C# 14
+D) To have a `Description`
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 🔍 bảng `Expression` hay `Func`.
+**B.** 📖 🔍 the `Expression` or `Func` table.
 </details>
 
-**A6.** Ghép `And` bằng `Expression.AndAlso(left.Body, right.Body)` mà không làm gì thêm thì sao?
-A) Chạy đúng
-B) Cây có hai parameter khác nhau, `Compile()` ném "variable … referenced from scope '', but it is not defined", còn EF không dịch được
-C) Lỗi compile C#
-D) Chỉ sai khi `Or`
+**A6.** What happens if you combine `And` with `Expression.AndAlso(left.Body, right.Body)` and nothing else?
+A) It works
+B) The tree has two different parameters: `Compile()` throws "variable … referenced from scope '', but it is not
+defined", and EF cannot translate it
+C) A C# compile error
+D) It only breaks for `Or`
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** Phải dùng `ReplaceParameter`. 📖 🛠️ Bước 1, 🧯.
+**B.** You must use `ReplaceParameter`. 📖 🛠️ Step 1, 🧯.
 </details>
 
-**A7.** `SpecificationTests` kiểm tra điều gì về **hình dạng** cây của một composite?
-A) Có đúng 3 node
-B) Chỉ có một parameter và không có `InvocationExpression`
-C) Không có hằng số
-D) Có `Description`
+**A7.** What does `SpecificationTests` check about the **shape** of a composite's tree?
+A) It has exactly 3 nodes
+B) It has a single parameter and no `InvocationExpression`
+C) It has no constants
+D) It has a `Description`
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 🔭.
 </details>
 
-**A8.** Trong cây luật của SF-2301, vai trò của `HasTier`, `IsFirstTimeBuyer`, `SubtotalOver` là gì?
+**A8.** In SF-2301's rule tree, what role do `HasTier`, `IsFirstTimeBuyer` and `SubtotalOver` play?
 A) Composite
-B) Leaf (lá): luật nhỏ có tên, test riêng được
+B) Leaf: small named rules that can be tested on their own
 C) Client
 D) Decorator
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 🔍 "Composite: luật lớn = cây của luật nhỏ".
+**B.** 📖 🔍 "Composite: a big rule = a tree of small rules".
 </details>
 
-**A9.** `IsVipMember` được dựng thế nào trong solution?
+**A9.** How is `IsVipMember` built in the solution?
 A) `c => c.Tier >= MembershipTier.Gold`
-B) Lọc `MembershipTier.All` bằng `>=` **ở C#**, biến mỗi hạng thành `HasTier`, rồi ghép bằng `Or`
-C) Một câu SQL viết tay
+B) Filter `MembershipTier.All` with `>=` **in C#**, turn each tier into a `HasTier`, then combine them with `Or`
+C) A hand-written SQL statement
 D) `c => c.Tier.Value >= 2`
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 🛠️ Bước 2.
+**B.** 📖 🛠️ Step 2.
 </details>
 
-**A10.** Break & Fix 2: `c => c.Tier >= LowestVipTier` chạy trên PostgreSQL thì sao?
-A) EF ném "could not be translated"
-B) EF sinh `WHERE "Tier" >= 'Gold'`. PostgreSQL so sánh tên theo chữ cái nên Regular và Silver cũng lọt vào: kết quả sai, không có exception
-C) Đúng như trong RAM
-D) Trả về 0
+**A10.** Break & Fix 2: what happens when `c => c.Tier >= LowestVipTier` runs on PostgreSQL?
+A) EF throws "could not be translated"
+B) EF generates `WHERE "Tier" >= 'Gold'`. PostgreSQL compares the names alphabetically, so Regular and Silver slip in
+too: wrong results, no exception
+C) The same as in memory
+D) It returns 0
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** Test integration báo `should be 2 but was 5`. 📖 💥 kịch bản 2.
+**B.** The integration test reports `should be 2 but was 5`. 📖 💥 scenario 2.
 </details>
 
-**A11.** Break & Fix 1: `db.Customers.AsNoTracking().Count(specification.IsSatisfiedBy)` có kết quả gì?
-A) Lỗi compile
-B) EF ném lỗi translate
-C) Số đếm **đúng**, nhưng `Enumerable.Count` chạy và EF tải toàn bộ bảng `Customers` về RAM. Chỉ test kiểm SQL mới bắt được
-D) Đếm sai
+**A11.** Break & Fix 1: what does `db.Customers.AsNoTracking().Count(specification.IsSatisfiedBy)` produce?
+A) A compile error
+B) EF throws a translation error
+C) The **right** count, but `Enumerable.Count` runs and EF loads the whole `Customers` table into memory. Only a test
+that checks the SQL catches it
+D) A wrong count
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** 📖 💥 kịch bản 1.
+**C.** 📖 💥 scenario 1.
 </details>
 
-**A12.** Vì sao `Promotion` tách `Audience` (về khách) khỏi `Eligibility` (đầy đủ)?
-A) Cho đẹp
-B) Tổng tiền đơn chỉ có lúc checkout, nên không đếm được bằng SQL. Phần về khách thì chạy được trên bảng `Customers`, và cùng object đó nằm trong `Eligibility`
-C) Vì EF không hỗ trợ `And`
-D) Để Lab 24 dùng
+**A12.** Why does `Promotion` separate `Audience` (about the customer) from `Eligibility` (the full rule)?
+A) For looks
+B) The order subtotal only exists at checkout, so it cannot be counted in SQL. The customer part can run on the
+`Customers` table, and that same object sits inside `Eligibility`
+C) EF does not support `And`
+D) For Lab 24 to use
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 🛠️ Bước 3.
+**B.** 📖 🛠️ Step 3.
 </details>
 
-**A13.** `Specification<T>.For<TOuter>(part)` dùng để làm gì?
-A) Lặp qua danh sách
-B) Tái sử dụng spec của một **phần** của candidate, ví dụ `Specification<Customer>` thành `Specification<PromotionCandidate>` qua `c => c.Customer`
-C) Dịch sang SQL
-D) Đổi tên spec
+**A13.** What is `Specification<T>.For<TOuter>(part)` for?
+A) Looping over a list
+B) Reusing a spec on a **part** of the candidate, for example turning a `Specification<Customer>` into a
+`Specification<PromotionCandidate>` via `c => c.Customer`
+C) Translating to SQL
+D) Renaming the spec
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 🛠️ Bước 1.
+**B.** 📖 🛠️ Step 1.
 </details>
 
-**A14.** Đơn đúng **500.000 đ** của một khách Gold có được WELCOME-VIP không?
-A) Có
-B) Không: ticket nói "trên 500k", nên `SubtotalOver` dùng `>` và bảng quyết định có dòng biên này
-C) Tuỳ coupon
-D) Có nếu mua lần đầu
+**A14.** Does an order of exactly **500,000 VND** from a Gold customer get WELCOME-VIP?
+A) Yes
+B) No: the ticket says "over 500k", so `SubtotalOver` uses `>` and the decision table has a row for this boundary
+C) It depends on the coupon
+D) Yes if it is a first purchase
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 🔭 và `WelcomeVipPromotionTests`.
+**B.** 📖 🔭 and `WelcomeVipPromotionTests`.
 </details>
 
-**A15.** Khách Gold có 3 đơn đã thanh toán, đơn 1.000.000 đ, không coupon. Discount và lý do là gì?
-A) 50.000 đ, "Gold member 5%"
-B) 100.000 đ, "Promotion WELCOME-VIP" (giảm giá không cộng dồn, lấy mức tốt nhất)
-C) 150.000 đ, cả hai
+**A15.** A Gold customer with 3 paid orders places a 1,000,000 VND order with no coupon. What is the discount and the
+reason?
+A) 50,000 VND, "Gold member 5%"
+B) 100,000 VND, "Promotion WELCOME-VIP" (discounts do not stack; the best one wins)
+C) 150,000 VND, both
 D) 0
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 🛠️ Bước 4.
+**B.** 📖 🛠️ Step 4.
 </details>
 
-**A16.** Vì sao `Quote` / `Order.Place` giờ nhận `Customer` thay vì `MembershipTier`?
-A) Để Order sửa Customer
-B) Luật khuyến mãi cần **lịch sử mua** (`PaidOrders`), không chỉ hạng. Order chỉ đọc Customer qua domain service, hai aggregate vẫn được lưu riêng
-C) Vì EF yêu cầu
-D) Vì smart enum không truyền được
+**A16.** Why do `Quote` / `Order.Place` now take a `Customer` instead of a `MembershipTier`?
+A) So Order can modify Customer
+B) The promotion rule needs the **purchase history** (`PaidOrders`), not just the tier. Order only reads Customer through
+a domain service, and the two aggregates are still saved separately
+C) EF requires it
+D) A smart enum cannot be passed
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 🛠️ Bước 4.
+**B.** 📖 🛠️ Step 4.
 </details>
 
-**A17.** Vì sao audience được đếm qua `ICustomerReadModel` chứ không qua `ICustomerRepository`?
-A) Repository không có async
-B) Quy ước từ Lab 17 (có architecture test): query handler không dùng repository. Spec dùng được ở read side
-C) Read model nhanh hơn
-D) Không có lý do
+**A17.** Why is the audience counted through `ICustomerReadModel` rather than `ICustomerRepository`?
+A) The repository has no async
+B) The convention from Lab 17 (with an architecture test): query handlers do not use repositories. Specs work on the
+read side too
+C) The read model is faster
+D) No reason
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 🛠️ Bước 5.
+**B.** 📖 🛠️ Step 5.
 </details>
 
-**A18.** Khi nào **không nên** dựng một Specification?
-A) Khi luật có AND/OR
-B) Khi luật chỉ dùng một chỗ, ít đổi, không cần chạy bằng SQL. Một `if` là đủ
-C) Khi có EF Core
-D) Khi có Marketing
+**A18.** When should you **not** build a Specification?
+A) When the rule has AND/OR
+B) When the rule is used in one place, rarely changes, and never needs to run in SQL. An `if` is enough
+C) When EF Core is in use
+D) When Marketing is involved
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 ⚖️ "Khi nào chọn cách nào".
+**B.** 📖 ⚖️ "When to choose which".
 </details>
 
-## Phần B — Từ các link 📚
+## Part B — From the 📚 links
 
-**B1.** Theo *Evans & Fowler — Specifications*, ba công dụng của Specification là gì?
+**B1.** According to *Evans & Fowler — Specifications*, what are the three uses of a Specification?
 A) Create, Read, Update
 B) Selection, Validation, Building (construction) to order
 C) Query, Command, Event
 D) Filter, Sort, Page
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 [Specifications (PDF)](https://martinfowler.com/apsupp/spec.pdf).
 </details>
 
-**B2.** Bài báo mô tả **Hard Coded Specification** về bản chất giống pattern nào của Gang of Four?
+**B2.** The paper describes the **Hard Coded Specification** as essentially which Gang of Four pattern?
 A) Observer
 B) Strategy
 C) Singleton
 D) Adapter
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** Mỗi luật là một đoạn code (một subclass). 📖 [Specifications (PDF)](https://martinfowler.com/apsupp/spec.pdf).
+**B.** Each rule is a piece of code (a subclass). 📖 [Specifications (PDF)](https://martinfowler.com/apsupp/spec.pdf).
 </details>
 
-**B3.** Theo bài báo, Composite Specification dùng pattern nào để "đi con đường giữa" hard coded và parameterized?
-A) Interpreter: lập trình viên cung cấp phần tử cơ bản và cách ghép, người dùng tự lắp
+**B3.** According to the paper, which pattern does the Composite Specification use to "take the middle path" between
+hard-coded and parameterized?
+A) Interpreter: the programmer supplies the basic elements and how to combine them, and users assemble them
 B) Visitor
 C) Proxy
 D) Builder
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **A.** 📖 [Specifications (PDF)](https://martinfowler.com/apsupp/spec.pdf).
 </details>
 
-**B4.** **Subsumption** trong bài báo là gì?
-A) Gộp hai bảng
-B) So sánh hai specification để biết thoả spec này có kéo theo thoả spec kia không (`isGeneralizationOf`)
-C) Xoá spec trùng
-D) Cache kết quả
+**B4.** What is **subsumption** in the paper?
+A) Merging two tables
+B) Comparing two specifications to tell whether satisfying one implies satisfying the other (`isGeneralizationOf`)
+C) Deleting duplicate specs
+D) Caching results
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** Bài báo nói nó đặc biệt hợp với Composite Specification. 📖 [Specifications (PDF)](https://martinfowler.com/apsupp/spec.pdf).
+**B.** The paper says it fits the Composite Specification especially well. 📖 [Specifications (PDF)](https://martinfowler.com/apsupp/spec.pdf).
 </details>
 
-**B5.** Theo bài báo, nhược điểm chính của **Parameterized Specification** là gì?
-A) Không chạy lúc runtime
-B) Chỉ đổi được những tham số đã có. Tham số mới cần code mới, và nhiều tham số thì khó code, khó dùng
-C) Không test được
-D) Chậm
+**B5.** According to the paper, what is the main drawback of the **Parameterized Specification**?
+A) It does not run at runtime
+B) Only the existing parameters can be changed. New parameters need new code, and many parameters make it hard to code
+and hard to use
+C) It cannot be tested
+D) It is slow
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 [Specifications (PDF)](https://martinfowler.com/apsupp/spec.pdf).
 </details>
 
-**B6.** Theo *Khorikov — Specification pattern: C# implementation*, vì sao `GenericSpecification<T>` (bọc một expression tuỳ ý) là "bad practice"?
-A) Chậm
-B) Nó chỉ là cái hộp chứa thông tin client truyền vào, tự nó không chứa tri thức domain nào
-C) Không compile
-D) EF không hỗ trợ generic
+**B6.** According to *Khorikov — Specification pattern: C# implementation*, why is `GenericSpecification<T>` (wrapping
+an arbitrary expression) "bad practice"?
+A) It is slow
+B) It is just a box for whatever the client passes in, and holds no domain knowledge of its own
+C) It does not compile
+D) EF does not support generics
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 [Khorikov](https://enterprisecraftsmanship.com/posts/specification-pattern-c-implementation/).
 </details>
 
-**B7.** Khorikov khuyên kiểu trả về nào cho repository?
-A) `IQueryable<T>`, cho linh hoạt
-B) Không trả `IQueryable<T>` (lộ khái niệm DB, vi phạm DRY), mà dùng `IReadOnlyList` / `IReadOnlyCollection`
+**B7.** Which return type does Khorikov recommend for repositories?
+A) `IQueryable<T>`, for flexibility
+B) Not `IQueryable<T>` (it leaks DB concepts and breaks DRY), but `IReadOnlyList` / `IReadOnlyCollection`
 C) `dynamic`
 D) `DataTable`
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 [Khorikov](https://enterprisecraftsmanship.com/posts/specification-pattern-c-implementation/).
 </details>
 
-**B8.** Trong cài đặt khuyên dùng của Khorikov, `IsSatisfiedBy` được viết thế nào?
-A) Abstract, mỗi spec tự viết
-B) Không virtual: compile `ToExpression()` rồi gọi delegate với entity
-C) Gọi database
-D) Dùng reflection
+**B8.** In Khorikov's recommended implementation, how is `IsSatisfiedBy` written?
+A) Abstract, each spec writes its own
+B) Non-virtual: compile `ToExpression()` and invoke the delegate with the entity
+C) It calls the database
+D) Using reflection
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** Giống lab, nhưng lab cache delegate đã compile. 📖 [Khorikov](https://enterprisecraftsmanship.com/posts/specification-pattern-c-implementation/).
+**B.** The same as the lab, except the lab caches the compiled delegate. 📖 [Khorikov](https://enterprisecraftsmanship.com/posts/specification-pattern-c-implementation/).
 </details>
 
-**B9.** Theo *Refactoring.Guru — Composite*, ba vai trò chính (ngoài Client) là gì?
+**B9.** According to *Refactoring.Guru — Composite*, what are the three main roles (besides the Client)?
 A) Subject, Observer, Event
-B) Component, Leaf, Container (còn gọi là composite)
+B) Component, Leaf, Container (also called composite)
 C) Context, Strategy, Factory
 D) Handler, Chain, Request
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 [Composite](https://refactoring.guru/design-patterns/composite).
 </details>
 
-**B10.** Theo Refactoring.Guru, nhược điểm của Composite là gì?
-A) Không đệ quy được
-B) Khó đưa ra một interface chung cho các class có chức năng khác nhau quá nhiều
-C) Vi phạm Open/Closed
-D) Chỉ dùng được với UI
+**B10.** According to Refactoring.Guru, what is a drawback of Composite?
+A) It cannot recurse
+B) It can be hard to provide a common interface for classes whose functionality differs too much
+C) It violates Open/Closed
+D) It only works for UI
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 [Composite](https://refactoring.guru/design-patterns/composite).
 </details>
 
-**B11.** Theo *EF Core — Client vs. Server Evaluation*, EF làm gì khi một biểu thức trong `Where` không dịch được sang SQL?
-A) Âm thầm tải hết dữ liệu và lọc ở client
-B) Ném exception lúc chạy, vì đánh giá ở client chỗ đó có thể kéo toàn bộ dữ liệu về RAM
-C) Bỏ qua điều kiện
-D) Ghi warning rồi tiếp tục
+**B11.** According to *EF Core — Client vs. Server Evaluation*, what does EF do when an expression in `Where` cannot be
+translated to SQL?
+A) Silently loads all the data and filters on the client
+B) Throws at runtime, because client evaluation there could pull the whole data set into memory
+C) Ignores the condition
+D) Logs a warning and carries on
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** Chỉ **projection cuối cùng** (`Select` trên cùng) mới được đánh giá ở client. 📖 [Client vs. Server Evaluation](https://learn.microsoft.com/en-us/ef/core/querying/client-eval).
+**B.** Only the **top-level projection** (the final `Select`) may be evaluated on the client. 📖 [Client vs. Server Evaluation](https://learn.microsoft.com/en-us/ef/core/querying/client-eval).
 </details>
 
-**B12.** Theo cùng trang, muốn **cố ý** đánh giá ở client (dữ liệu nhỏ, operator không dịch được) thì làm gì?
-A) Bật `ClientEvaluation = true`
-B) Gọi `AsEnumerable` / `ToList` (hoặc `AsAsyncEnumerable` / `ToListAsync`) trước phần không dịch được
-C) Dùng `FromSql`
-D) Không thể
+**B12.** According to the same page, how do you evaluate on the client **on purpose** (small data, an operator that
+cannot be translated)?
+A) Set `ClientEvaluation = true`
+B) Call `AsEnumerable` / `ToList` (or `AsAsyncEnumerable` / `ToListAsync`) before the untranslatable part
+C) Use `FromSql`
+D) It is impossible
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** Cũng chính vì vậy mà `Func` (kịch bản 1) không ném lỗi: nó đã rơi sang LINQ to Objects. 📖 [Client vs. Server Evaluation](https://learn.microsoft.com/en-us/ef/core/querying/client-eval).
+**B.** That is also why the `Func` (scenario 1) throws nothing: it has already fallen through to LINQ to Objects. 📖 [Client vs. Server Evaluation](https://learn.microsoft.com/en-us/ef/core/querying/client-eval).
 </details>

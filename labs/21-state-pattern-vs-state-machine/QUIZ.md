@@ -1,339 +1,344 @@
-# Lab 21 — Quiz (30 câu)
+# Lab 21 — Quiz (30 questions)
 
-> Làm **sau khi** học xong lab và đọc các link 📚. Mở ở **Markdown preview** để đáp án được ẩn.
-> **Phần A** (18 câu): kiến thức lab · **Phần B** (12 câu): từ các link 📚, mỗi câu ghi nguồn.
-> Thang điểm: **≥ 25/30** đạt · 20–24: đọc lại phần sai · < 20: học lại lab.
+> Take it **after** finishing the lab and reading the 📚 links. Open it in **Markdown preview** so the answers stay hidden.
+> **Part A** (18 questions): lab knowledge · **Part B** (12 questions): from the 📚 links, each with its source.
+> Scoring: **≥ 25/30** pass · 20–24: reread what you missed · < 20: redo the lab.
 
-## Phần A — Kiến thức của lab
+## Part A — Lab knowledge
 
-**A1.** Vấn đề gốc của cách "enum + guard trong từng method" đến hết Lab 20 là gì?
-A) Chậm
-B) Cùng một luật ("trạng thái nào được hoàn tiền") lặp ở nhiều chỗ, và không có chỗ nào cho thấy toàn bộ vòng đời
-C) Không lưu được xuống DB
-D) Enum không dùng được trong C#
+**A1.** What was the root problem with "an enum + guards in each method" up to Lab 20?
+A) It was slow
+B) The same rule ("which statuses may be refunded") was repeated in many places, and nowhere showed the whole lifecycle
+C) It could not be saved to the DB
+D) Enums cannot be used in C#
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 🔍 *Luật chuyển trạng thái bị rải khắp nơi*.
+**B.** 📖 🔍 *Transition rules scattered everywhere*.
 </details>
 
-**A2.** Bốn trạng thái mới của Lab 21 là gì?
+**A2.** What are Lab 21's four new statuses?
 A) Placed, Confirmed, Closed, Archived
 B) Pending, Failed, Expired, Done
 C) Packed, Delivered, ReturnRequested, Returned
 D) OnHold, Disputed, Lost, Found
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **C.** 📖 🎫.
 </details>
 
-**A3.** "Luật chuyển" khác "hành vi theo trạng thái" ở điểm nào?
-A) Luật chuyển trả lời "trigger nào được phép ở đâu, dẫn tới đâu". Hành vi theo trạng thái là cùng một lời gọi nhưng làm việc khác nhau tuỳ trạng thái
-B) Hai khái niệm giống nhau
-C) Luật chuyển nằm ở API
-D) Hành vi theo trạng thái là event
+**A3.** How do "transition rules" differ from "state-dependent behaviour"?
+A) Transition rules answer "which trigger is allowed where, and where does it lead". State-dependent behaviour is the same
+call doing different work depending on the state
+B) They are the same thing
+C) Transition rules live in the API
+D) State-dependent behaviour is an event
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**A.** 📖 🔍 *Ba khái niệm hay bị trộn lẫn*.
+**A.** 📖 🔍 *Three concepts that get mixed up*.
 </details>
 
-**A4.** Vì sao production chọn bảng transition thay vì State Pattern?
-A) State Pattern bị cấm
-B) Bảng nhanh hơn
-C) Trạng thái của ShopFlow chủ yếu khác nhau ở luật chuyển. Bảng nhỏ nhất, test được từng dòng, sinh được sơ đồ, Domain không phải phụ thuộc gì
-D) Không có lý do
+**A4.** Why does production choose a transition table over the State Pattern?
+A) The State Pattern is forbidden
+B) A table is faster
+C) ShopFlow's statuses differ mainly in their transition rules. A table is the smallest, every row can be tested, a
+diagram can be generated from it, and the Domain needs no dependency
+D) No reason
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **C.** 📖 ⚖️.
 </details>
 
-**A5.** Trong `Order`, đâu là nơi **duy nhất** gán `Status`?
-A) Constructor
-B) `Move(trigger)`, dùng `OrderLifecycle.Next`
+**A5.** In `Order`, what is the **only** place that assigns `Status`?
+A) The constructor
+B) `Move(trigger)`, using `OrderLifecycle.Next`
 C) EF Core
-D) Mọi method
+D) Every method
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 🛠️ *Bước 2*.
+**B.** 📖 🛠️ *Step 2*.
 </details>
 
-**A6.** Vì sao `Move` **ném exception** khi không có transition, thay vì trả về `Result`?
-A) Vì Result chậm
-B) Do quên viết
-C) Để client bắt
-D) Method đã kiểm tra `CanFire` trước rồi. Tới được `Move` mà không có dòng tương ứng là bug lập trình
+**A6.** Why does `Move` **throw** when there is no transition, instead of returning a `Result`?
+A) Results are slow
+B) It was forgotten
+C) So the client can catch it
+D) The method has already checked `CanFire`. Reaching `Move` without a matching row is a programming bug
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**D.** 📖 🛠️ *Bước 2*; 💥 kịch bản 2.
+**D.** 📖 🛠️ *Step 2*; 💥 scenario 2.
 </details>
 
-**A7.** Hoàn một phần tiền được mô hình hoá thế nào trong bảng?
-A) Không mô hình hoá
-B) Trigger `RefundPartially` quay về chính trạng thái đó (self-transition). `RefundInFull` dẫn tới Refunded
-C) Một trạng thái mới `PartiallyRefunded`
-D) Bằng một cờ boolean
+**A7.** How is a partial refund modelled in the table?
+A) It is not modelled
+B) The trigger `RefundPartially` returns to the same state (a self-transition). `RefundInFull` leads to Refunded
+C) A new `PartiallyRefunded` state
+D) A boolean flag
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.**
 </details>
 
-**A8.** Đơn ở trạng thái Delivered muốn được hoàn tiền thì sao?
-A) Hoàn ngay
-B) Phải đi qua luồng trả hàng: RequestReturn → ReceiveReturn → Returned, rồi mới hoàn
-C) Huỷ đơn
-D) Không bao giờ được hoàn
+**A8.** What happens when an order in Delivered is to be refunded?
+A) It is refunded straight away
+B) It must go through the return flow: RequestReturn → ReceiveReturn → Returned, and only then be refunded
+C) The order is cancelled
+D) It can never be refunded
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** Test `A_delivered_order_is_refunded_only_through_a_return`.
 </details>
 
-**A9.** RejectReturn đưa đơn về trạng thái nào?
+**A9.** Which state does RejectReturn take the order back to?
 A) Delivered
 B) Cancelled
 C) Refunded
 D) Shipped
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **A.**
 </details>
 
-**A10.** `LifecycleContractTests` đặt bao nhiêu câu hỏi cho mỗi cách cài đặt?
+**A10.** How many questions does `LifecycleContractTests` ask of each implementation?
 A) 18
 B) 10
 C) 11
-D) 110 (10 trạng thái × 11 trigger), kiểm cả chiều được phép lẫn bị từ chối
+D) 110 (10 states × 11 triggers), checking both the allowed and the refused directions
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**D.** 📖 🛠️ *Bước 1*.
+**D.** 📖 🛠️ *Step 1*.
 </details>
 
-**A11.** Vì sao bảng của BA (`ApprovedLifecycle`) được viết **độc lập** với `OrderLifecycle`?
-A) Cho dài hơn
-B) Nếu test lấy mong đợi từ chính code production thì nó luôn xanh và không kiểm được gì
-C) Vì khác ngôn ngữ
-D) Bắt buộc bởi xUnit
+**A11.** Why is the BA's table (`ApprovedLifecycle`) written **independently** of `OrderLifecycle`?
+A) To make it longer
+B) If the test took its expectations from the production code itself, it would always be green and check nothing
+C) Because it is in a different language
+D) xUnit requires it
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.**
 </details>
 
-**A12.** Test `The_documented_diagram_is_the_one_the_code_runs` bảo vệ điều gì?
-A) Tốc độ
-B) Hiệu năng SQL
-C) Sơ đồ BA đọc trong `docs/order-lifecycle.md` luôn khớp với bảng mà code đang chạy
-D) Mermaid cài đúng
+**A12.** What does the test `The_documented_diagram_is_the_one_the_code_runs` protect?
+A) Speed
+B) SQL performance
+C) The diagram the BA reads in `docs/order-lifecycle.md` always matches the table the code runs
+D) That Mermaid is installed correctly
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** 📖 🛠️ *Bước 3*.
+**C.** 📖 🛠️ *Step 3*.
 </details>
 
-**A13.** Trong cách làm bằng Stateless, trạng thái được lưu ở đâu?
-A) Bên ngoài machine (accessor/mutator), nên aggregate vẫn là chủ của `Status`
-B) Trong machine
-C) Trong DB riêng
-D) Trong static field
+**A13.** In the Stateless version, where is the state stored?
+A) Outside the machine (accessor/mutator), so the aggregate still owns `Status`
+B) Inside the machine
+C) In a separate DB
+D) In a static field
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**A.** 📖 🛠️ *Bước 4*.
+**A.** 📖 🛠️ *Step 4*.
 </details>
 
-**A14.** `PermitIf(RequestReturn, ReturnRequested, _returnWindowOpen, "within 7 days")` minh hoạ tính năng gì?
-A) Hierarchical state
-B) Guard clause: transition chỉ được phép khi điều kiện đúng
-C) Entry action
-D) Parameterised trigger
+**A14.** Which feature does `PermitIf(RequestReturn, ReturnRequested, _returnWindowOpen, "within 7 days")` illustrate?
+A) Hierarchical states
+B) A guard clause: the transition is only allowed when the condition holds
+C) An entry action
+D) A parameterised trigger
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** Test `Stateless_guards_a_transition_with_PermitIf`.
 </details>
 
-**A15.** Trong State Pattern của lab, `RefundableState` dùng để làm gì?
-A) Lưu số tiền
-B) Gọi DB
-C) Gom luật hoàn tiền chung cho Paid, Packed, Shipped, Returned thay vì chép 4 lần
-D) Kết thúc vòng đời
+**A15.** In the lab's State Pattern, what is `RefundableState` for?
+A) Storing the amount
+B) Calling the DB
+C) Grouping the refund rules shared by Paid, Packed, Shipped and Returned instead of copying them 4 times
+D) Ending the lifecycle
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **C.**
 </details>
 
-**A16.** Break & Fix kịch bản 1 (switch quên nhánh `RejectReturn`) cho kết quả gì?
-A) Không test nào đỏ
-B) 1 test đỏ, chỉ đúng `ReturnRequested --RejectReturn--> expected Delivered, got refused`
-C) Lỗi biên dịch
-D) Mọi test đỏ
+**A16.** What does Break & Fix scenario 1 (a switch missing the `RejectReturn` branch) produce?
+A) No red test
+B) 1 red test, exactly `ReturnRequested --RejectReturn--> expected Delivered, got refused`
+C) A compile error
+D) Every test is red
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 💥.
 </details>
 
-**A17.** Vì sao thêm trạng thái mới không cần migration DB?
-A) Không lưu trạng thái
-B) EF tự sinh
-C) Do PostgreSQL
-D) Status được lưu dạng text (`HasConversion<string>()`), nên thêm hoặc đổi thứ tự member không đổi schema (miễn tên ≤ 20 ký tự)
+**A17.** Why does adding a new state need no DB migration?
+A) The state is not stored
+B) EF generates it
+C) Because of PostgreSQL
+D) Status is stored as text (`HasConversion<string>()`), so adding or reordering members does not change the schema (as
+long as names are ≤ 20 characters)
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **D.** 📖 🔭.
 </details>
 
-**A18.** `order.PermittedTriggers` dùng để làm gì?
-A) Cho biết lúc này được làm gì, ví dụ để quyết định nút nào hiện trên màn back-office
-B) Ghi log
-C) Đếm số đơn
-D) Kiểm concurrency
+**A18.** What is `order.PermittedTriggers` for?
+A) Telling what can be done right now, for example to decide which buttons show on the back-office screen
+B) Logging
+C) Counting orders
+D) Checking concurrency
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**A.** 📖 🛠️ *Bước 2*.
+**A.** 📖 🛠️ *Step 2*.
 </details>
 
-## Phần B — Từ các link Đọc thêm
+## Part B — From the 📚 links
 
-**B1.** Theo *Refactoring.Guru — State*, ý định (intent) của State pattern là gì?
-A) Tạo object phức tạp từng bước
-B) Thông báo cho nhiều object
-C) Cho phép một object đổi hành vi khi trạng thái nội bộ của nó thay đổi, như thể nó đổi class
-D) Bọc thêm hành vi
+**B1.** According to *Refactoring.Guru — State*, what is the intent of the State pattern?
+A) Build complex objects step by step
+B) Notify many objects
+C) Let an object change its behaviour when its internal state changes, as if it changed its class
+D) Wrap extra behaviour around an object
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **C.** 📖 [Refactoring.Guru — State](https://refactoring.guru/design-patterns/state).
 </details>
 
-**B2.** Cùng trang: State pattern liên quan mật thiết tới khái niệm nào?
+**B2.** Same page: which concept is the State pattern closely related to?
 A) Finite-State Machine
 B) Dependency Injection
 C) Event Sourcing
 D) Observer
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **A.** 📖 [Refactoring.Guru — State](https://refactoring.guru/design-patterns/state) — *Problem*.
 </details>
 
-**B3.** Cùng trang: nhược điểm lớn nhất của state machine cài bằng `if`/`switch` là gì?
-A) Không chạy được
-B) Các câu điều kiện khổng lồ, phình ra theo mỗi trạng thái mới
-C) Tốn RAM
-D) Không test được
+**B3.** Same page: what is the biggest weakness of a state machine built with `if`/`switch`?
+A) It does not run
+B) Huge conditionals that grow with every new state
+C) It uses a lot of RAM
+D) It cannot be tested
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 [Refactoring.Guru — State](https://refactoring.guru/design-patterns/state).
 </details>
 
-**B4.** Cùng trang: ai được phép kích hoạt chuyển trạng thái?
-A) Chỉ context
-B) Chỉ client
-C) Không ai
-D) Cả context lẫn các concrete state
+**B4.** Same page: who may trigger a state transition?
+A) Only the context
+B) Only the client
+C) No one
+D) Both the context and the concrete states
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **D.** 📖 [Refactoring.Guru — State](https://refactoring.guru/design-patterns/state) — *Structure*.
 </details>
 
-**B5.** Cùng trang: nhược điểm (con) của State pattern được nêu là gì?
-A) Vi phạm Open/Closed
-B) Có thể là overkill nếu state machine chỉ có vài trạng thái hoặc hiếm khi thay đổi
-C) Không dùng được với C#
-D) Chậm
+**B5.** Same page: which drawback (con) of the State pattern is listed?
+A) It violates Open/Closed
+B) It can be overkill if the state machine has only a few states or rarely changes
+C) It cannot be used in C#
+D) It is slow
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 [Refactoring.Guru — State](https://refactoring.guru/design-patterns/state) — *Pros and Cons*.
 </details>
 
-**B6.** Cùng trang: State khác Strategy ở điểm nào?
-A) Không khác
-B) Strategy có trạng thái
-C) Các strategy độc lập, không biết nhau. Các state có thể biết nhau (một state chuyển sang state khác)
-D) State không có interface
+**B6.** Same page: how does State differ from Strategy?
+A) No difference
+B) Strategies hold state
+C) Strategies are independent and unaware of each other. States may know about each other (one state switches to
+another)
+D) State has no interface
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **C.** 📖 [Refactoring.Guru — State](https://refactoring.guru/design-patterns/state) — *Relations with Other Patterns*.
 </details>
 
-**B7.** Theo README của Stateless, external state storage được cấu hình thế nào?
-A) Constructor của `StateMachine` nhận hai hàm: một hàm đọc và một hàm ghi trạng thái
-B) Qua file config
-C) Qua database
-D) Không hỗ trợ
+**B7.** According to the Stateless README, how is external state storage configured?
+A) The `StateMachine` constructor takes two functions: one that reads the state and one that writes it
+B) Through a config file
+C) Through a database
+D) It is not supported
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **A.** 📖 [Stateless](https://github.com/dotnet-state-machine/stateless).
 </details>
 
-**B8.** Theo README của Stateless, mặc định khi fire một trigger không được phép thì sao?
-A) Bỏ qua
-B) Trả false
-C) Ném exception. Có thể dùng `Ignore(trigger)` hoặc `OnUnhandledTrigger` để đổi
-D) Chuyển về trạng thái đầu
+**B8.** According to the Stateless README, what happens by default when a trigger that is not allowed is fired?
+A) It is ignored
+B) It returns false
+C) It throws an exception. `Ignore(trigger)` or `OnUnhandledTrigger` can change that
+D) It returns to the initial state
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **C.** 📖 [Stateless](https://github.com/dotnet-state-machine/stateless).
 </details>
 
-**B9.** Theo README của Stateless, `PermitReentry` khác `InternalTransition` ở điểm nào?
-A) Giống nhau
-B) `PermitReentry` chạy lại exit và entry action của trạng thái. `InternalTransition` xử lý trigger mà không đổi trạng thái
-C) `InternalTransition` đổi trạng thái
-D) `PermitReentry` không tồn tại
+**B9.** According to the Stateless README, how does `PermitReentry` differ from `InternalTransition`?
+A) They are the same
+B) `PermitReentry` reruns the state's exit and entry actions. `InternalTransition` handles the trigger without changing
+state
+C) `InternalTransition` changes state
+D) `PermitReentry` does not exist
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 [Stateless](https://github.com/dotnet-state-machine/stateless).
 </details>
 
-**B10.** Theo README của Stateless, guard (`PermitIf`) nên có tính chất gì?
-A) Gọi DB
-B) Có side effect
-C) Chạy một lần
-D) Các guard trong một trạng thái phải loại trừ lẫn nhau và không có side effect, vì chúng chạy ở mỗi lần fire
+**B10.** According to the Stateless README, what properties should guards (`PermitIf`) have?
+A) They call the DB
+B) They have side effects
+C) They run once
+D) The guards within a state must be mutually exclusive and side-effect free, since they run on every fire
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **D.** 📖 [Stateless](https://github.com/dotnet-state-machine/stateless).
 </details>
 
-**B11.** Theo README của Stateless, thư viện xuất sơ đồ ra những định dạng nào?
-A) DOT, Mermaid và PlantUML
-B) Chỉ PNG
-C) Chỉ SVG
-D) Không xuất được
+**B11.** According to the Stateless README, which formats can the library export diagrams to?
+A) DOT, Mermaid and PlantUML
+B) Only PNG
+C) Only SVG
+D) It cannot export
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **A.** 📖 [Stateless](https://github.com/dotnet-state-machine/stateless).
 </details>
 
-**B12.** Theo tài liệu *Mermaid — State diagrams*, `[*]` nghĩa là gì?
-A) Trạng thái lỗi
-B) Mọi trạng thái
-C) Trạng thái bắt đầu hoặc kết thúc, tuỳ theo chiều mũi tên (`[*] --> s1` là bắt đầu, `s1 --> [*]` là kết thúc)
-D) Comment
+**B12.** According to *Mermaid — State diagrams*, what does `[*]` mean?
+A) An error state
+B) Every state
+C) The start or end state, depending on the arrow's direction (`[*] --> s1` is the start, `s1 --> [*]` is the end)
+D) A comment
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **C.** 📖 [Mermaid — State diagrams](https://mermaid.js.org/syntax/stateDiagram.html).
 </details>

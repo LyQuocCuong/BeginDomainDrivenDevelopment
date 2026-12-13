@@ -1,339 +1,350 @@
-# Lab 24 — Quiz (30 câu)
+# Lab 24 — Quiz (30 questions)
 
-> Làm **sau khi** học xong lab và đọc các link 📚. Mở ở **Markdown preview** để đáp án được ẩn.
-> **Phần A** (18 câu): kiến thức lab · **Phần B** (12 câu): từ các link 📚, mỗi câu ghi nguồn.
-> Thang điểm: **≥ 25/30** đạt · 20–24: đọc lại phần sai · < 20: học lại lab.
+> Take it **after** finishing the lab and reading the 📚 links. Open it in **Markdown preview** so the answers stay hidden.
+> **Part A** (18 questions): lab knowledge · **Part B** (12 questions): from the 📚 links, each with its source.
+> Scoring: **≥ 25/30** pass · 20–24: reread what you missed · < 20: redo the lab.
 
-## Phần A — Kiến thức của lab
+## Part A — Lab knowledge
 
-**A1.** Vì sao thứ tự áp giảm giá là **luật nghiệp vụ** chứ không phải chi tiết cài đặt?
-A) Vì code chạy nhanh hơn
-B) Vì đổi thứ tự sẽ đổi số tiền khách trả (330.500 thành 320.500 trong ví dụ), và kế toán phải đối soát với hoá đơn
-C) Vì EF Core yêu cầu
-D) Vì Marketing thích
+**A1.** Why is the order in which discounts apply a **business rule** rather than an implementation detail?
+A) The code runs faster
+B) Changing the order changes what the customer pays (330,500 becomes 320,500 in the example), and accounting must
+reconcile it with the invoice
+C) EF Core requires it
+D) Marketing likes it
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 🔍 "Thứ tự là luật nghiệp vụ".
+**B.** 📖 🔍 "Order is a business rule".
 </details>
 
-**A2.** Gold 5% rồi coupon 10% trên đơn 1.000.000 đ (không có khuyến mãi) thì giảm bao nhiêu?
-A) 150.000
-B) 145.000 (50.000 + 10% của 950.000)
-C) 100.000
-D) 50.000
+**A2.** Gold 5% then a 10% coupon on a 1,000,000 VND order (no promotion): how much is the discount?
+A) 150,000
+B) 145,000 (50,000 + 10% of 950,000)
+C) 100,000
+D) 50,000
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** Mỗi mức % tính trên **phần còn lại**. 📖 `Discounts_stack_each_percentage_on_what_is_left`.
+**B.** Each percentage applies to **what is left**. 📖 `Discounts_stack_each_percentage_on_what_is_left`.
 </details>
 
-**A3.** Trong Chain of Responsibility của lab, **ai** quyết định có chạy bước tiếp theo?
+**A3.** In the lab's Chain of Responsibility, **who** decides whether the next step runs?
 A) `PricingService`
-B) Chính mỗi handler: gọi `Next(...)` hoặc không
-C) Một vòng `foreach`
+B) Each handler itself: it calls `Next(...)` or not
+C) A `foreach` loop
 D) Priority
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 🔍 bảng ba cách, 🛠️ Bước 3.
+**B.** 📖 🔍 the table of three approaches, 🛠️ Step 3.
 </details>
 
-**A4.** Handler nào có thể **dừng** chuỗi, và dừng thế nào?
-A) `DiscountCap`, bằng exception
-B) `CouponRules`: trả `Result` lỗi (hết hạn, chưa đủ tối thiểu, `coupon.same_kind`) mà không gọi `Next`
+**A4.** Which handler can **stop** the chain, and how?
+A) `DiscountCap`, with an exception
+B) `CouponRules`: it returns a failed `Result` (expired, below the minimum, `coupon.same_kind`) without calling `Next`
 C) `MemberDiscount`
-D) Không handler nào
+D) No handler
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 `A_refusal_stops_the_chain_nothing_after_it_runs`.
 </details>
 
-**A5.** Vì sao `CouponRules` đứng **đầu** chuỗi?
-A) Cho đẹp
-B) Để coupon không hợp lệ từ chối cả đơn **trước** khi tính bất kỳ khoản giảm nào
-C) Vì nó nhanh nhất
-D) Vì EF
+**A5.** Why is `CouponRules` **first** in the chain?
+A) For looks
+B) So an invalid coupon rejects the whole order **before** any discount is calculated
+C) It is the fastest
+D) Because of EF
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 comment của `CouponRules`.
+**B.** 📖 the comment on `CouponRules`.
 </details>
 
-**A6.** Vì sao `DiscountCap` đứng **cuối**?
-A) Ngẫu nhiên
-B) Trần phải thấy **mọi** khoản giảm thì mới cắt đúng 50% tổng
-C) Vì nó trả lỗi
-D) Vì nó dùng `Remaining`
+**A6.** Why is `DiscountCap` **last**?
+A) Chance
+B) The cap must see **every** discount to cut the total correctly at 50%
+C) It returns errors
+D) It uses `Remaining`
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 🎤 câu 5.
+**B.** 📖 🎤 question 5.
 </details>
 
-**A7.** Một đơn bị chạm trần 50%. `DiscountState` ghi gì?
-A) Sửa từng dòng giảm cho đủ 50%
-B) `Discount` = mức trần, `CappedFrom` = tổng trước khi cắt, `Applied` giữ nguyên từng dòng; lý do kết thúc bằng ", capped at 50%"
-C) Xoá dòng cuối
-D) Báo lỗi
+**A7.** An order hits the 50% cap. What does `DiscountState` record?
+A) It edits each discount line to add up to 50%
+B) `Discount` = the cap, `CappedFrom` = the total before the cut, `Applied` keeps every line unchanged; the reason ends
+with ", capped at 50%"
+C) It deletes the last line
+D) It reports an error
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 `The_cap_remembers_what_it_cut`.
 </details>
 
-**A8.** Một đơn có hai coupon %. Kết quả là gì?
-A) Lấy coupon lớn hơn
-B) Lỗi `coupon.same_kind`: mỗi đơn tối đa một coupon mỗi loại
-C) Cộng cả hai
-D) Bỏ qua cả hai
+**A8.** An order has two percentage coupons. What is the result?
+A) The larger coupon wins
+B) The error `coupon.same_kind`: at most one coupon of each kind per order
+C) Both are added
+D) Both are ignored
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 🎫 và bảng contract.
+**B.** 📖 🎫 and the contract table.
 </details>
 
-**A9.** Coupon `GIAM50K` (trừ 50.000 đ, không có mức tối thiểu) dùng cho đơn 40.000 đ. Giảm bao nhiêu?
-A) 50.000
-B) 40.000
-C) 20.000: coupon chỉ được tối đa phần còn lại (40.000), rồi trần 50% cắt còn 20.000
+**A9.** The coupon `GIAM50K` (50,000 VND off, no minimum) is used on a 40,000 VND order. How much is the discount?
+A) 50,000
+B) 40,000
+C) 20,000: the coupon can take at most what is left (40,000), then the 50% cap cuts it to 20,000
 D) 0
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** 📖 dòng "amount larger than the goods".
+**C.** 📖 the "amount larger than the goods" row.
 </details>
 
-**A10.** Vì sao `DiscountState` là record **bất biến**?
-A) Cho nhanh
-B) Mỗi bước trả state mới, nên không handler nào sửa được quyết định của bước trước, và test xem được state sau từng bước
-C) Vì EF yêu cầu
-D) Vì record bắt buộc bất biến
+**A10.** Why is `DiscountState` an **immutable** record?
+A) Speed
+B) Each step returns a new state, so no handler can change an earlier step's decision, and tests can inspect the state
+after each step
+C) EF requires it
+D) Records must be immutable
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 🛠️ Bước 2.
+**B.** 📖 🛠️ Step 2.
 </details>
 
-**A11.** Bẫy riêng của Chain of Responsibility mà Pipeline không có là gì?
-A) Không dừng được
-B) Một handler quên gọi `Next` sẽ âm thầm bỏ qua mọi bước sau nó
-C) Không test được
-D) Chậm
+**A11.** Which trap belongs to Chain of Responsibility but not to a Pipeline?
+A) It cannot stop
+B) A handler that forgets to call `Next` silently skips every step after it
+C) It cannot be tested
+D) It is slow
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 ⚖️ và 🧯.
+**B.** 📖 ⚖️ and 🧯.
 </details>
 
-**A12.** Trong rules engine tự viết của lab, thứ tự chạy nằm ở đâu?
-A) Thứ tự khai báo
-B) Các con số `Priority` (engine sắp xếp), cộng với cờ `StopAfter`
-C) Tên rule
-D) Ngẫu nhiên
+**A12.** In the lab's hand-written rules engine, where does the running order live?
+A) The declaration order
+B) The `Priority` numbers (the engine sorts them), plus the `StopAfter` flag
+C) The rule names
+D) It is random
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** Danh sách được cố ý khai báo lộn xộn. 📖 `RulesEngineCalculator`.
+**B.** The list is deliberately declared out of order. 📖 `RulesEngineCalculator`.
 </details>
 
-**A13.** Break & Fix 1 đổi chỗ coupon % và coupon trừ tiền trong `DiscountChain.Standard`. Điều gì xảy ra?
-A) Không test nào đỏ
-B) Contract test `chain` đỏ (330,500 thành 320,500), thêm test thứ tự chuỗi và test checkout; `pipeline` và `rules` vẫn xanh
-C) Lỗi compile
-D) Chỉ test integration đỏ
+**A13.** Break & Fix 1 swaps the percentage coupon and the fixed-amount coupon in `DiscountChain.Standard`. What happens?
+A) No test turns red
+B) The `chain` contract test is red (330,500 becomes 320,500), plus the chain-order test and the checkout test; `pipeline`
+and `rules` stay green
+C) A compile error
+D) Only the integration tests are red
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 💥 kịch bản 1.
+**B.** 📖 💥 scenario 1.
 </details>
 
-**A14.** Vì sao chạy **cùng một bảng** cho chain, pipeline và rules engine lại có ích?
-A) Để có nhiều test hơn
-B) Bảng là luật nghiệp vụ. Thiết kế nào lệch sẽ đỏ đích danh, còn các thiết kế khác chứng minh luật vẫn đúng
-C) Để chọn thiết kế nhanh nhất
-D) Không có ích
+**A14.** Why is running **the same table** against the chain, the pipeline and the rules engine useful?
+A) To have more tests
+B) The table is the business rule. The design that drifts goes red by name, while the others prove the rule is still
+right
+C) To pick the fastest design
+D) It is not useful
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 ⚖️ và 💥.
+**B.** 📖 ⚖️ and 💥.
 </details>
 
-**A15.** Field `couponCodes` được đưa vào API thế nào để **không** phá v1?
-A) Đổi tên `couponCode` thành `couponCodes`
-B) **Thêm** field optional bên cạnh `couponCode` và gộp cả hai trong command. Client cũ vẫn chạy
-C) Tạo `/api/v2`
-D) Bắt buộc gửi cả hai
+**A15.** How is the `couponCodes` field added to the API **without** breaking v1?
+A) Rename `couponCode` to `couponCodes`
+B) **Add** an optional field next to `couponCode` and merge both in the command. Old clients keep working
+C) Create `/api/v2`
+D) Require both to be sent
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 🛠️ Bước 4.
+**B.** 📖 🛠️ Step 4.
 </details>
 
-**A16.** Lab tìm ra lỗi gì ở tầng lưu trữ, và test nào bắt được?
-A) Thiếu index
-B) Cột `DiscountReason` `varchar(100)` quá ngắn cho lý do cộng dồn. Chỉ test integration PostgreSQL bắt được (`22001`)
-C) Deadlock
-D) Không có lỗi
+**A16.** Which storage-layer bug did the lab uncover, and which test caught it?
+A) A missing index
+B) The `DiscountReason` column, `varchar(100)`, is too short for stacked reasons. Only the PostgreSQL integration test
+catches it (`22001`)
+C) A deadlock
+D) No bug
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 🛠️ Bước 5, 💥 kịch bản 3.
+**B.** 📖 🛠️ Step 5, 💥 scenario 3.
 </details>
 
-**A17.** Khi nào **Pipeline** là lựa chọn tốt hơn Chain of Responsibility?
-A) Khi có bước cần tự dừng chuỗi
-B) Khi **mọi** bước luôn chạy theo thứ tự cố định và không bước nào cần quyết định thay vòng lặp
-C) Khi luật đến từ DB
-D) Không bao giờ
+**A17.** When is a **Pipeline** a better choice than Chain of Responsibility?
+A) When a step needs to stop the chain itself
+B) When **every** step always runs in a fixed order and no step needs to decide in place of the loop
+C) When the rules come from the DB
+D) Never
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 ⚖️ "Khi nào chọn cách nào".
+**B.** 📖 ⚖️ "When to choose which".
 </details>
 
-**A18.** Vì sao `PricingService` vẫn qua được convention test "domain service stateless" dù dùng một chuỗi handler?
-A) Test bị tắt
-B) Chuỗi là `static readonly`, được dựng một lần rồi không đổi. `PricingService` không có field
-C) Vì handler là struct
-D) Vì có DI
+**A18.** Why does `PricingService` still pass the "domain services are stateless" convention test while using a chain of
+handlers?
+A) The test is disabled
+B) The chain is `static readonly`, built once and never changed. `PricingService` has no fields
+C) The handlers are structs
+D) Because of DI
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 🛠️ Bước 3.
+**B.** 📖 🛠️ Step 3.
 </details>
 
-## Phần B — Từ các link 📚
+## Part B — From the 📚 links
 
-**B1.** Theo *Refactoring.Guru — Chain of Responsibility*, ý định (intent) của pattern là gì?
-A) Bọc object để thêm hành vi
-B) Chuyển request dọc theo một chuỗi handler. Mỗi handler quyết định xử lý hay chuyển tiếp
-C) Thông báo cho nhiều subscriber
-D) Tạo object phức tạp từng bước
+**B1.** According to *Refactoring.Guru — Chain of Responsibility*, what is the pattern's intent?
+A) Wrap an object to add behaviour
+B) Pass a request along a chain of handlers. Each handler decides whether to process it or pass it on
+C) Notify many subscribers
+D) Build a complex object step by step
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 [Chain of Responsibility](https://refactoring.guru/design-patterns/chain-of-responsibility).
 </details>
 
-**B2.** Theo Refactoring.Guru, vai trò nào thường giữ tham chiếu tới handler kế tiếp và có thể chuyển tiếp mặc định?
+**B2.** According to Refactoring.Guru, which role usually holds the reference to the next handler and may pass on by
+default?
 A) Client
-B) Base Handler (tuỳ chọn)
+B) Base Handler (optional)
 C) Concrete Handler
 D) Mediator
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 [Chain of Responsibility](https://refactoring.guru/design-patterns/chain-of-responsibility).
 </details>
 
-**B3.** Nhược điểm duy nhất trang này liệt kê cho CoR là gì?
-A) Chậm
-B) Một số request có thể không được xử lý (đi hết chuỗi mà không ai nhận)
-C) Vi phạm Open/Closed
-D) Khó đọc
+**B3.** What is the only drawback this page lists for CoR?
+A) It is slow
+B) Some requests may end up unhandled (they go through the whole chain and no one takes them)
+C) It violates Open/Closed
+D) It is hard to read
 
-<details><summary>Đáp án</summary>
-
-**B.** 📖 [Chain of Responsibility](https://refactoring.guru/design-patterns/chain-of-responsibility).
-</details>
-
-**B4.** Theo Refactoring.Guru, CoR và Decorator khác nhau ở điểm nào?
-A) Không khác gì
-B) Cấu trúc tương tự, nhưng handler CoR được dừng chuỗi bất cứ lúc nào, còn decorator không được chặn luồng
-C) Decorator chỉ có một method
-D) CoR không dùng đệ quy
-
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 [Chain of Responsibility](https://refactoring.guru/design-patterns/chain-of-responsibility).
 </details>
 
-**B5.** Theo trang này, client có bắt buộc gửi request vào handler **đầu tiên** của chuỗi không?
-A) Có, luôn luôn
-B) Không: request có thể gửi tới bất kỳ handler nào trong chuỗi
-C) Chỉ handler cuối
-D) Chỉ qua Mediator
+**B4.** According to Refactoring.Guru, how do CoR and Decorator differ?
+A) No difference
+B) Their structure is similar, but a CoR handler may stop the chain at any point, while a decorator must not break the
+flow
+C) A decorator has only one method
+D) CoR does not use recursion
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 [Chain of Responsibility](https://refactoring.guru/design-patterns/chain-of-responsibility).
 </details>
 
-**B6.** Theo *ASP.NET Core Middleware*, middleware "short-circuit" (không gọi `next`) được gọi là gì?
+**B5.** According to this page, must the client send the request to the **first** handler of the chain?
+A) Yes, always
+B) No: the request can be sent to any handler in the chain
+C) Only the last handler
+D) Only through a Mediator
+
+<details><summary>Answer</summary>
+
+**B.** 📖 [Chain of Responsibility](https://refactoring.guru/design-patterns/chain-of-responsibility).
+</details>
+
+**B6.** According to *ASP.NET Core Middleware*, what is a middleware that "short-circuits" (does not call `next`) called?
 A) Branch middleware
-B) Terminal middleware: nó chặn các middleware sau xử lý request
+B) Terminal middleware: it prevents later middleware from processing the request
 C) Inline middleware
-D) Endpoint
+D) An endpoint
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** Static files là ví dụ. 📖 [ASP.NET Core Middleware](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/middleware/).
+**B.** Static files are an example. 📖 [ASP.NET Core Middleware](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/middleware/).
 </details>
 
-**B7.** Theo trang Middleware, `Run` khác `Use` thế nào?
-A) Không khác
-B) `Run` không có tham số `next`. Delegate `Run` đầu tiên luôn kết thúc pipeline, mọi `Use`/`Run` sau nó không được gọi
-C) `Run` chạy song song
-D) `Use` chỉ dùng cho static files
+**B7.** According to the Middleware page, how does `Run` differ from `Use`?
+A) No difference
+B) `Run` has no `next` parameter. The first `Run` delegate always ends the pipeline; any `Use`/`Run` after it is never
+called
+C) `Run` runs in parallel
+D) `Use` is only for static files
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 [ASP.NET Core Middleware](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/middleware/).
 </details>
 
-**B8.** Trang Middleware nói gì về **thứ tự** middleware?
-A) Không quan trọng
-B) Thứ tự khai báo quyết định thứ tự gọi (response đi theo chiều ngược lại), và nó quan trọng với bảo mật, hiệu năng, chức năng
-C) Framework tự sắp xếp
-D) Chỉ quan trọng với logging
+**B8.** What does the Middleware page say about middleware **order**?
+A) It does not matter
+B) The order they are added decides the order they are called (responses go the reverse way), and it matters for
+security, performance and functionality
+C) The framework sorts them
+D) It only matters for logging
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** Đúng như *Discount Order* của lab. 📖 [ASP.NET Core Middleware](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/middleware/).
+**B.** Just like the lab's *Discount Order*. 📖 [ASP.NET Core Middleware](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/middleware/).
 </details>
 
-**B9.** Theo trang Middleware, `UseWhen` khác `MapWhen` ở điểm nào?
-A) Không khác
-B) Nhánh `UseWhen` nhập lại pipeline chính nếu không chứa terminal middleware, còn `MapWhen` thì không
-C) `UseWhen` chỉ theo path
-D) `MapWhen` chạy sau endpoint
+**B9.** According to the Middleware page, how does `UseWhen` differ from `MapWhen`?
+A) No difference
+B) A `UseWhen` branch rejoins the main pipeline if it contains no terminal middleware; `MapWhen` does not
+C) `UseWhen` only matches on path
+D) `MapWhen` runs after the endpoint
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 [ASP.NET Core Middleware](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/middleware/).
 </details>
 
-**B10.** Theo *Fowler — Rules Engine*, mô hình tính toán đằng sau phần lớn rules engine là gì?
-A) Actor model
-B) Production Rule System: tập luật, mỗi luật có điều kiện và hành động (giống một loạt if-then)
+**B10.** According to *Fowler — Rules Engine*, what computational model is behind most rules engines?
+A) The actor model
+B) A Production Rule System: a set of rules, each with a condition and an action (like a series of if-thens)
 C) Event sourcing
 D) Map-reduce
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 [Rules Engine](https://martinfowler.com/bliki/RulesEngine.html).
 </details>
 
-**B11.** Fowler đánh giá thế nào về lời hứa "người nghiệp vụ tự viết luật"?
-A) Luôn thành công
-B) Nghe hợp lý nhưng hiếm khi thành sự thật
-C) Chỉ cần đào tạo
-D) Không nhắc tới
+**B11.** How does Fowler rate the promise that "business people will write the rules themselves"?
+A) It always succeeds
+B) It sounds plausible but rarely comes true
+C) It only needs training
+D) He does not mention it
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 [Rules Engine](https://martinfowler.com/bliki/RulesEngine.html).
 </details>
 
-**B12.** Fowler khuyên gì về **chaining** (luật này đổi trạng thái làm luật khác khớp)?
-A) Dùng càng nhiều càng tốt
-B) Rất cẩn thận: hạn chế hoặc bỏ hẳn, vì nó rất khó lý giải và debug
-C) Bắt buộc phải có
-D) Chỉ dùng trong test
+**B12.** What does Fowler advise about **chaining** (one rule changing state so that another rule matches)?
+A) Use it as much as possible
+B) Be very careful: limit it or avoid it altogether, because it is very hard to reason about and debug
+C) It is mandatory
+D) Only use it in tests
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** Lab cũng không cho rule nào kích hoạt rule khác. 📖 [Rules Engine](https://martinfowler.com/bliki/RulesEngine.html).
+**B.** The lab does not let any rule trigger another either. 📖 [Rules Engine](https://martinfowler.com/bliki/RulesEngine.html).
 </details>
