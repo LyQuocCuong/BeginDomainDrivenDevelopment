@@ -79,6 +79,11 @@
 | Double Dispatch | Hành vi phụ thuộc kiểu runtime của HAI object: `order.Cancel(policy)` → `policy.Allows(this)`; cách truyền domain service/policy vào method của aggregate | 10, 26 |
 | Visitor | `element.Accept(visitor)` → `visitor.Visit(this)`: thêm thao tác cho một hierarchy đóng mà không sửa nó; thêm kiểu mới thì phải sửa mọi visitor | 26 |
 | Chain of Responsibility | Chuỗi handler; mỗi handler làm phần của mình rồi TỰ quyết định chuyển tiếp hay dừng. Khác Pipeline (vòng lặp chạy mọi bước) và rules engine (luật là dữ liệu + priority) | 24 |
+| State Pattern · State Machine | Mỗi trạng thái một class, đổi **hành vi** theo trạng thái (GoF) · mô hình trạng thái + trigger + luật chuyển (FSM). ShopFlow chọn **bảng transition** (`OrderLifecycle`), Stateless chỉ để so sánh | 21 |
+| Transition · Trigger · Guard | Một dòng "từ trạng thái X, nhận trigger T, sang Y" · sự kiện gây chuyển (`RequestReturn`) · điều kiện phải đúng thì mới được chuyển (`PermitIf`) | 21 |
+| Strategy | Họ thuật toán cùng interface, hoán đổi lúc chạy; client/factory chọn, context không biết loại cụ thể. Lab 22: `IShippingFeeStrategy` theo hãng ship, chọn qua keyed DI | 22 |
+| Smart Enum · Enumeration class | Tập giá trị **đóng** là object có dữ liệu + hành vi (`MembershipTier.Gold.DiscountRate`), lưu bằng `Name`; thay `switch` trên `enum` | 22 |
+| Keyed services | DI .NET 8+: đăng ký nhiều implementation của một interface theo key (`AddKeyedScoped`, `GetKeyedService`) | 22 |
 
 ## 2. Ubiquitous Language của ShopFlow
 
@@ -91,6 +96,8 @@
 | Cancelled by Customer · Support · System | Ordering | Ai huỷ đơn (Lab 26): khách chỉ huỷ đơn của mình; CSKH phải ghi lý do; hệ thống chỉ huỷ đơn quá hạn thanh toán | "admin xoá đơn" |
 | Placed At · Payment Window | Ordering | Thời điểm đặt (UTC) · 24 giờ để thanh toán, hết hạn thì hệ thống tự huỷ (Lab 26) | "ngày tạo" |
 | Draft · Awaiting Payment · Paid · Cancelled | Ordering | Trạng thái đơn (Lab 01; mở rộng ở Lab 21) | "confirmed", "deleted", số |
+| Packed · Shipped · Delivered · Return Requested · Returned · Refunded | Ordering | Vòng đời sau thanh toán (Lab 21): đơn đã giao chỉ được hoàn tiền qua luồng trả hàng; từ chối trả hàng quay về Delivered. Sơ đồ chuẩn: `docs/order-lifecycle.md` | "done", "closed" |
+| Carrier · Shipping Fee · Zone | Shipping | Hãng ship (EcoPost, FastLane, CityNow — hư cấu), phí ship theo hãng, vùng giao (`Urban` / `Suburban` / `Remote`). Hãng có thể từ chối vùng (`shipping.zone_not_served`) (Lab 22) | "shipper" (là người giao) |
 | Place · Confirm Payment · Cancel · Refund | Ordering | Động từ nghiệp vụ trên đơn | submit, process, delete |
 | SKU | Shared Kernel | Mã mặt hàng — khoá chung duy nhất giữa các context | code |
 | Stock Item · On Hand · Reserved · Available | Inventory | Tồn thực tế, đã giữ cho đơn, còn hứa được | Quantity (mơ hồ) |

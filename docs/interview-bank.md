@@ -100,3 +100,33 @@
 | 20 | Object Mother vs Test Data Builder? |
 | 20 | Có nên mock aggregate trong unit test? |
 | 20 | Làm sao để test integration không làm chậm vòng phát triển? |
+| 21 | State Pattern là gì? Khi nào dùng? |
+| 21 | State Pattern khác State Machine thế nào? |
+| 21 | Order có 10 trạng thái. Bạn thiết kế thế nào? |
+| 21 | Có nên dùng thư viện state machine trong Domain? |
+| 21 | Test một state machine thế nào? |
+| 22 | Strategy pattern là gì? Ví dụ thực tế? |
+| 22 | Smart enum (Enumeration class) khác enum thế nào? Khi nào dùng? |
+| 22 | Smart enum và Strategy: chọn cái nào? |
+| 22 | Bạn chọn strategy lúc chạy thế nào trong .NET? |
+| 22 | Lưu một smart enum bằng EF Core thế nào? |
+| 23 | Specification pattern là gì, giải quyết vấn đề gì? |
+| 23 | Vì sao dùng Expression thay vì Func? |
+| 23 | Ghép hai Expression bằng And thế nào? Có bẫy gì? |
+| 23 | Specification có nhược điểm gì? |
+| 23 | Specification và Repository liên quan thế nào? |
+| 24 | Chain of Responsibility là gì? Cho ví dụ trong .NET. |
+| 24 | CoR khác Pipeline và Decorator thế nào? |
+| 24 | Làm sao đảm bảo thứ tự áp giảm giá không bị đổi nhầm? |
+| 24 | Khi nào nên dùng rules engine? |
+| 24 | Trần giảm giá 50% đặt ở đâu? Hoá đơn ghi thế nào? |
+| 25 | Decorator pattern là gì? Ví dụ trong .NET? |
+| 25 | Decorator khác pipeline behavior (MediatR / dispatcher) thế nào? |
+| 25 | Đăng ký decorator trong DI của .NET thế nào? |
+| 25 | Có nên cache repository không? |
+| 25 | Retry an toàn khi nào? |
+| 26 | Double dispatch là gì? Ví dụ trong DDD? |
+| 26 | Vì sao không inject service vào entity qua constructor/DI? |
+| 26 | Policy khác Strategy và Specification thế nào? |
+| 26 | Khi nào dùng Visitor? |
+| 26 | Luật "chỉ chủ đơn được huỷ" nên đặt ở đâu? Có phải authorization không? |

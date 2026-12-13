@@ -4,17 +4,16 @@
 
 ## Trạng thái hiện tại
 
-- **Giai đoạn:** Module 0 (Lab 00–04), Module 1 (Lab 05–13) và **Module 2 (Lab 14–20)** đã soạn xong: code start/solution,
-  README, QUIZ, Confluence — Module 2 xong 2026-12-12.
-- **Module 3 đang soạn:** Lab 21 (State vs State Machine), Lab 22 (Strategy & Smart Enum), Lab 23 (Specification & Composite), Lab 24 (Chain of Responsibility), Lab 25 (Decorator), Lab 26 (Policy & Double Dispatch) xong — **code + docs Module 3 đủ 6 lab**.
-- **Bước tiếp theo:** tổng kết Module 3 (PROGRESS, glossary, interview bank, trang Confluence "DDD Module 3 – …"), rồi
-  Module 4 Lab 27 Modular Monolith — start Lab 27 = solution Lab 26 (530 test xanh, cần Docker cho 34 test integration) + TODO.
+- **Giai đoạn:** Module 0 (Lab 00–04), Module 1 (Lab 05–13), Module 2 (Lab 14–20) và **Module 3 (Lab 21–26)** đã soạn xong:
+  code start/solution, README, QUIZ (tiếng Anh), Confluence — Module 3 xong 2026-12-13.
+- **Module 3 đã tổng kết (2026-12-13):** glossary (State/State Machine, Transition·Trigger·Guard, Strategy, Smart Enum, Keyed
+  services + UL vòng đời sau thanh toán, Carrier), interview bank Lab 21–26, trang Confluence `223248386`.
+- **Bước tiếp theo:** Module 4 Lab 27 Modular Monolith — start Lab 27 = solution Lab 26 (530 test xanh, cần Docker cho 34 test integration) + TODO.
 
 ## Bảng tiến độ
 
 | Lab | Tên | Trạng thái |
 |---|---|---|
-| 2026-12-13 | **QUIZ.md viết toàn bộ bằng tiếng Anh** (người học yêu cầu): đã viết lại 27 quiz Lab 00–26 (giữ nguyên đáp án và vị trí A–D, link, 📖 trỏ về mục README bằng tên tiếng Anh). Từ Lab 27 trở đi viết tiếng Anh ngay. Quy ước ghi ở CLAUDE.md và SPEC §6a. |
 | 00 | Big Ball of Mud — vì sao cần DDD | 🟨 |
 | 01 | Ubiquitous Language | 🟨 |
 | 02 | Event Storming | 🟨 |
@@ -76,7 +75,7 @@ Confluence — 1 trang con / module (tạo sau khi implement xong module):
 | 0 | 00–04 | `222625794` "DDD Module 0 – Why DDD & Strategic Design" (https://henryit.atlassian.net/wiki/spaces/TECH/pages/222625794) |
 | 1 | 05–13 | `222691330` "DDD Module 1 – Tactical DDD & Clean Architecture" (https://henryit.atlassian.net/wiki/spaces/TECH/pages/222691330) |
 | 2 | 14–20 | `223150082` "DDD Module 2 – Application Layer, Persistence & API" (https://henryit.atlassian.net/wiki/spaces/TECH/pages/223150082) |
-| 3 | 21–26 | _(chưa tạo)_ |
+| 3 | 21–26 | `223248386` "DDD Module 3 – Design Patterns × DDD" (https://henryit.atlassian.net/wiki/spaces/TECH/pages/223248386) |
 | 4 | 27–31 | _(chưa tạo)_ |
 | 5 | 32–36 | _(chưa tạo)_ |
 
@@ -108,6 +107,7 @@ Confluence — 1 trang con / module (tạo sau khi implement xong module):
 
 | Ngày | Quyết định |
 |---|---|
+| 2026-12-13 | **QUIZ.md viết toàn bộ bằng tiếng Anh** (người học yêu cầu): đã viết lại 27 quiz Lab 00–26 (giữ nguyên đáp án và vị trí A–D, link, 📖 trỏ về mục README bằng tên tiếng Anh). Từ Lab 27 trở đi viết tiếng Anh ngay. Quy ước ghi ở CLAUDE.md và SPEC §6a. |
 | 2026-12-13 | Lab 26: `Order.Cancel(ICancellationPolicy)` (bỏ `Cancel()` không tham số) — lifecycle trước, rồi hỏi policy (double dispatch). Policy trong Domain, thuần: `CustomerCancellation` (đơn của người khác → `order.not_found`/404), `SupportCancellation` (bắt buộc lý do), `OverduePaymentCancellation(now)` (≥ 24 h). `Order.PlacedAt` (UTC, **nullable** cho đơn cũ; migration `AddOrderPlacedAt` + index `(Status, PlacedAt)`); `Place(..., DateTimeOffset now, ...)` thay `DateOnly today`. `OrderCancelled` thêm `CancelledBy`, `Reason`. `CancelOrderCommand(OrderId, CustomerId?, AgentId?, Reason?)` — đúng một người huỷ; job `CancelOverdueOrdersCommand` (query tìm ứng viên, policy quyết định, mỗi đơn một transaction). API: route khách `/customers/{id}/orders/{orderId}/cancel`; route back office `/orders/{id}/cancel` giờ **bắt buộc body** (phá v1 có chủ đích — vá bảo mật); `/orders/cancel-overdue` cho scheduler. |
 | 2026-12-13 | Lab 25: cross-cutting bằng **Decorator quanh port**, ghép bằng Scrutor `Decorate` trong Infrastructure: `CachedCatalogPrices` (cache-aside, TTL 60 s đã chốt với Pricing, chỉ cache giá tìm thấy), `Retrying(Logging(InMemoryPaymentGateway))` — retry chỉ `PaymentGatewayUnavailableException` (khai báo cạnh port ở Application), **không** retry timeout (cần idempotency key, Lab 28). Thời gian qua `TimeProvider`. Aggregate repository **không bao giờ** cache (test rào chắn + test integration `PaidOrders`). `LoggingCommandHandler` của SPEC chỉ làm mô hình trong test (`AuditingCommandHandler`, open generic) vì `LoggingBehavior` đã có. |
 | 2026-12-12 | Lab 24: giảm giá **cộng dồn** (thay cho "lấy mức tốt nhất") bằng Chain of Responsibility `DiscountChain.Standard` (Domain): CouponRules → hạng → 1 khuyến mãi tốt nhất → coupon % → coupon trừ tiền → trần 50%; mỗi % trên phần còn lại; tối đa 1 coupon mỗi `CouponKind`. `Quote`/`Place` nhận `IReadOnlyCollection<Coupon>?`. API thêm `couponCodes` (optional, không phá v1). Cột `DiscountReason` 100 → 250 (migration `WidenDiscountReason`). Pipeline và rules engine chỉ nằm trong test để so sánh. Glossary: *Discount Order*, *Discount Cap*. |
