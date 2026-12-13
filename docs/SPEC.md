@@ -137,6 +137,8 @@ Từ Lab 27 (Modular Monolith): `src/Modules/<Context>/ShopFlow.<Context>.{Domai
 ### 6a. Quy ước `labs/<lab>/QUIZ.md`
 
 30 câu tự đánh giá, làm SAU khi học xong lab + đọc link 📚 (khác 🎤 = câu mở luyện nói).
+**Viết toàn bộ bằng tiếng Anh** (từ 2026-12-13, áp dụng cả Lab 00–26): tiêu đề, hướng dẫn, câu hỏi, phương án, giải thích
+(`<summary>Answer</summary>`), 📖 trỏ về mục README giữ emoji + tên mục. Part A / Part B thay cho Phần A / Phần B.
 
 - **Phần A — 18 câu** kiến thức của lab (README + Confluence). **Phần B — 12 câu** từ các link 📚 (ưu tiên ⭐); mỗi câu ghi
   nguồn + section, link về đúng trang. Câu phần B viết từ nội dung **đã đọc thật** (không bịa).

@@ -1,339 +1,352 @@
-# Lab 01 — Quiz (30 câu)
+# Lab 01 — Quiz (30 questions)
 
-> Làm **sau khi** học xong lab và đọc các link 📚. Mở ở **Markdown preview** để đáp án được ẩn.
-> **Phần A** (18 câu): kiến thức lab · **Phần B** (12 câu): từ các link 📚, mỗi câu ghi nguồn.
-> Thang điểm: **≥ 25/30** đạt · 20–24: đọc lại phần sai · < 20: học lại lab.
+> Take it **after** finishing the lab and reading the 📚 links. Open it in **Markdown preview** so the answers stay hidden.
+> **Part A** (18 questions): lab knowledge · **Part B** (12 questions): from the 📚 links, each with its source.
+> Scoring: **≥ 25/30** pass · 20–24: reread what you missed · < 20: redo the lab.
 
-## Phần A — Kiến thức của lab
+## Part A — Lab knowledge
 
-**A1.** Nguyên nhân gốc của sự cố "kho đóng gói 40 đơn chưa trả tiền" trong SF-1002 là gì?
-A) Database bị mất dữ liệu
-B) Từ "confirmed" mang hai nghĩa khác nhau giữa Sales và Kho, và code chọn một nghĩa
-C) Kho thiếu nhân lực
-D) Cổng thanh toán trả về sai mã
+**A1.** What was the root cause of the "warehouse packed 40 unpaid orders" incident in SF-1002?
+A) The database lost data
+B) The word "confirmed" meant two different things to Sales and the Warehouse, and the code picked one meaning
+C) The warehouse was short-staffed
+D) The payment gateway returned a wrong code
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** Lỗi ngôn ngữ chứ không phải lỗi cú pháp: Sales hiểu "confirmed" = đã đặt, Kho hiểu = đã trả tiền. 📖 🔍 bảng *Mỗi nhóm có phương ngữ riêng*.
+**B.** A language bug, not a syntax bug: Sales read "confirmed" as "placed", the Warehouse as "paid". 📖 🔍 the table
+*Each group has its own dialect*.
 </details>
 
-**A2.** Ubiquitous Language được dùng ở đâu?
-A) Chỉ trong tài liệu yêu cầu
-B) Chỉ trong code
-C) Chỉ trong các cuộc họp với khách hàng
-D) Ở mọi nơi: hội thoại, ticket, tài liệu, tên class/method/test, message lỗi
+**A2.** Where is the Ubiquitous Language used?
+A) Only in requirement documents
+B) Only in code
+C) Only in meetings with customers
+D) Everywhere: conversations, tickets, documents, class/method/test names, error messages
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**D.** "Ubiquitous" = có mặt khắp nơi. Nếu họp nói "đặt hàng" mà code viết `Submit`, ngôn ngữ đã gãy. 📖 🔍 *Ubiquitous Language*.
+**D.** "Ubiquitous" = present everywhere. If the meeting says "place an order" but the code says `Submit`, the language is
+already broken. 📖 🔍 *Ubiquitous Language*.
 </details>
 
-**A3.** Vì sao solution **không** có trạng thái `OrderStatus.Confirmed`?
-A) Vì "confirmed" là từ mơ hồ — được thay bằng các từ chính xác `AwaitingPayment` và `Paid`
-B) Vì C# không cho đặt tên enum là `Confirmed`
-C) Vì đơn hàng không bao giờ được xác nhận
-D) Vì `Confirmed` quá dài
+**A3.** Why does the solution have **no** `OrderStatus.Confirmed` status?
+A) Because "confirmed" is ambiguous — it is replaced by the precise words `AwaitingPayment` and `Paid`
+B) Because C# does not allow an enum member named `Confirmed`
+C) Because orders are never confirmed
+D) Because `Confirmed` is too long
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**A.** Glossary cấm từ có hai nghĩa; mỗi nghĩa có một từ riêng. 📖 `solution/docs/glossary-ordering.md` mục *Từ bị cấm*.
+**A.** The glossary forbids words with two meanings; each meaning gets its own word. 📖 `solution/docs/glossary-ordering.md`,
+section *Forbidden words*.
 </details>
 
-**A4.** Method thay đổi trạng thái của đơn nên được đặt tên theo gì?
-A) Tên bảng trong database
-B) Tên HTTP verb (Post, Put)
-C) Động từ nghiệp vụ mà domain expert dùng (`Place`, `ConfirmPayment`, `Cancel`)
-D) Mẫu chung `Process<Entity>`
+**A4.** What should a method that changes the order's state be named after?
+A) The database table name
+B) The HTTP verb (Post, Put)
+C) The business verb the domain expert uses (`Place`, `ConfirmPayment`, `Cancel`)
+D) The generic pattern `Process<Entity>`
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** Danh từ → class, động từ nghiệp vụ → method. 📖 🔍 bảng *Quy tắc đặt tên*.
+**C.** Nouns → classes, business verbs → methods. 📖 🔍 the *Naming rules* table.
 </details>
 
-**A5.** Trong glossary Ordering, "Cancel" và "Refund" khác nhau thế nào?
-A) Cancel áp dụng cho đơn **chưa** thanh toán; đơn **đã** thanh toán phải Refund (quy trình khác)
-B) Hai từ đồng nghĩa
-C) Refund là xoá đơn khỏi hệ thống
-D) Cancel chỉ dành cho nhân viên kho
+**A5.** In the Ordering glossary, how do "Cancel" and "Refund" differ?
+A) Cancel applies to orders **not yet** paid; a **paid** order must be Refunded (a different process)
+B) They are synonyms
+C) Refund means deleting the order from the system
+D) Cancel is only for warehouse staff
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**A.** Linh: "Đã thanh toán rồi thì không phải huỷ nữa mà là hoàn tiền". Code: `Cancel()` ném lỗi khi `Paid`. 📖 🛠️ *Bước 2*; glossary.
+**A.** Linh: "Once it is paid, you don't cancel it any more, you refund it". Code: `Cancel()` refuses when `Paid`. 📖 🛠️
+*Step 2*; glossary.
 </details>
 
-**A6.** Vì sao chị Hoa phản đối trạng thái "Deleted"?
-A) Vì từ đó quá dài
-B) Vì đơn bị huỷ vẫn phải giữ để xem lịch sử, không bao giờ bị xoá
-C) Vì kho không dùng máy tính
-D) Vì "Deleted" là từ tiếng Anh
+**A6.** Why did Hoa object to a "Deleted" status?
+A) The word is too long
+B) A cancelled order must still be kept for history; it is never deleted
+C) The warehouse does not use computers
+D) "Deleted" is an English word
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** Từ "deleted" là ngôn ngữ của database, không phải của domain; nghiệp vụ nói "huỷ" (Cancelled). 📖 `start/docs/interview-notes.md`; glossary mục *Từ bị cấm*.
+**B.** "Deleted" is database language, not domain language; the business says "cancelled". 📖 `start/docs/interview-notes.md`;
+glossary, section *Forbidden words*.
 </details>
 
-**A7.** Message lỗi nào thể hiện đúng Ubiquitous Language?
+**A7.** Which error message reflects the Ubiquitous Language correctly?
 A) `ERR_02`
 B) `InvalidOperationException`
 C) `Status mismatch: 1 != 3`
 D) "The amount received must match the order total."
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**D.** Lỗi nên là câu phát biểu luật nghiệp vụ bị vi phạm — support và domain expert đọc hiểu được. 📖 🔍 ví dụ code ✅; 🔭.
+**D.** An error should state the business rule that was broken — support and domain experts can read it. 📖 🔍 the ✅ code
+example; 🔭.
 </details>
 
-**A8.** `UbiquitousLanguageTests` trong lab kiểm tra điều gì?
-A) Hiệu năng của `Order`
-B) Độ bao phủ code
-C) Tên public của assembly không chứa từ kỹ thuật bị cấm, và model có đủ khái niệm/động từ trong glossary
-D) Chính tả tiếng Anh trong comment
+**A8.** What does `UbiquitousLanguageTests` in this lab check?
+A) The performance of `Order`
+B) Code coverage
+C) Public names in the assembly contain no forbidden technical words, and the model has every concept/verb of the glossary
+D) English spelling in comments
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** Đó là "language lint" bằng reflection — biến glossary thành thứ máy kiểm tra được. 📖 🛠️ *Bước 4*.
+**C.** It is a "language lint" using reflection — it turns the glossary into something a machine can check. 📖 🛠️ *Step 4*.
 </details>
 
-**A9.** Tên test nào thể hiện tốt nhất Ubiquitous Language?
+**A9.** Which test name best reflects the Ubiquitous Language?
 A) `Test_Order_3`
 B) `Place_ShouldWork`
 C) `A_paid_order_cannot_be_cancelled_it_must_be_refunded`
 D) `ProcessData_type2_returns_status_3`
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** Tên test là câu nghiệp vụ có điều kiện và kết quả, domain expert đọc được. 📖 🔍 bảng quy tắc; 🛠️ *Bước 3*.
+**C.** The test name is a business sentence with a condition and an outcome that a domain expert can read. 📖 🔍 the rules
+table; 🛠️ *Step 3*.
 </details>
 
-**A10.** Theo glossary, đơn hàng được coi là **Paid** khi nào?
-A) Khi số tiền nhận được khớp đúng tổng tiền đơn
-B) Khi khách bấm "Đặt hàng"
-C) Khi kho soạn xong hàng
-D) Khi khách nhận được email xác nhận
+**A10.** According to the glossary, when is an order considered **Paid**?
+A) When the amount received exactly matches the order total
+B) When the customer clicks "Place order"
+C) When the warehouse has picked the goods
+D) When the customer receives the confirmation e-mail
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**A.** Luật của anh Nam (kế toán); trả thiếu/dư phải xử lý riêng. Code: `ConfirmPayment` kiểm tra `amountReceived == TotalAmount`. 📖 interview-notes; `Order.cs`.
+**A.** Nam's rule (accounting); under- or over-payment is handled separately. Code: `ConfirmPayment` checks
+`amountReceived == TotalAmount`. 📖 interview notes; `Order.cs`.
 </details>
 
-**A11.** Trong Break & Fix, đổi `Place()` thành `ProcessOrder()` dẫn tới điều gì?
-A) Code không biên dịch được
-B) Không có gì xảy ra
-C) Database bị lỗi
-D) Test ngôn ngữ đỏ, và domain expert không còn đọc được ý nghĩa của method
+**A11.** In Break & Fix, renaming `Place()` to `ProcessOrder()` leads to what?
+A) The code no longer compiles
+B) Nothing happens
+C) The database fails
+D) The language test turns red, and the domain expert can no longer read what the method means
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**D.** `Process` nằm trong danh sách từ kỹ thuật bị cấm; quan trọng hơn: "process" không nói lên hành động nghiệp vụ nào. 📖 💥.
+**D.** `Process` is on the list of forbidden technical words; more importantly, "process" says nothing about which business
+action happens. 📖 💥.
 </details>
 
-**A12.** Muốn thêm khái niệm mới "hoàn tiền một phần" vào code, thứ tự đúng là?
-A) Viết code trước, cập nhật glossary khi rảnh
-B) Thống nhất với domain expert và thêm vào glossary trước, rồi mới đưa vào code
-C) Không cần glossary vì code là tài liệu
-D) Đặt tên tạm `HandlePartial` rồi đổi sau
+**A12.** You want to add a new concept, "partial refund", to the code. What is the right order?
+A) Write the code first, update the glossary when there is time
+B) Agree on it with the domain expert and add it to the glossary first, then put it into code
+C) No glossary needed, the code is the documentation
+D) Use a temporary name `HandlePartial` and rename later
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** Code đi theo ngôn ngữ, không phải ngược lại. 📖 💥 bước 4 (Fix).
+**B.** The code follows the language, not the other way round. 📖 💥 step 4 (Fix).
 </details>
 
-**A13.** Kỹ thuật phỏng vấn domain expert nào được khuyên trong lab?
-A) Hỏi định nghĩa trừu tượng của từng từ
-B) Hỏi ví dụ cụ thể ("kể lần gần nhất…") và hỏi "rồi sao nữa?" để lần ra trạng thái tiếp theo và ngoại lệ
-C) Gửi form khảo sát qua email
-D) Đọc code legacy cho domain expert nghe
+**A13.** Which domain-expert interview technique does the lab recommend?
+A) Ask for an abstract definition of each word
+B) Ask for concrete examples ("tell me about the last time…") and ask "and then what?" to find the next state and exceptions
+C) Send a survey form by e-mail
+D) Read the legacy code aloud to the domain expert
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** Ví dụ cụ thể lộ ra nghĩa thật và các ca ngoại lệ (trả thiếu tiền, huỷ sau khi đóng gói). 📖 🔍 *Phỏng vấn domain expert thế nào*.
+**B.** Concrete examples reveal the real meaning and the exceptional cases (underpayment, cancelling after packing). 📖 🔍
+*How to interview a domain expert*.
 </details>
 
-**A14.** Glossary của lab ghi "Phạm vi: Ordering context". Vì sao?
-A) Vì chỉ có team Ordering đọc glossary
-B) Vì glossary bị giới hạn số dòng
-C) Vì một từ chỉ có nghĩa chặt chẽ trong một context; "đơn hàng" của Kho có thể là một khái niệm khác
-D) Vì các context khác không cần ngôn ngữ
+**A14.** The lab's glossary says "Scope: Ordering context". Why?
+A) Only the Ordering team reads the glossary
+B) The glossary is limited in length
+C) A word only has a precise meaning inside one context; the Warehouse's "order" may be a different concept
+D) Other contexts need no language
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** Ngôn ngữ thống nhất **trong** ranh giới — dẫn tới Bounded Context ở Lab 03. 📖 🔍 *Một ngôn ngữ chỉ đúng trong một context*.
+**C.** The language is unified **inside** a boundary — leading to Bounded Contexts in Lab 03. 📖 🔍 *A language is only
+valid within one context*.
 </details>
 
-**A15.** `IsReadyForFulfillment` thay thế cho thứ gì trong code legacy?
-A) `CheckFlag(data)` — kiểm tra `Status == 3`
+**A15.** What does `IsReadyForFulfillment` replace in the legacy code?
+A) `CheckFlag(data)` — checking `Status == 3`
 B) `ProcessData(data, 1)`
 C) `ERR_03`
 D) `OrderData.Amt`
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**A.** Câu hỏi của chị Hoa "đơn soạn được chưa?" trở thành một property có tên nghiệp vụ. 📖 🔍 ví dụ code ✅.
+**A.** Hoa's question "can this order be picked yet?" becomes a property with a business name. 📖 🔍 the ✅ code example.
 </details>
 
-**A16.** Phát biểu nào **sai** về Ubiquitous Language?
-A) Nó tiến hoá khi hiểu biết về domain tăng lên
-B) Đổi tên trong code theo ngôn ngữ mới là việc bình thường
-C) Nó giúp kiểm tra model khi nói chuyện với domain expert
-D) Một khi chốt thì không bao giờ được thay đổi
+**A16.** Which statement about the Ubiquitous Language is **false**?
+A) It evolves as understanding of the domain grows
+B) Renaming things in code to follow the new language is normal
+C) It helps test the model when talking to domain experts
+D) Once agreed, it must never change
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**D.** UL sống và tiến hoá cùng model; refactor tên là chuyện thường. 📖 🔍 *Ubiquitous Language* (gạch đầu dòng "Tiến hoá").
+**D.** The UL lives and evolves with the model; renaming is routine. 📖 🔍 *Ubiquitous Language* (the "Evolves" bullet).
 </details>
 
-**A17.** Thuật ngữ nào được glossary đánh dấu là **ngoài phạm vi** Ordering?
-A) Soạn hàng / đóng gói (pick, pack)
+**A17.** Which term does the glossary mark as **out of scope** for Ordering?
+A) Picking / packing
 B) Order Line
 C) Place
 D) Awaiting Payment
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**A.** Pick/pack thuộc Fulfillment/Inventory — để dành cho context khác. 📖 glossary mục *Ngoài phạm vi Ordering*.
+**A.** Pick/pack belongs to Fulfillment/Inventory — left for another context. 📖 glossary, section *Out of scope for
+Ordering*.
 </details>
 
-**A18.** Với team Việt Nam, cách tiếp cận nào hợp lý cho tên trong code?
-A) Bắt buộc dịch mọi tên class sang tiếng Việt không dấu
-B) Mỗi dev tự chọn tiếng Anh hoặc tiếng Việt
-C) Code tiếng Anh, glossary ghi ánh xạ 1–1 với từ tiếng Việt nghiệp vụ dùng hằng ngày
-D) Dùng tên viết tắt cho ngắn
+**A18.** For a Vietnamese team, what is a sensible approach to names in code?
+A) Translate every class name into Vietnamese without diacritics
+B) Each developer chooses English or Vietnamese
+C) English in code, with a glossary mapping each name 1-to-1 to the Vietnamese word the business uses daily
+D) Use abbreviations to keep names short
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** Điều quan trọng là nhất quán và ánh xạ được ghi lại, không dịch tuỳ hứng. 📖 🎤 câu 4.
+**C.** What matters is consistency and a recorded mapping, not ad-hoc translation. 📖 🎤 question 4.
 </details>
 
-## Phần B — Từ các link Đọc thêm
+## Part B — From the 📚 links
 
-**B1.** Theo Fowler (*Ubiquitous Language*), Evans dùng thuật ngữ này để chỉ việc gì?
-A) Dịch tài liệu sang nhiều thứ tiếng
-B) Chuẩn hoá tên bảng database
-C) Xây dựng một ngôn ngữ chung, chặt chẽ giữa developer và người dùng
-D) Viết comment cho code
+**B1.** According to Fowler (*Ubiquitous Language*), what does Evans use this term for?
+A) Translating documents into several languages
+B) Standardising database table names
+C) Building a common, rigorous language between developers and users
+D) Writing code comments
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** 📖 [Ubiquitous Language](https://martinfowler.com/bliki/UbiquitousLanguage.html) — câu mở đầu.
+**C.** 📖 [Ubiquitous Language](https://martinfowler.com/bliki/UbiquitousLanguage.html) — opening sentence.
 </details>
 
-**B2.** Cũng bài đó: ngôn ngữ này nên dựa trên cái gì?
-A) Domain Model được dùng trong phần mềm
-B) Từ điển tiếng Anh
-C) Tên các màn hình UI
-D) Schema database
+**B2.** Same article: what should this language be based on?
+A) The Domain Model used in the software
+B) An English dictionary
+C) The names of UI screens
+D) The database schema
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**A.** Ngôn ngữ và model gắn chặt: đổi ngôn ngữ là đổi model. 📖 [Ubiquitous Language](https://martinfowler.com/bliki/UbiquitousLanguage.html).
+**A.** Language and model are bound together: changing the language means changing the model. 📖 [Ubiquitous Language](https://martinfowler.com/bliki/UbiquitousLanguage.html).
 </details>
 
-**B3.** Vì sao ngôn ngữ phải **chặt chẽ** (rigorous) theo bài của Fowler?
-A) Vì domain expert thích từ chuyên môn
-B) Vì tiếng Anh có nhiều từ đồng nghĩa
-C) Vì luật pháp yêu cầu
-D) Vì phần mềm không xử lý tốt sự mơ hồ
+**B3.** According to Fowler, why must the language be **rigorous**?
+A) Domain experts like jargon
+B) English has many synonyms
+C) The law requires it
+D) Software does not cope well with ambiguity
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **D.** 📖 [Ubiquitous Language](https://martinfowler.com/bliki/UbiquitousLanguage.html).
 </details>
 
-**B4.** Fowler nêu một cách quan trọng để **kiểm tra** model là gì?
-A) Chạy load test
-B) Dùng chính ngôn ngữ đó trong hội thoại với domain expert
-C) Vẽ class diagram
-D) Đếm số dòng code
+**B4.** What does Fowler give as an important way to **test** the model?
+A) Run a load test
+B) Use the language itself in conversations with domain experts
+C) Draw a class diagram
+D) Count lines of code
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** Nếu câu nói nghe kỳ với domain expert, model có vấn đề. 📖 [Ubiquitous Language](https://martinfowler.com/bliki/UbiquitousLanguage.html).
+**B.** If a sentence sounds odd to the domain expert, the model has a problem. 📖 [Ubiquitous Language](https://martinfowler.com/bliki/UbiquitousLanguage.html).
 </details>
 
-**B5.** Trong đoạn trích Evans ở bài *Ubiquitous Language*, domain expert có trách nhiệm gì?
-A) Viết code
-B) Phản đối những thuật ngữ hay cấu trúc vụng về, không đủ diễn đạt hiểu biết của domain
-C) Duyệt pull request
-D) Thiết kế database
+**B5.** In the Evans quote in *Ubiquitous Language*, what is the domain experts' responsibility?
+A) Write code
+B) Object to terms or structures that are awkward or inadequate to convey domain understanding
+C) Review pull requests
+D) Design the database
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** Còn developer phải để ý sự mơ hồ, mâu thuẫn sẽ làm hỏng thiết kế. 📖 [Ubiquitous Language](https://martinfowler.com/bliki/UbiquitousLanguage.html) — đoạn trích Evans.
+**B.** Developers, in turn, must watch for ambiguity or inconsistency that will trip up design. 📖 [Ubiquitous Language](https://martinfowler.com/bliki/UbiquitousLanguage.html) — the Evans quote.
 </details>
 
-**B6.** Theo Fowler (*Bounded Context*), Bounded Context là gì trong DDD?
-A) Một pattern về database
-B) Một loại microservice
-C) Một khái niệm của Clean Architecture
-D) Một pattern trung tâm, trọng tâm của phần strategic design
+**B6.** According to Fowler (*Bounded Context*), what is a Bounded Context in DDD?
+A) A database pattern
+B) A kind of microservice
+C) A Clean Architecture concept
+D) A central pattern, the focus of DDD's strategic design section
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**D.** 📖 [Bounded Context](https://martinfowler.com/bliki/BoundedContext.html) — đoạn đầu.
+**D.** 📖 [Bounded Context](https://martinfowler.com/bliki/BoundedContext.html) — first paragraph.
 </details>
 
-**B7.** Ví dụ trong bài *Bounded Context*: ở công ty điện lực, từ nào mang nhiều nghĩa?
+**B7.** In the *Bounded Context* example of an electricity utility, which word has several meanings?
 A) "Meter"
 B) "Invoice"
 C) "Grid"
 D) "Account"
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**A.** "Meter" có thể là kết nối lưới–địa điểm, lưới–khách hàng, hoặc cái đồng hồ vật lý. 📖 [Bounded Context](https://martinfowler.com/bliki/BoundedContext.html).
+**A.** A "meter" can be the connection between the grid and a location, between the grid and a customer, or the physical
+meter itself. 📖 [Bounded Context](https://martinfowler.com/bliki/BoundedContext.html).
 </details>
 
-**B8.** Theo bài *Bounded Context*, hai polyseme (một từ nhiều nghĩa) hay gặp là gì?
-A) "Order" và "Invoice"
-B) "User" và "Role"
-C) "Customer" và "Product"
-D) "Price" và "Discount"
+**B8.** According to *Bounded Context*, which two polysemes (one word, many meanings) come up often?
+A) "Order" and "Invoice"
+B) "User" and "Role"
+C) "Customer" and "Product"
+D) "Price" and "Discount"
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** Đó cũng là lý do Lab 03 tách `Product` của ShopFlow. 📖 [Bounded Context](https://martinfowler.com/bliki/BoundedContext.html).
+**C.** That is also why Lab 03 splits ShopFlow's `Product`. 📖 [Bounded Context](https://martinfowler.com/bliki/BoundedContext.html).
 </details>
 
-**B9.** Bài *Bounded Context* nói gì về việc thống nhất **một** model cho toàn bộ domain lớn?
-A) Không khả thi và không đáng chi phí; mỗi Bounded Context có model thống nhất riêng
-B) Là mục tiêu bắt buộc của DDD
-C) Chỉ làm được khi dùng microservices
-D) Nên làm ngay từ đầu dự án
+**B9.** What does *Bounded Context* say about unifying **one** model for an entire large domain?
+A) It is not feasible or cost-effective; each Bounded Context has its own unified model
+B) It is a mandatory goal of DDD
+C) It is only possible with microservices
+D) It should be done at the very start of the project
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **A.** 📖 [Bounded Context](https://martinfowler.com/bliki/BoundedContext.html).
 </details>
 
-**B10.** Theo Fowler, yếu tố thường chi phối việc vẽ ranh giới Bounded Context là gì?
-A) Cấu trúc thư mục code
-B) Ngôn ngữ lập trình
-C) Văn hoá con người — ngôn ngữ khác thì cần model khác
-D) Số lượng bảng database
+**B10.** According to Fowler, what usually drives where Bounded Context boundaries are drawn?
+A) The code folder structure
+B) The programming language
+C) Human culture — different language calls for a different model
+D) The number of database tables
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **C.** 📖 [Bounded Context](https://martinfowler.com/bliki/BoundedContext.html).
 </details>
 
-**B11.** Theo bài *Bounded Context*, một model phải "unified" nghĩa là gì?
-A) Dùng chung cho mọi team
-B) Được lưu trong một database
-C) Viết bằng một ngôn ngữ lập trình
-D) Nhất quán bên trong, không có mâu thuẫn
+**B11.** According to *Bounded Context*, what does it mean for a model to be "unified"?
+A) Shared by every team
+B) Stored in one database
+C) Written in one programming language
+D) Internally consistent, with no contradictions
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **D.** 📖 [Bounded Context](https://martinfowler.com/bliki/BoundedContext.html).
 </details>
 
-**B12.** Theo Fowler, quan hệ giữa các Bounded Context thường được thể hiện bằng gì?
-A) Sequence diagram
-B) Context map
-C) ER diagram
-D) Gantt chart
+**B12.** According to Fowler, how are the relationships between Bounded Contexts usually shown?
+A) A sequence diagram
+B) A context map
+C) An ER diagram
+D) A Gantt chart
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** Chủ đề của Lab 04. 📖 [Bounded Context](https://martinfowler.com/bliki/BoundedContext.html).
+**B.** The topic of Lab 04. 📖 [Bounded Context](https://martinfowler.com/bliki/BoundedContext.html).
 </details>

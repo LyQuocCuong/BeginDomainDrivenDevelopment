@@ -1,366 +1,373 @@
-# Lab 00 — Quiz (30 câu)
+# Lab 00 — Quiz (30 questions)
 
-> Làm **sau khi** học xong lab (README + trang Confluence) và đọc các link trong 📚. Mở file này ở **Markdown preview**
-> (`Ctrl+Shift+V`) để đáp án được ẩn. Ghi đáp án ra giấy trước, rồi mới mở phần đáp án.
-> **Phần A** (18 câu): kiến thức của lab · **Phần B** (12 câu): từ các link 📚, mỗi câu ghi nguồn.
-> Thang điểm: **≥ 25/30** đạt · 20–24: đọc lại phần sai · < 20: học lại lab.
-> 📖 chỉ chỗ đọc lại; 🔍 🛠️ 💥 🔭 ✅ 🎤 🧯 là các mục trong [README](README.md).
+> Take it **after** finishing the lab (README + Confluence page) and reading the 📚 links. Open this file in **Markdown
+> preview** (`Ctrl+Shift+V`) so the answers stay hidden. Write your answers down first, then open the answers.
+> **Part A** (18 questions): lab knowledge · **Part B** (12 questions): from the 📚 links, each with its source.
+> Scoring: **≥ 25/30** pass · 20–24: reread what you missed · < 20: redo the lab.
+> 📖 points to where to reread; 🔍 🛠️ 💥 🔭 ✅ 🎤 🧯 are sections of the [README](README.md).
 
-## Phần A — Kiến thức của lab
+## Part A — Lab knowledge
 
-**A1.** Đặc điểm nào mô tả đúng nhất một **Anemic Domain Model**?
-A) Entity chỉ chứa dữ liệu với getter/setter công khai, còn luật nghiệp vụ nằm ở service/controller
-B) Entity không có thuộc tính nào, chỉ có method
-C) Mọi entity đều kế thừa từ một base class chung
-D) Domain model được sinh tự động từ database
+**A1.** Which statement best describes an **Anemic Domain Model**?
+A) Entities only hold data with public getters/setters, while business rules live in services/controllers
+B) Entities have no properties, only methods
+C) Every entity inherits from a shared base class
+D) The domain model is generated automatically from the database
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**A.** "Anemic" = thiếu máu: object có hình dạng domain model nhưng không có hành vi; logic chạy ra service. Trong
-ShopFlow.Legacy, `Order` toàn `public set`, luật nằm ở 4 file. 📖 🔍 *Anemic Domain Model vs Rich Domain Model*.
+**A.** "Anemic" = lacking blood: objects shaped like a domain model but with no behaviour; the logic runs off into services.
+In ShopFlow.Legacy, `Order` is all `public set`, and its rules are spread over 4 files. 📖 🔍 *Anemic Domain Model vs Rich
+Domain Model*.
 </details>
 
-**A2.** Trong `ShopFlow.Legacy`, vì sao đơn đã huỷ vẫn được giao?
-A) `AdminController.Ship` không đọc trạng thái đơn
-B) Database không lưu cột `Status`
-C) `OrdersController.Cancel` ghi `"Canceled"` còn `AdminController.Ship` so sánh với `"Cancelled"`
-D) Job giao hàng chạy trước khi khách huỷ
+**A2.** In `ShopFlow.Legacy`, why does a cancelled order still get shipped?
+A) `AdminController.Ship` does not read the order status
+B) The database does not store a `Status` column
+C) `OrdersController.Cancel` writes `"Canceled"` while `AdminController.Ship` compares with `"Cancelled"`
+D) The shipping job runs before the customer cancels
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** Hai cách viết khác nhau của cùng một khái niệm → điều kiện chặn không bao giờ đúng. Đây là triệu chứng của việc
-**không có ngôn ngữ chung** và trạng thái là `string` tự do. 📖 🔍 bảng *Triệu chứng*; `solution/docs/rule-inventory.md` luật 6.
+**C.** Two spellings of the same concept → the blocking condition is never true. A symptom of having **no shared language**
+and a status that is a free `string`. 📖 🔍 the *Symptoms* table; `solution/docs/rule-inventory.md` rule 6.
 </details>
 
-**A3.** Một **characterization test** khẳng định điều gì?
-A) Hành vi đúng theo đặc tả nghiệp vụ
-B) Hành vi hiện tại của hệ thống, kể cả bug
-C) Hiệu năng tối thiểu của API
-D) Độ bao phủ code tối thiểu
+**A3.** What does a **characterization test** assert?
+A) Behaviour that is correct according to the business specification
+B) The system's current behaviour, bugs included
+C) The minimum performance of the API
+D) The minimum code coverage
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** Characterization test (Michael Feathers) "chụp" hành vi đang có để làm lưới an toàn khi refactor; muốn sửa bug có
-chủ đích thì cập nhật test đó. 📖 🛠️ *Bước 2*.
+**B.** A characterization test (Michael Feathers) "photographs" existing behaviour as a safety net for refactoring; to fix a
+bug on purpose, you update that test. 📖 🛠️ *Step 2*.
 </details>
 
-**A4.** Bạn thêm kiểm tra tồn kho vào `OrdersController.Create`. Điều gì vẫn xảy ra?
-A) Không còn cách nào bán quá tồn kho
-B) Test `SF1001_bug1b` (marketplace) chuyển sang đỏ
-C) App không build được
-D) Đơn từ marketplace vẫn bán quá tồn kho, và hai request đồng thời vẫn có thể cùng vượt qua bước kiểm tra
+**A4.** You add a stock check to `OrdersController.Create`. What still happens?
+A) There is no longer any way to sell more than the stock
+B) Test `SF1001_bug1b` (marketplace) turns red
+C) The app no longer builds
+D) Marketplace orders still oversell, and two simultaneous requests can still both pass the check
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**D.** Vá ở một cửa vào không chặn được các cửa khác (`ImportController`), và kiểm tra rồi mới trừ (check-then-act) vẫn
-hở khi có đồng thời. Luật cần một "nhà" duy nhất. 📖 💥 *Break & Fix*.
+**D.** A patch on one entry point does not block the others (`ImportController`), and check-then-act still leaks under
+concurrency. The rule needs one single "home". 📖 💥 *Break & Fix*.
 </details>
 
-**A5.** Tính theo luật đúng của Marketing: 1 AirPods 5.000.000đ, coupon 10%, phí ship 30.000đ. Tổng tiền đúng là?
-A) 4.527.000đ
-B) 4.530.000đ
-C) 4.500.000đ
-D) 5.030.000đ
+**A5.** Using Marketing's correct rule: 1 AirPods at 5,000,000 VND, a 10% coupon, a 30,000 VND shipping fee. What is the right
+total?
+A) 4,527,000 VND
+B) 4,530,000 VND
+C) 4,500,000 VND
+D) 5,030,000 VND
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** Coupon chỉ giảm trên tiền hàng: 5.000.000 × 0,9 + 30.000 = 4.530.000. Legacy giảm cả phí ship nên ra 4.527.000.
-📖 🛠️ *Bước 2*, luật 4 trong rule inventory.
+**B.** The coupon only discounts the goods: 5,000,000 × 0.9 + 30,000 = 4,530,000. The legacy code also discounts the shipping
+fee, giving 4,527,000. 📖 🛠️ *Step 2*, rule 4 of the rule inventory.
 </details>
 
-**A6.** "Transaction Script" (Fowler, PoEAA) là gì?
-A) Tổ chức logic thành các thủ tục, mỗi thủ tục xử lý trọn một use case trên dữ liệu
-B) Một script SQL chạy trong transaction
-C) Một loại stored procedure của SQL Server
-D) Cách gọi tắt của Unit of Work
+**A6.** What is a "Transaction Script" (Fowler, PoEAA)?
+A) Organising logic as procedures, each handling one whole use case on the data
+B) A SQL script run inside a transaction
+C) A kind of SQL Server stored procedure
+D) A short name for Unit of Work
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**A.** `OrderService.CreateOrderAsync` là ví dụ: một thủ tục làm mọi việc của use case "đặt hàng". Nó không sai; nó
-hỏng khi luật được chia sẻ giữa nhiều use case và bị lặp. 📖 🔍 ghi chú *Transaction Script*.
+**A.** `OrderService.CreateOrderAsync` is an example: one procedure does everything for the "place order" use case. It is
+not wrong in itself; it breaks down when rules are shared by many use cases and get duplicated. 📖 🔍 the *Transaction
+Script* note.
 </details>
 
-**A7.** Phát biểu nào **đúng** về DDD?
-A) DDD là một framework .NET
-B) Dùng Repository và Mediator là đang làm DDD
-C) DDD bắt buộc phải dùng microservices
-D) DDD đặt domain vào trung tâm, dev và domain expert cùng xây một mô hình + ngôn ngữ chung sống trong code
+**A7.** Which statement about DDD is **true**?
+A) DDD is a .NET framework
+B) Using Repository and Mediator means you are doing DDD
+C) DDD requires microservices
+D) DDD puts the domain at the centre: developers and domain experts build one model + shared language that lives in the code
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**D.** DDD là cách tiếp cận, không phải framework hay kiến trúc triển khai. Tactical pattern không kèm strategic design
-chỉ là "DDD-lite". 📖 🔍 *DDD là gì — và không là gì*.
+**D.** DDD is an approach, not a framework or a deployment architecture. Tactical patterns without strategic design are only
+"DDD-lite". 📖 🔍 *What DDD is — and is not*.
 </details>
 
-**A8.** Nhóm nào thuộc **Strategic Design**?
+**A8.** Which group belongs to **Strategic Design**?
 A) Entity, Value Object, Aggregate
 B) Repository, Factory, Domain Service
 C) Ubiquitous Language, Bounded Context, Context Map, Subdomain
 D) Command, Query, Handler
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** Strategic design trả lời "chia hệ thống thế nào, ai sở hữu gì". Các khối như Entity, Aggregate, Repository thuộc
-tactical design. 📖 🔍 bảng *Strategic vs Tactical*.
+**C.** Strategic design answers "how do we split the system, who owns what". Building blocks such as Entity, Aggregate and
+Repository belong to tactical design. 📖 🔍 the *Strategic vs Tactical* table.
 </details>
 
-**A9.** Phần nào của ShopFlow **ít đáng** áp dụng DDD đầy đủ nhất?
-A) Trang quản trị CRUD danh mục "Giới thiệu công ty"
-B) Tính giá và khuyến mãi
-C) Vòng đời đơn hàng
-D) Giữ hàng trong kho khi thanh toán
+**A9.** Which part of ShopFlow is **least worth** a full DDD treatment?
+A) The CRUD admin page for the "About the company" section
+B) Pricing and promotions
+C) The order lifecycle
+D) Reserving stock during payment
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**A.** CRUD đơn giản, ít luật → anemic/CRUD là đủ. Giá, khuyến mãi, trạng thái đơn là nơi luật phức tạp và là lợi thế
-cạnh tranh. 📖 🔍 *Khi nào KHÔNG nên dùng DDD*.
+**A.** Simple CRUD with few rules → anemic/CRUD is enough. Prices, promotions and order statuses are where the rules are
+complex and where the competitive edge is. 📖 🔍 *When NOT to use DDD*.
 </details>
 
-**A10.** Trong legacy có bao nhiêu công thức tính `Order.Total` khác nhau?
+**A10.** How many different formulas for `Order.Total` does the legacy code have?
 A) 1
 B) 2
 C) 4
 D) 3 (OrderService, OrdersController.ChangeAddress, ImportController)
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**D.** Mỗi cửa vào tự tính lại tổng tiền theo cách riêng → `ChangeAddress` làm mất coupon. 📖 rule inventory luật 5.
+**D.** Each entry point recomputes the total its own way → `ChangeAddress` loses the coupon. 📖 rule inventory, rule 5.
 </details>
 
-**A11.** Vì sao `LegacyApp` tạo **một file SQLite riêng cho mỗi test**?
-A) SQLite không hỗ trợ nhiều kết nối
-B) Để test chạy nhanh hơn
-C) Để mỗi test bắt đầu từ dữ liệu seed giống nhau và không ảnh hưởng nhau
-D) Vì `WebApplicationFactory` bắt buộc như vậy
+**A11.** Why does `LegacyApp` create **a separate SQLite file for each test**?
+A) SQLite does not support multiple connections
+B) To make tests run faster
+C) So every test starts from the same seed data and tests do not affect each other
+D) Because `WebApplicationFactory` requires it
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** Test cô lập → kết quả lặp lại được (tồn kho iPhone luôn = 1 lúc bắt đầu). 📖 🛠️ *Bước 2*; 🧯 "Test lần 2 ra số khác".
+**C.** Isolated tests → repeatable results (iPhone stock is always 1 at the start). 📖 🛠️ *Step 2*; 🧯 "A second run gives
+different numbers".
 </details>
 
-**A12.** Lợi ích chính của **Rich Domain Model** so với Anemic trong ticket SF-1001 là gì?
-A) Ít dòng code hơn
-B) Luật nằm trong object nên mọi cửa vào (web, import, admin) đều buộc phải đi qua nó
-C) Không cần database
-D) Không cần viết test
+**A12.** What is the main benefit of a **Rich Domain Model** over an anemic one for ticket SF-1001?
+A) Fewer lines of code
+B) The rules live in the object, so every entry point (web, import, admin) has to go through them
+C) No database is needed
+D) No tests are needed
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** Ví dụ `Order.Ship()` tự từ chối đơn đã huỷ — không cửa nào "quên" được luật. 📖 🔍 ví dụ code Rich.
+**B.** For example `Order.Ship()` refuses a cancelled order by itself — no entry point can "forget" the rule. 📖 🔍 the
+Rich code example.
 </details>
 
-**A13.** "Big Ball of Mud" được dùng để chỉ điều gì?
-A) Một cơ sở dữ liệu quá lớn
-B) Một microservice có quá nhiều endpoint
-C) Một pattern tích hợp được khuyến nghị
-D) Hệ thống không có cấu trúc rõ ràng, code mọc chồng chéo theo từng yêu cầu
+**A13.** What does "Big Ball of Mud" refer to?
+A) A database that is too large
+B) A microservice with too many endpoints
+C) A recommended integration pattern
+D) A system with no clear structure, where code piles up request after request
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**D.** Thuật ngữ của Foote & Yoder (1997). Nó còn xuất hiện như một "pattern" trong Context Mapping (Lab 04) để đánh
-dấu vùng model kém chất lượng. 📖 🔍 *Big Ball of Mud*.
+**D.** A term from Foote & Yoder (1997). It also appears as a "pattern" in Context Mapping (Lab 04) to mark an area with a
+poor-quality model. 📖 🔍 *Big Ball of Mud*.
 </details>
 
-**A14.** Đúng hay sai: "Service Layer luôn là dấu hiệu của Anemic Domain Model."
-A) Sai — service layer mỏng điều phối, gọi vào domain model giàu hành vi là hoàn toàn bình thường
-B) Đúng — DDD cấm service
-C) Đúng — chỉ controller được gọi domain
-D) Sai — vì DDD không có khái niệm layer
+**A14.** True or false: "A Service Layer is always a sign of an Anemic Domain Model."
+A) False — a thin coordinating service layer that calls into a behaviour-rich domain model is perfectly normal
+B) True — DDD forbids services
+C) True — only controllers may call the domain
+D) False — because DDD has no notion of layers
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**A.** Vấn đề không phải có service, mà là service **chứa luật nghiệp vụ** còn entity rỗng. Application service mỏng là
-một phần của Clean Architecture (Lab 14). 📖 🔍; xem thêm link Fowler trong 📚.
+**A.** The problem is not having services; it is services **holding the business rules** while entities are empty. A thin
+application service is part of Clean Architecture (Lab 14). 📖 🔍; see also the Fowler link in 📚.
 </details>
 
-**A15.** Theo rule inventory, luật nào **không nằm ở đâu cả** trong legacy?
-A) Giá trên đơn là giá tại thời điểm đặt
-B) Không được bán quá tồn kho
-C) Đơn phải có ít nhất một dòng hàng
-D) Miễn phí ship từ 3 sản phẩm
+**A15.** According to the rule inventory, which rule **lives nowhere** in the legacy code?
+A) The price on an order is the price at the time it was placed
+B) Never sell more than is in stock
+C) An order must have at least one line
+D) Free shipping from 3 items
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** `OrderService` trừ kho mà không kiểm tra (comment "controller đã check"), import cũng vậy. Luật "chỉ đơn đã thanh
-toán mới được giao" cũng không có nhà. 📖 rule inventory luật 1 và 8.
+**B.** `OrderService` decrements stock without checking (comment: "the controller already checked"), and the import does
+the same. The rule "only paid orders may be shipped" has no home either. 📖 rule inventory, rules 1 and 8.
 </details>
 
-**A16.** Vì sao `Product` dùng chung cho catalog, kho và vận chuyển là một vấn đề?
-A) EF Core không map được class lớn
-B) SQLite giới hạn số cột
-C) Một model phải phục vụ nhiều ngữ cảnh có nhu cầu khác nhau → thay đổi cho ngữ cảnh này làm vỡ ngữ cảnh khác
-D) Không có vấn đề gì
+**A16.** Why is one `Product` shared by the catalog, the warehouse and shipping a problem?
+A) EF Core cannot map large classes
+B) SQLite limits the number of columns
+C) One model has to serve several contexts with different needs → a change for one context breaks another
+D) It is not a problem
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** Đây là lý do cần Bounded Context (Lab 03): mỗi context có model riêng của "sản phẩm". 📖 🔍 bảng *Triệu chứng*.
+**C.** This is why we need Bounded Contexts (Lab 03): each context has its own model of a "product". 📖 🔍 the *Symptoms*
+table.
 </details>
 
-**A17.** Bạn muốn sửa bug 2 có chủ đích. Bạn làm gì với test `SF1001_bug2_...`?
-A) Xoá test vì nó đang assert bug
-B) Đổi test thành assert hành vi đúng (4.530.000đ), rồi sửa code cho test xanh
-C) Đánh dấu `Skip` vĩnh viễn
-D) Giữ nguyên test, sửa code — test đỏ là bình thường
+**A17.** You want to fix bug 2 on purpose. What do you do with the test `SF1001_bug2_...`?
+A) Delete it, since it asserts the bug
+B) Change it to assert the correct behaviour (4,530,000 VND), then fix the code until it is green
+C) Mark it `Skip` forever
+D) Keep the test as it is and fix the code — a red test is normal
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** Characterization test được cập nhật khi thay đổi hành vi **có chủ đích**; đây là thay đổi có kiểm soát. 📖 🎤 câu 5.
+**B.** A characterization test is updated when behaviour changes **on purpose**; this is a controlled change. 📖 🎤
+question 5.
 </details>
 
-**A18.** Câu nào là **lý do hợp lệ** để không dùng DDD cho một phần hệ thống?
-A) Team chưa quen với từ "Aggregate"
-B) Domain phức tạp và hay thay đổi
-C) Đó là core domain của công ty
-D) Phần đó là CRUD đơn giản hoặc generic, mua/thuê được
+**A18.** Which is a **valid reason** not to use DDD for a part of the system?
+A) The team is not used to the word "Aggregate" yet
+B) The domain is complex and changes often
+C) It is the company's core domain
+D) That part is simple CRUD, or generic and can be bought/rented
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**D.** DDD tốn chi phí; dành cho nơi độ phức tạp nghiệp vụ là rủi ro chính (thường là core domain). 📖 🔍 *Khi nào
-KHÔNG nên dùng DDD*; 🎤 câu 2.
+**D.** DDD has a cost; it is for the places where business complexity is the main risk (usually the core domain). 📖 🔍
+*When NOT to use DDD*; 🎤 question 2.
 </details>
 
-## Phần B — Từ các link Đọc thêm
+## Part B — From the 📚 links
 
-**B1.** Theo bài *Domain Driven Design* của Martin Fowler, DDD đặc biệt phù hợp với loại domain nào?
-A) Domain chủ yếu là CRUD
-B) Domain phức tạp, nơi nhiều logic rối rắm cần được tổ chức
-C) Domain chỉ có báo cáo
-D) Domain thời gian thực, độ trễ thấp
+**B1.** According to Martin Fowler's *Domain Driven Design* article, which kind of domain is DDD particularly suited to?
+A) Mostly CRUD domains
+B) Complex domains, where a lot of often-messy logic needs to be organised
+C) Reporting-only domains
+D) Real-time, low-latency domains
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** Fowler viết cách tiếp cận này "particularly suited to complex domains" có nhiều logic lộn xộn cần tổ chức.
-📖 [Domain Driven Design](https://martinfowler.com/bliki/DomainDrivenDesign.html) — đoạn thân bài.
+**B.** Fowler writes that the approach is "particularly suited to complex domains" with lots of messy logic to organise.
+📖 [Domain Driven Design](https://martinfowler.com/bliki/DomainDrivenDesign.html) — main text.
 </details>
 
-**B2.** Bài *Domain Driven Design* (Fowler) cho biết sách của Evans giới thiệu "Evans Classification" gồm những gì?
+**B2.** According to Fowler's *Domain Driven Design*, what does the "Evans Classification" introduced in Evans's book contain?
 A) Controller, Service, Repository
 B) Model, View, Controller
 C) Entities, Value Objects, Service Objects
 D) Command, Query, Event
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** Cùng với Aggregates. Đây là các building block của tactical design. 📖
-[Domain Driven Design](https://martinfowler.com/bliki/DomainDrivenDesign.html); xem thêm [Evans Classification](https://martinfowler.com/bliki/EvansClassification.html).
+**C.** Along with Aggregates. These are the building blocks of tactical design. 📖
+[Domain Driven Design](https://martinfowler.com/bliki/DomainDrivenDesign.html); see also [Evans Classification](https://martinfowler.com/bliki/EvansClassification.html).
 </details>
 
-**B3.** Fowler gợi ý đọc gì **sau** sách của Evans, với trọng tâm strategic design?
-A) Sách năm 2013 của Vaughn Vernon
+**B3.** What does Fowler suggest reading **after** Evans's book, with a focus on strategic design?
+A) Vaughn Vernon's 2013 book
 B) *Clean Code*
 C) *Refactoring*
 D) *Design Patterns* (GoF)
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**A.** Fowler coi sách Evans là thiết yếu, và sách 2013 của Vernon (*Implementing DDD*) là bước tiếp theo.
-📖 [Domain Driven Design](https://martinfowler.com/bliki/DomainDrivenDesign.html) — mục *Further Reading*.
+**A.** Fowler sees Evans's book as essential, and Vernon's 2013 book (*Implementing DDD*) as the next step.
+📖 [Domain Driven Design](https://martinfowler.com/bliki/DomainDrivenDesign.html) — *Further Reading*.
 </details>
 
-**B4.** Trong *Anemic Domain Model*, Fowler nói anemic model gây ra điều gì?
-A) Chỉ tốn thêm RAM
-B) Không ảnh hưởng gì nếu có unit test
-C) Làm chậm database
-D) Gánh mọi chi phí của domain model mà không nhận được lợi ích nào
+**B4.** In *Anemic Domain Model*, what does Fowler say an anemic model leads to?
+A) Only extra RAM usage
+B) No harm as long as there are unit tests
+C) A slower database
+D) Paying all the costs of a domain model without getting any of the benefits
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**D.** Chi phí chính là O/R mapping; nó chỉ đáng khi dùng kỹ thuật OO mạnh để tổ chức logic phức tạp.
+**D.** The main cost is O/R mapping; it only pays off when you use strong OO techniques to organise complex logic.
 📖 [Anemic Domain Model](https://martinfowler.com/bliki/AnemicDomainModel.html).
 </details>
 
-**B5.** Theo đoạn Evans được trích trong bài *Anemic Domain Model*, Application Layer nên thế nào?
-A) Chứa toàn bộ luật nghiệp vụ
-B) Mỏng, không chứa luật nghiệp vụ hay tri thức domain
-C) Truy cập trực tiếp database, bỏ qua domain
-D) Giữ trạng thái của các đối tượng nghiệp vụ
+**B5.** According to the Evans quote in *Anemic Domain Model*, what should the Application Layer be like?
+A) It holds all business rules
+B) Thin, with no business rules or domain knowledge
+C) It accesses the database directly, bypassing the domain
+D) It holds the state of business objects
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** Application layer "is kept thin", điều phối và uỷ thác cho domain objects. 📖
-[Anemic Domain Model](https://martinfowler.com/bliki/AnemicDomainModel.html) — đoạn trích Evans.
+**B.** The application layer "is kept thin": it coordinates and delegates to domain objects. 📖
+[Anemic Domain Model](https://martinfowler.com/bliki/AnemicDomainModel.html) — the Evans quote.
 </details>
 
-**B6.** Đúng hay sai theo Fowler: "Có Service Layer tức là có Anemic Domain Model."
-A) Đúng — service layer là anti-pattern
-B) Sai — người ủng hộ Service Layer dùng nó cùng một domain model giàu hành vi
-C) Đúng — chỉ khi dùng ORM
-D) Sai — vì Service Layer chỉ dùng cho microservice
+**B6.** True or false according to Fowler: "Having a Service Layer means having an Anemic Domain Model."
+A) True — a service layer is an anti-pattern
+B) False — Service Layer advocates use it together with a behaviour-rich domain model
+C) True — but only with an ORM
+D) False — because a Service Layer is only for microservices
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** Anti-pattern là khi **mọi hành vi** bị kéo ra service, không phải bản thân service layer.
+**B.** The anti-pattern is when **all behaviour** is pulled into services, not the service layer itself.
 📖 [Anemic Domain Model](https://martinfowler.com/bliki/AnemicDomainModel.html).
 </details>
 
-**B7.** Theo Microsoft *Designing a DDD-oriented microservice*, nên áp DDD khi nào?
-A) Cho mọi microservice
-B) Chỉ khi dùng SQL Server
-C) Chỉ khi microservice phức tạp với nhiều luật nghiệp vụ đáng kể; service CRUD có thể dùng cách đơn giản hơn
-D) Chỉ khi có trên 10 developer
+**B7.** According to Microsoft's *Designing a DDD-oriented microservice*, when should you apply DDD?
+A) To every microservice
+B) Only with SQL Server
+C) Only to complex microservices with significant business rules; CRUD services can use simpler approaches
+D) Only with more than 10 developers
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** Phần mở đầu bài viết. 📖
-[Designing a DDD-oriented microservice](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/ddd-oriented-microservice) — phần giới thiệu.
+**C.** The opening of the article. 📖
+[Designing a DDD-oriented microservice](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/ddd-oriented-microservice) — introduction.
 </details>
 
-**B8.** Trong bài trên, hướng phụ thuộc giữa các layer của service Ordering (eShop) là?
-A) Domain phụ thuộc Infrastructure
-B) Domain phụ thuộc Application
-C) Không layer nào phụ thuộc layer nào
-D) Application phụ thuộc Domain và Infrastructure; Infrastructure phụ thuộc Domain; Domain không phụ thuộc layer nào
+**B8.** In that article, what is the direction of dependencies between the layers of the Ordering service (eShop)?
+A) Domain depends on Infrastructure
+B) Domain depends on Application
+C) No layer depends on any other
+D) Application depends on Domain and Infrastructure; Infrastructure depends on Domain; Domain depends on no layer
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**D.** Domain là lõi, chỉ gồm POCO. (Lab 05 sẽ siết thêm theo Clean Architecture: Application không phụ thuộc
-Infrastructure.) 📖 bài trên — mục *Layers in DDD microservices*.
+**D.** The domain is the core, made only of POCOs. (Lab 05 tightens this with Clean Architecture: Application does not
+depend on Infrastructure.) 📖 same article — *Layers in DDD microservices*.
 </details>
 
-**B9.** Cũng bài đó nói gì về Application layer?
-A) Không được chứa luật nghiệp vụ hay tri thức domain, không giữ trạng thái domain
-B) Là nơi chứa entity
-C) Phải deploy tách riêng
-D) Được phép gọi thẳng SQL
+**B9.** What does the same article say about the Application layer?
+A) It must not contain business rules or domain knowledge, and holds no domain state
+B) It is where entities live
+C) It must be deployed separately
+D) It may call SQL directly
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**A.** Application layer điều phối; luật ở domain layer. Layer là khái niệm logic, không liên quan cách deploy. 📖 bài
-trên — mục *The application layer*.
+**A.** The application layer coordinates; the rules are in the domain layer. Layers are a logical notion, unrelated to how
+things are deployed. 📖 same article — *The application layer*.
 </details>
 
-**B10.** Theo *Design a microservice domain model* (Microsoft), với microservice CRUD rất đơn giản thì?
-A) Vẫn bắt buộc dùng Aggregate
-B) Anemic domain model có thể là đủ tốt, không đáng dùng các pattern DDD phức tạp hơn
-C) Phải dùng Event Sourcing
-D) Không được dùng ORM
+**B10.** According to *Design a microservice domain model* (Microsoft), what about a very simple CRUD microservice?
+A) Aggregates are still mandatory
+B) An anemic domain model may be good enough; the more complex DDD patterns are not worth it
+C) Event Sourcing is required
+D) No ORM is allowed
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** Bài viết: "It really depends on what you are implementing"; Catalog của eShop là CRUD nên không dùng pattern DDD,
-còn Ordering thì có. 📖 [Design a microservice domain model](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/microservice-domain-model) — mục *Rich domain model versus anemic domain model*.
+**B.** The article: "It really depends on what you are implementing"; eShop's Catalog is CRUD so it uses no DDD patterns,
+while Ordering does. 📖 [Design a microservice domain model](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/microservice-domain-model) — *Rich domain model versus anemic domain model*.
 </details>
 
-**B11.** Cũng bài đó: điểm vào duy nhất để cập nhật một aggregate là?
-A) Repository
-B) Database trigger
-C) Aggregate root
-D) Controller
+**B11.** Same article: what is the only entry point for updating an aggregate?
+A) The repository
+B) A database trigger
+C) The aggregate root
+D) The controller
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** Aggregate root "should be the only entry point for updates to the aggregate" — đúng thứ ShopFlow.Legacy thiếu
-(Lab 08). 📖 bài trên — mục *The Aggregate Root or Root Entity pattern*.
+**C.** The aggregate root "should be the only entry point for updates to the aggregate" — exactly what ShopFlow.Legacy
+lacks (Lab 08). 📖 same article — *The Aggregate Root or Root Entity pattern*.
 </details>
 
-**B12.** Trang *DDD Reference* của Domain Language mô tả tài liệu này là gì?
-A) Bản đầy đủ thay thế sách của Evans
-B) Một khoá học video
-C) Tài liệu chỉ dành cho .NET
-D) Bản tóm tắt ngắn mọi định nghĩa và pattern trong sách Evans (cộng thêm 3 pattern mới), không chứa giải thích đầy đủ
+**B12.** How does Domain Language's *DDD Reference* page describe that document?
+A) A complete replacement for Evans's book
+B) A video course
+C) A .NET-only document
+D) A short summary of every definition and pattern in Evans's book (plus 3 new patterns), without full explanations
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**D.** Trang nói rõ nó bổ trợ cho sách, không chứa giải thích đầy đủ; các tóm tắt được đưa vào Creative Commons năm 2006.
-📖 [DDD Reference](https://www.domainlanguage.com/ddd/reference/).
+**D.** The page says it complements the book and does not contain the full explanations; the summaries were released under
+Creative Commons in 2006. 📖 [DDD Reference](https://www.domainlanguage.com/ddd/reference/).
 </details>

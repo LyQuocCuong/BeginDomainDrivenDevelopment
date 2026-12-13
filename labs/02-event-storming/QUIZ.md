@@ -1,339 +1,352 @@
-# Lab 02 — Quiz (30 câu)
+# Lab 02 — Quiz (30 questions)
 
-> Làm **sau khi** học xong lab và đọc các link 📚. Mở ở **Markdown preview** để đáp án được ẩn.
-> **Phần A** (18 câu): kiến thức lab · **Phần B** (12 câu): từ các link 📚, mỗi câu ghi nguồn.
-> Thang điểm: **≥ 25/30** đạt · 20–24: đọc lại phần sai · < 20: học lại lab.
+> Take it **after** finishing the lab and reading the 📚 links. Open it in **Markdown preview** so the answers stay hidden.
+> **Part A** (18 questions): lab knowledge · **Part B** (12 questions): from the 📚 links, each with its source.
+> Scoring: **≥ 25/30** pass · 20–24: reread what you missed · < 20: redo the lab.
 
-## Phần A — Kiến thức của lab
+## Part A — Lab knowledge
 
-**A1.** Event Storming lấy loại sticky nào làm trung tâm?
+**A1.** Which kind of sticky is at the centre of Event Storming?
 A) Command
 B) Actor
-C) Domain event — việc đã xảy ra, viết ở thì quá khứ
-D) Bảng database
+C) Domain event — something that happened, written in the past tense
+D) Database table
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** Ai cũng kể được "chuyện gì đã xảy ra" bằng ngôn ngữ của mình mà không cần biết thiết kế. 📖 🔍 *Event Storming là gì*.
+**C.** Everyone can tell "what happened" in their own words without knowing anything about design. 📖 🔍 *What is Event
+Storming*.
 </details>
 
-**A2.** Tên nào là một **domain event** đúng quy ước?
+**A2.** Which name is a **domain event** that follows the convention?
 A) *Order placed*
 B) *Place order*
 C) *Order*
 D) *Order updated*
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**A.** Thì quá khứ, mang nghĩa nghiệp vụ. Mệnh lệnh là command; danh từ là khái niệm; "updated" là kiểu CRUD. 📖 🔍 bảng sticky; 🧯.
+**A.** Past tense, with business meaning. An imperative is a command; a noun is a concept; "updated" is CRUD-speak. 📖 🔍
+the sticky table; 🧯.
 </details>
 
-**A3.** "Hễ *Order placed* thì giữ hàng" là loại sticky gì?
+**A3.** What kind of sticky is "Whenever *Order placed*, reserve the stock"?
 A) Command
 B) Read model
 C) Hotspot
 D) Policy
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**D.** Policy = phản ứng tự động "hễ X xảy ra thì làm Y", nối event với command tiếp theo. 📖 🔍 bảng sticky; 🎤 câu 2.
+**D.** Policy = an automatic reaction "whenever X happens, do Y", linking an event to the next command. 📖 🔍 the sticky
+table; 🎤 question 2.
 </details>
 
-**A4.** Command khác domain event ở điểm nào?
-A) Command luôn được thực hiện thành công
-B) Command là yêu cầu có thể bị từ chối; event là sự thật đã xảy ra
-C) Command viết ở thì quá khứ
-D) Không khác nhau
+**A4.** How does a command differ from a domain event?
+A) A command always succeeds
+B) A command is a request that can be rejected; an event is a fact that has already happened
+C) A command is written in the past tense
+D) They do not differ
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** *Place order* có thể thất bại (đơn rỗng); *Order placed* thì đã xảy ra rồi. 📖 🎤 câu 2.
+**B.** *Place order* can fail (empty order); *Order placed* has already happened. 📖 🎤 question 2.
 </details>
 
-**A5.** Trong ShopFlow, "Danh sách chờ soạn (theo giờ thanh toán)" của chị Hoa là loại sticky gì?
+**A5.** In ShopFlow, what kind of sticky is Hoa's "Pick list (by payment time)"?
 A) Domain event
-B) Read model — thông tin người ta cần nhìn để ra quyết định
+B) Read model — information people need to see in order to decide
 C) External system
 D) Policy
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** Nhân viên kho nhìn danh sách để quyết định soạn đơn nào. 📖 bảng timeline dòng 9 trong `event-storming-board.md`.
+**B.** Warehouse staff look at the list to decide which order to pick. 📖 timeline row 9 in `event-storming-board.md`.
 </details>
 
-**A6.** Hotspot dùng để làm gì trong workshop?
-A) Đánh dấu event quan trọng nhất
-B) Đánh dấu hệ thống bên ngoài
-C) Ghi tên người tham gia
-D) Đánh dấu mâu thuẫn và câu hỏi mở, để không bị kẹt tranh luận
+**A6.** What is a hotspot for in the workshop?
+A) Marking the most important event
+B) Marking an external system
+C) Recording the participants' names
+D) Marking conflicts and open questions, so the group does not get stuck arguing
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**D.** Ví dụ H1 "giữ hàng 30' hay 24h?". Xử lý sau với đúng người quyết. 📖 🔍 *Quy trình workshop* bước 3.
+**D.** For example H1 "reserve stock for 30 minutes or 24 hours?". Resolved later with the right decision maker. 📖 🔍
+*Workshop process*, step 3.
 </details>
 
-**A7.** Pivotal event là gì?
-A) Vài event quan trọng nhất, chia dòng thời gian thành các giai đoạn
-B) Event đầu tiên trên board
-C) Event có nhiều dữ liệu nhất
-D) Event do hệ thống bên ngoài phát ra
+**A7.** What is a pivotal event?
+A) One of the few most important events, which split the timeline into phases
+B) The first event on the board
+C) The event carrying the most data
+D) An event raised by an external system
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**A.** ShopFlow: *Order placed*, *Payment confirmed*, *Order shipped*, *Order delivered*. Thường cũng là nơi ranh giới context đi qua. 📖 🔍; board Bước 4.
+**A.** ShopFlow: *Order placed*, *Payment confirmed*, *Order shipped*, *Order delivered*. Often also where a context
+boundary runs. 📖 🔍; board Step 4.
 </details>
 
-**A8.** Thứ tự đúng các bước workshop theo lab là?
+**A8.** What is the right order of the workshop steps according to the lab?
 A) Hotspots → Chaotic exploration → Enforce the timeline → Add concepts
 B) Add concepts → Hotspots → Enforce the timeline → Chaotic exploration
 C) Chaotic exploration → Enforce the timeline → Hotspots → Add concepts when needed
 D) Enforce the timeline → Chaotic exploration → Add concepts → Hotspots
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** Dán tự do trước, sắp xếp sau, đánh dấu điểm nóng, rồi mới thêm command/policy/aggregate. 📖 🔍 *Quy trình workshop*.
+**C.** Stick freely first, order later, mark the hotspots, and only then add commands/policies/aggregates. 📖 🔍 *Workshop
+process*.
 </details>
 
-**A9.** Cấp Event Storming nào phù hợp để mời **cả công ty** tìm bức tranh toàn cảnh và ứng viên bounded context?
+**A9.** Which level of Event Storming suits inviting **the whole company** to find the big picture and candidate bounded
+contexts?
 A) Software Design
 B) Process Modelling
 C) Big Picture
 D) Code review
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** Big Picture: 10–30+ người, toàn bộ business. Process Modelling đi sâu một quy trình; Software Design thêm aggregate để code. 📖 🔍 bảng *Ba cấp độ*.
+**C.** Big Picture: 10–30+ people, the whole business. Process Modelling goes deep into one process; Software Design adds
+aggregates for coding. 📖 🔍 the *Three levels* table.
 </details>
 
-**A10.** Vì sao `OrderUpdated(OrderId, NewStatus)` bị coi là event tồi?
-A) Vì tên quá ngắn
-B) Vì nó mô tả thay đổi dòng database, che mất ý định nghiệp vụ và không gắn được policy rõ ràng
-C) Vì thiếu trường `OccurredAt`
-D) Vì C# không cho dùng `string` trong record
+**A10.** Why is `OrderUpdated(OrderId, NewStatus)` considered a bad event?
+A) The name is too short
+B) It describes a database row change, hides the business intent and cannot be tied to a clear policy
+C) It lacks an `OccurredAt` field
+D) C# does not allow `string` in a record
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** "Updated thế nào?" → *Payment confirmed* / *Order cancelled* / *Unpaid order expired*, mỗi cái có policy riêng. 📖 🔍 *"OrderUpdated"*; 💥.
+**B.** "Updated how?" → *Payment confirmed* / *Order cancelled* / *Unpaid order expired*, each with its own policy. 📖 🔍
+*"OrderUpdated"*; 💥.
 </details>
 
-**A11.** Hotspot H2 (COD) của ShopFlow chỉ ra mâu thuẫn nào?
-A) Coupon giảm cả phí ship
-B) Mã giảm giá bị dùng vượt lượt
-C) Support không tra được trạng thái đơn
-D) Đơn COD phải giao trước khi có tiền, mâu thuẫn luật "chỉ soạn đơn đã thanh toán"
+**A11.** What conflict does ShopFlow's hotspot H2 (COD) reveal?
+A) The coupon also discounts shipping
+B) A discount code is used more times than allowed
+C) Support cannot look up an order's status
+D) COD orders must be shipped before the money arrives, contradicting "only pick paid orders"
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**D.** Luật thật hoá ra là "chỉ soạn đơn **được phép giao**" — sẽ mô hình hoá bằng state machine ở Lab 21. 📖 board Bước 3, H2.
+**D.** The real rule turns out to be "only pick orders **allowed to ship**" — modelled as a state machine in Lab 21. 📖
+board Step 3, H2.
 </details>
 
-**A12.** Cổng thanh toán và hãng vận chuyển được biểu diễn bằng sticky gì?
+**A12.** Which sticky represents the payment gateway and the carrier?
 A) External system
 B) Actor
 C) Policy
 D) Aggregate
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**A.** Hệ thống bên ngoài, gửi callback/webhook tạo ra event (*Payment confirmed*, *Order delivered*). 📖 🔍 bảng sticky.
+**A.** External systems send callbacks/webhooks that produce events (*Payment confirmed*, *Order delivered*). 📖 🔍 the
+sticky table.
 </details>
 
-**A13.** Từ board, làm sao tìm ứng viên aggregate?
-A) Nhóm command/event quanh thứ ra quyết định và giữ luật (constraint)
-B) Mỗi bảng database là một aggregate
-C) Mỗi actor là một aggregate
-D) Mỗi màn hình UI là một aggregate
+**A13.** From the board, how do you find candidate aggregates?
+A) Group commands/events around the thing that makes the decision and holds the rule (constraint)
+B) Each database table is an aggregate
+C) Each actor is an aggregate
+D) Each UI screen is an aggregate
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**A.** Ví dụ `StockItem` quyết định có giữ được hàng không. 📖 🎤 câu 5; board Bước 5.
+**A.** For example `StockItem` decides whether stock can be reserved. 📖 🎤 question 5; board Step 5.
 </details>
 
-**A14.** Dấu hiệu nào trên board gợi ý một **ranh giới bounded context**?
-A) Chỗ có nhiều sticky nhất
-B) Chỗ có màu cam
-C) Chỗ có actor là khách hàng
-D) Chỗ ngôn ngữ thay đổi và chỗ có pivotal event
+**A14.** Which sign on the board suggests a **bounded context boundary**?
+A) The area with the most stickies
+B) The orange area
+C) The area whose actor is the customer
+D) Where the language changes, and where pivotal events are
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**D.** Kho nói "soạn, đóng gói, xuất kho", kế toán nói "đối soát, hoàn tiền" — ngôn ngữ đổi ≈ context đổi. 📖 🔭; board Bước 5 *Nhận xét*.
+**D.** The warehouse says "pick, pack, dispatch", accounting says "reconcile, refund" — the language changes ≈ the context
+changes. 📖 🔭; board Step 5 *Observations*.
 </details>
 
-**A15.** Câu nào trong transcript là dấu hiệu của một **hotspot**?
-A) "Khách thêm sản phẩm vào giỏ"
-B) "Nhân viên đóng gói, in vận đơn"
-C) "Chuyện này chưa chốt" / "Ai quyết?" / "Hiện tại không ai làm việc này"
-D) "Khách bấm Đặt hàng"
+**A15.** Which sentence in the transcript signals a **hotspot**?
+A) "The customer adds a product to the cart"
+B) "Staff pack the order and print the waybill"
+C) "That isn't decided yet" / "Who decides?" / "Nobody does this today"
+D) "The customer clicks Place order"
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** Câu hỏi mở và trách nhiệm không ai nhận là điểm nóng. 📖 🛠️ *Bước 1* mẹo đọc transcript.
+**C.** Open questions and responsibilities nobody owns are hotspots. 📖 🛠️ *Step 1*, tips for reading the transcript.
 </details>
 
-**A16.** `EventNamingTests` trong lab kiểm tra những gì?
-A) Hiệu năng phát event
-B) Event ở thì quá khứ, không dùng từ CRUD, đúng 4 pivotal event, chia theo ≥ 4 khu vực
-C) Event được lưu vào database
-D) Event có đủ 5 thuộc tính
+**A16.** What does `EventNamingTests` in this lab check?
+A) Event publishing performance
+B) Events are in the past tense, use no CRUD words, have exactly 4 pivotal events, split into ≥ 4 areas
+C) Events are saved to the database
+D) Events have exactly 5 properties
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** Quy ước của workshop được biến thành test chạy trong build. 📖 🛠️ *Bước 2*.
+**B.** The workshop's conventions become a test that runs in the build. 📖 🛠️ *Step 2*.
 </details>
 
-**A17.** Ai **bắt buộc** phải có mặt trong một buổi Event Storming hiệu quả?
-A) Chỉ developer
-B) Chỉ quản lý dự án
-C) Domain expert cùng developer
-D) Chỉ khách hàng
+**A17.** Who **must** be present for an effective Event Storming session?
+A) Only developers
+B) Only the project manager
+C) Domain experts together with developers
+D) Only customers
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** Thiếu domain expert thì board chỉ là đoán mò của dev. 📖 🧯 "Chỉ có dev tham gia".
+**C.** Without domain experts, the board is just the developers' guesswork. 📖 🧯 "Only developers attended".
 </details>
 
-**A18.** Event catalog của lab này khác domain event thật ở Lab 12 thế nào?
-A) Không khác gì
-B) Lab này dùng class, Lab 12 dùng struct
-C) Lab này phát event qua RabbitMQ
-D) Lab này chỉ ghi lại kết quả workshop; Lab 12 mới cho aggregate phát event và có dispatcher xử lý
+**A18.** How does this lab's event catalog differ from the real domain events of Lab 12?
+A) No difference
+B) This lab uses classes, Lab 12 uses structs
+C) This lab publishes events through RabbitMQ
+D) This lab only records the workshop's outcome; Lab 12 is where aggregates raise events and a dispatcher handles them
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**D.** 📖 🛠️ ghi chú cuối *Bước 2*.
+**D.** 📖 🛠️ the note at the end of *Step 2*.
 </details>
 
-## Phần B — Từ các link Đọc thêm
+## Part B — From the 📚 links
 
-**B1.** Trang chính thức eventstorming.com mô tả EventStorming là gì?
-A) Một công cụ vẽ sơ đồ trực tuyến
-B) Một framework lập trình hướng sự kiện
-C) Một chuẩn đặt tên event
-D) Một hình thức workshop linh hoạt để cùng khám phá các domain nghiệp vụ phức tạp
+**B1.** How does the official eventstorming.com site describe EventStorming?
+A) An online diagramming tool
+B) An event-driven programming framework
+C) An event naming standard
+D) A flexible workshop format for collaborative exploration of complex business domains
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**D.** 📖 [EventStorming](https://www.eventstorming.com/) — đoạn giới thiệu.
+**D.** 📖 [EventStorming](https://www.eventstorming.com/) — introduction.
 </details>
 
-**B2.** Trang eventstorming.com liệt kê các "style" workshop nào?
+**B2.** Which workshop "styles" does eventstorming.com list?
 A) Big, Medium, Small, Tiny
 B) Improve, Envision, Explore, Design
 C) Plan, Do, Check, Act
 D) Discover, Decompose, Define, Deliver
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** Cải thiện tổ chức, hình dung mô hình startup, khám phá dịch vụ mới, thiết kế phần mềm quan trọng. 📖 [EventStorming](https://www.eventstorming.com/) — mục *Styles*.
+**B.** Improve an organisation, envision a startup's model, explore a new service, design critical software. 📖
+[EventStorming](https://www.eventstorming.com/) — *Styles*.
 </details>
 
-**B3.** Theo cheat sheet của DDD Crew, domain event dùng màu gì và viết thế nào?
-A) Màu cam, động từ thì quá khứ
-B) Màu xanh dương, động từ mệnh lệnh
-C) Màu vàng, danh từ
-D) Màu hồng, câu hỏi
+**B3.** According to the DDD Crew cheat sheet, what colour is a domain event and how is it written?
+A) Orange, a verb in the past tense
+B) Blue, an imperative verb
+C) Yellow, a noun
+D) Pink, a question
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**A.** 📖 [EventStorming Glossary & Cheat Sheet](https://github.com/ddd-crew/eventstorming-glossary-cheat-sheet) — mục *Glossary*.
+**A.** 📖 [EventStorming Glossary & Cheat Sheet](https://github.com/ddd-crew/eventstorming-glossary-cheat-sheet) — *Glossary*.
 </details>
 
-**B4.** Cheat sheet dùng sticky gì cho **Policy**?
-A) Post-it vàng nhỏ
-B) Post-it hồng rộng
-C) Post-it lớn màu tím nhạt (lilac)
-D) Sticker đỏ nhỏ
+**B4.** Which sticky does the cheat sheet use for a **Policy**?
+A) A small yellow post-it
+B) A wide pink post-it
+C) A large lilac post-it
+D) A small red sticker
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** Policy: "whenever X happens, we do Y". 📖 [cheat sheet](https://github.com/ddd-crew/eventstorming-glossary-cheat-sheet) — mục *Glossary*.
+**C.** Policy: "whenever X happens, we do Y". 📖 [cheat sheet](https://github.com/ddd-crew/eventstorming-glossary-cheat-sheet) — *Glossary*.
 </details>
 
-**B5.** Theo cheat sheet, sticky "Constraint" (vàng nhạt lớn) trước đây được gọi là gì?
+**B5.** According to the cheat sheet, what was the "Constraint" sticky (large pale yellow) previously called?
 A) Policy
 B) Read model
-C) Aggregate — nay coi là từ cũ (legacy)
+C) Aggregate — now considered a legacy term
 D) Hotspot
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** 📖 [cheat sheet](https://github.com/ddd-crew/eventstorming-glossary-cheat-sheet) — mục *Glossary*.
+**C.** 📖 [cheat sheet](https://github.com/ddd-crew/eventstorming-glossary-cheat-sheet) — *Glossary*.
 </details>
 
-**B6.** Theo cheat sheet, Big Picture EventStorming thường có bao nhiêu người và nhằm mục tiêu gì?
-A) Khoảng 10–30+ người; đánh giá sức khoẻ một mảng kinh doanh hiện có hoặc khám phá mô hình startup mới
-B) 2–3 developer; thiết kế class
-C) 1 người; viết tài liệu
-D) 100+ người; bỏ phiếu chọn công nghệ
+**B6.** According to the cheat sheet, how many people does a Big Picture EventStorming usually have, and what is it for?
+A) About 10–30+ people; assessing the health of an existing line of business or exploring a new startup model
+B) 2–3 developers; designing classes
+C) 1 person; writing documentation
+D) 100+ people; voting on technology
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**A.** 📖 [cheat sheet](https://github.com/ddd-crew/eventstorming-glossary-cheat-sheet) — mục *Big Picture EventStorming*.
+**A.** 📖 [cheat sheet](https://github.com/ddd-crew/eventstorming-glossary-cheat-sheet) — *Big Picture EventStorming*.
 </details>
 
-**B7.** Theo cheat sheet, thứ tự các bước của workshop EventStorming là?
+**B7.** According to the cheat sheet, what is the order of the EventStorming workshop steps?
 A) Hotspots → Timeline → Exploration → Concepts
 B) Concepts → Exploration → Timeline → Hotspots
 C) Timeline → Concepts → Hotspots → Exploration
 D) Chaotic exploration → Enforce the timeline → Hotspots → Add concepts when needed
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **D.** 📖 [cheat sheet](https://github.com/ddd-crew/eventstorming-glossary-cheat-sheet) — *Cheat Sheet › Workshop process*.
 </details>
 
-**B8.** Cheat sheet mô tả vai trò facilitator thế nào?
-A) Người ra quyết định cuối cùng về thiết kế
-B) Vai trò trung lập, luôn là người đến phòng đầu tiên và rời đi cuối cùng
-C) Domain expert quan trọng nhất
-D) Người viết code sau workshop
+**B8.** How does the cheat sheet describe the facilitator's role?
+A) The person who makes the final design decision
+B) A neutral role, always the first to arrive in the room and the last to leave
+C) The most important domain expert
+D) The person who writes the code after the workshop
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
 **B.** 📖 [cheat sheet](https://github.com/ddd-crew/eventstorming-glossary-cheat-sheet) — *Cheat Sheet › Preparations / Workshop process*.
 </details>
 
-**B9.** Trên cuộn giấy EventStorming, thời gian và các luồng song song được thể hiện thế nào?
-A) Thời gian từ trái sang phải; luồng song song xếp từ trên xuống dưới
-B) Thời gian từ trên xuống; luồng song song từ trái sang phải
-C) Theo vòng tròn
-D) Không có quy ước
+**B9.** On the EventStorming paper roll, how are time and parallel flows shown?
+A) Time runs left to right; parallel flows are stacked top to bottom
+B) Time runs top to bottom; parallel flows left to right
+C) In a circle
+D) There is no convention
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**A.** 📖 [cheat sheet](https://github.com/ddd-crew/eventstorming-glossary-cheat-sheet) — mục *Core Concepts* (Timeline).
+**A.** 📖 [cheat sheet](https://github.com/ddd-crew/eventstorming-glossary-cheat-sheet) — *Core Concepts* (Timeline).
 </details>
 
-**B10.** 8 bước của DDD Starter Modelling Process, theo thứ tự, là?
+**B10.** What are the 8 steps of the DDD Starter Modelling Process, in order?
 A) Discover, Understand, Code, Define, Connect, Organise, Strategize, Decompose
 B) Define, Discover, Decompose, Design, Develop, Deploy, Deliver, Done
 C) Understand, Discover, Define, Decompose, Connect, Code, Strategize, Organise
 D) Understand, Discover, Decompose, Strategize, Connect, Organise, Define, Code
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**D.** 📖 [DDD Starter Modelling Process](https://github.com/ddd-crew/ddd-starter-modelling-process) — mục *The Process*.
+**D.** 📖 [DDD Starter Modelling Process](https://github.com/ddd-crew/ddd-starter-modelling-process) — *The Process*.
 </details>
 
-**B11.** Trong DDD Starter Modelling Process, EventStorming là kỹ thuật gợi ý cho bước nào?
+**B11.** In the DDD Starter Modelling Process, which step suggests EventStorming as a technique?
 A) Code
-B) Discover — và README nhấn mạnh không thể bỏ qua bước khám phá
+B) Discover — and the README stresses that the discovery step cannot be skipped
 C) Organise
 D) Connect
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**B.** 📖 [DDD Starter Modelling Process](https://github.com/ddd-crew/ddd-starter-modelling-process) — bước *Discover*.
+**B.** 📖 [DDD Starter Modelling Process](https://github.com/ddd-crew/ddd-starter-modelling-process) — the *Discover* step.
 </details>
 
-**B12.** README của DDD Starter Modelling Process nói gì về thứ tự các bước?
-A) Phải làm tuần tự, không được quay lại
-B) Chỉ cần làm bước 1 và 8
-C) Không phải chuỗi tuyến tính; nên lặp các bước 2 (Discover) tới 6 (Organise) trước khi sang 7 (Define)
-D) Bước 8 (Code) phải làm trước tiên
+**B12.** What does the DDD Starter Modelling Process README say about the order of the steps?
+A) They must be done strictly in sequence, with no going back
+B) Only steps 1 and 8 are needed
+C) It is not a linear sequence; iterate between steps 2 (Discover) and 6 (Organise) before moving on to 7 (Define)
+D) Step 8 (Code) must come first
 
-<details><summary>Đáp án</summary>
+<details><summary>Answer</summary>
 
-**C.** 📖 [DDD Starter Modelling Process](https://github.com/ddd-crew/ddd-starter-modelling-process) — mục *How to Adapt the Process?*.
+**C.** 📖 [DDD Starter Modelling Process](https://github.com/ddd-crew/ddd-starter-modelling-process) — *How to Adapt the Process?*.
 </details>

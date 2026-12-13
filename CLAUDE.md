@@ -14,7 +14,8 @@ Mục tiêu của người học: người mới → hiểu sâu để **làm th
 
 ## Quy ước bắt buộc
 
-- **Ngôn ngữ:** tài liệu (README, QUIZ, docs) viết **tiếng Việt**; code, tên biến, comment trong code viết **tiếng Anh**.
+- **Ngôn ngữ:** tài liệu (README, docs) viết **tiếng Việt**; **QUIZ.md viết toàn bộ bằng tiếng Anh** (câu hỏi, đáp án,
+  giải thích — người học yêu cầu 2026-12-13); code, tên biến, comment trong code viết **tiếng Anh**.
   Thuật ngữ DDD giữ nguyên tiếng Anh (Aggregate, Value Object, Bounded Context…), giải thích bằng tiếng Việt.
 - **Mỗi lab là một ticket thực tế** của ShopFlow. README theo template `docs/SPEC.md` §6:
   🎫 Ticket → 🔍 Vì sao → 🛠️ Giải quyết → (⚖️ So sánh phương án — bắt buộc ở Module 3) → 💥 Break & Fix → 🔭 Quan sát →
@@ -24,7 +25,7 @@ Mục tiêu của người học: người mới → hiểu sâu để **làm th
   Code tiến hoá: `start/` của lab N ≈ `solution/` của lab N-1 + TODO.
 - **📚 Đọc thêm là bắt buộc**: lấy từ `docs/resources.md`. Link mới phải kiểm tra còn sống trước khi thêm (curl/web), rồi
   bổ sung vào `docs/resources.md` (ghi ngày kiểm tra).
-- **QUIZ.md 30 câu / lab** (Phần A 18 câu kiến thức lab, Phần B 12 câu từ link 📚 **đã đọc thật**) — quy ước ở SPEC §6a.
+- **QUIZ.md 30 câu / lab, bằng tiếng Anh** (Part A 18 câu kiến thức lab, Part B 12 câu từ link 📚 **đã đọc thật**) — quy ước ở SPEC §6a.
 - **Không dùng thư viện bắt buộc license key** trong code lab: không MediatR ≥ 13, không MassTransit v9.
   Tự viết mediator/dispatcher nhỏ (Lab 14); messaging/saga dùng **Wolverine** (MIT), event store **Marten** (MIT).
 - **Kiểm chứng thông tin dễ thay đổi** (version package, license, API mới) bằng web search trước khi viết; ghi nguồn.
@@ -47,7 +48,7 @@ Mục tiêu của người học: người mới → hiểu sâu để **làm th
 
 Site `henryit.atlassian.net`, cloudId `92c1001b-bcfa-49c1-ba09-80f0d1ce60ac`. **ID chi tiết ở `docs/PROGRESS.md` § Atlassian.**
 
-- **Nội dung Jira & Confluence viết bằng TIẾNG ANH** (khác file `.md` trong repo là tiếng Việt).
+- **Nội dung Jira & Confluence viết bằng TIẾNG ANH** (khác README/docs trong repo là tiếng Việt; QUIZ.md cũng tiếng Anh).
 - **Jira:** project `TECH`, 1 Epic **"DDD"** cover toàn bộ; mỗi lab = 1 Story con, labels **chỉ** `DDD`, `Labs`,
   `DotNet`, `Clean-Architecture`. Story cô đọng (≈ 10–15 dòng): Ticket · Learn · Break & Fix · **Acceptance Criteria** · Code.
   **Claude KHÔNG chuyển trạng thái** story (người học tự cập nhật).
