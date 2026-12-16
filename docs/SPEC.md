@@ -447,6 +447,19 @@ Code: solution `ShopFlow` (Clean Architecture) — Module 1 chỉ làm **Domain*
   (lưu event cùng transaction), background publisher, **Inbox / idempotent consumer**, at-least-once delivery.
 - Code: tự viết outbox table + `OutboxProcessor` (BackgroundService) + inbox; in-process bus.
 - B&F: publish trước khi commit / sau commit nhưng crash giữa chừng → mất event hoặc event "ma".
+- **Đã làm thêm (2026-12-16):** `OrderPlaced`/`OrderCancelled` mang thêm `Lines` (outbox ghi **trước** commit, không đọc lại đơn
+  được); mapper `OrderingIntegrationEvents : IntegrationEventMapper` thay 2 handler `PublishOrderPlaced/Cancelled` của Lab 27.
+  BuildingBlocks: `OutboxMessage` (Id, **Sequence** bigint identity = thứ tự gửi — sắp theo `OccurredAt`/Guid v7 bị đảo thứ tự
+  trong cùng ms, test đã bắt), `OutboxProcessor<TStore>` (lưu sau từng message, lỗi → `Attempts++`/`LastError` và **dừng lượt** để
+  giữ thứ tự, `MaxAttempts` 5 rồi nằm lại chờ người), `OutboxBackgroundService<TStore>` (`PeriodicTimer`, `Outbox:PollingIntervalMs`,
+  mặc định 2 s, test 50 ms), `AddOutboxRelay<IOrderingOutbox>()`, `InboxMessage` (PK `EventId, Handler`). Bus in-process chạy hết
+  subscriber rồi ném `IntegrationEventDeliveryException` (không nuốt lỗi nữa), `PublishAsync(object)`. Ordering: bảng
+  `ordering."OutboxMessages"` (jsonb, index partial `ProcessedAt IS NULL`, migration `AddOutbox`). Inventory: `IInventoryInbox`,
+  bảng `inventory."InboxMessages"` (migration `AddInbox`), commit cùng UoW; inbox in-memory scoped commit khi UoW commit. Không làm
+  project `BuildingBlocks.Infrastructure` riêng: cấu hình EF của outbox/inbox nằm trong module; `ModuleBoundaryTests` cho phép kiểu
+  BuildingBlocks trong DbContext nếu ở schema của module. Test: `OutboxTests` (in-memory, chạy relay tường minh),
+  `OutboxPersistenceTests` (Postgres), `Eventually.Until` cho API test. B&F đã chạy: (1) publish trước commit → spy nhận event ma;
+  (2) publish sau commit kiểu Lab 27 → 7 test đỏ, outbox rỗng; (3) bỏ inbox → `OrderPlaced` gửi lại sau huỷ giữ 3 hàng (4 test đỏ).
 
 **Lab 29 — `29-messaging-rabbitmq`: "Đồng bộ Ordering ↔ Inventory qua message broker"**
 - L: RabbitMQ (exchange, queue, routing), **Wolverine** (handler, durable outbox/inbox với EF Core/Postgres, retry,

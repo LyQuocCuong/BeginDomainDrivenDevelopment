@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Lab 27: dispatcher, pipeline behaviors, domain-event dispatcher and the in-process integration-event bus, shared by all modules. Lab 28: outbox and inbox. -->
+  <ItemGroup>
+    <ProjectReference Include="..\ShopFlow.BuildingBlocks.Domain\ShopFlow.BuildingBlocks.Domain.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+    <!-- Lab 28: BackgroundService for the outbox relay. -->
+    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" />
+    <PackageReference Include="FluentValidation" />
+  </ItemGroup>
+</Project>

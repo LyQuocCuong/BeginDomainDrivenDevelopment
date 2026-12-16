@@ -1,0 +1,35 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ShopFlow.Bootstrapper/ShopFlow.Bootstrapper.csproj" />
+  </Folder>
+  <Folder Name="/src/BuildingBlocks/">
+    <Project Path="src/BuildingBlocks/ShopFlow.BuildingBlocks.Application/ShopFlow.BuildingBlocks.Application.csproj" />
+    <Project Path="src/BuildingBlocks/ShopFlow.BuildingBlocks.Domain/ShopFlow.BuildingBlocks.Domain.csproj" />
+    <Project Path="src/BuildingBlocks/ShopFlow.SharedKernel/ShopFlow.SharedKernel.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Catalog/">
+    <Project Path="src/Modules/Catalog/ShopFlow.Catalog.Contracts/ShopFlow.Catalog.Contracts.csproj" />
+    <Project Path="src/Modules/Catalog/ShopFlow.Catalog/ShopFlow.Catalog.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Inventory/">
+    <Project Path="src/Modules/Inventory/ShopFlow.Inventory.Application/ShopFlow.Inventory.Application.csproj" />
+    <Project Path="src/Modules/Inventory/ShopFlow.Inventory.Contracts/ShopFlow.Inventory.Contracts.csproj" />
+    <Project Path="src/Modules/Inventory/ShopFlow.Inventory.Domain/ShopFlow.Inventory.Domain.csproj" />
+    <Project Path="src/Modules/Inventory/ShopFlow.Inventory.Infrastructure/ShopFlow.Inventory.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Ordering/">
+    <Project Path="src/Modules/Ordering/ShopFlow.Ordering.Application/ShopFlow.Ordering.Application.csproj" />
+    <Project Path="src/Modules/Ordering/ShopFlow.Ordering.Contracts/ShopFlow.Ordering.Contracts.csproj" />
+    <Project Path="src/Modules/Ordering/ShopFlow.Ordering.Domain/ShopFlow.Ordering.Domain.csproj" />
+    <Project Path="src/Modules/Ordering/ShopFlow.Ordering.Infrastructure/ShopFlow.Ordering.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ShopFlow.Api.Tests/ShopFlow.Api.Tests.csproj" />
+    <Project Path="tests/ShopFlow.ArchitectureTests/ShopFlow.ArchitectureTests.csproj" />
+    <Project Path="tests/ShopFlow.Inventory.Tests/ShopFlow.Inventory.Tests.csproj" />
+    <Project Path="tests/ShopFlow.Ordering.Application.Tests/ShopFlow.Ordering.Application.Tests.csproj" />
+    <Project Path="tests/ShopFlow.Ordering.Domain.Tests/ShopFlow.Ordering.Domain.Tests.csproj" />
+    <Project Path="tests/ShopFlow.Ordering.Infrastructure.Tests/ShopFlow.Ordering.Infrastructure.Tests.csproj" />
+    <Project Path="tests/ShopFlow.TestKit/ShopFlow.TestKit.csproj" />
+  </Folder>
+</Solution>

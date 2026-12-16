@@ -88,6 +88,11 @@
 | Schema per module | Mỗi module một schema / `DbContext` / chuỗi migrations / unit of work; không FK, không transaction xuyên module | 27 |
 | Integration Styles | Shared Database Data (coupling cao nhất) · Direct Call (facade, nhất quán mạnh) · Messaging (coupling thấp, eventually consistent) · File Transfer (Grzybek, theo EIP) | 27 |
 | Bootstrapper | Host duy nhất của modular monolith: chỉ ráp module và map endpoint, không chứa nghiệp vụ | 27 |
+| Dual-write problem | Một use case ghi vào hai hệ thống không chung transaction (DB + bus): lỗi giữa hai lần ghi → mất event (commit rồi publish) hoặc event ma (publish rồi commit) | 28 |
+| Transactional Outbox · Relay | Ghi integration event vào bảng outbox **cùng transaction** với aggregate · tiến trình nền đọc bảng và publish, lỗi thì thử lại (polling publisher hoặc transaction log tailing) | 28, 29 |
+| At-least-once · Exactly-once | Không mất nhưng có thể trùng (outbox) · "đúng một lần" thực tế = at-least-once + consumer idempotent | 28, 29 |
+| Inbox · Idempotent Consumer | Bảng ghi `(EventId, Handler)` đã xử lý, commit cùng thay đổi của handler → nhận trùng chỉ xử lý một lần | 28, 29 |
+| Ghost event | Event về một thay đổi đã bị rollback (publish trước commit) | 28 |
 | Keyed services | DI .NET 8+: đăng ký nhiều implementation của một interface theo key (`AddKeyedScoped`, `GetKeyedService`) | 22 |
 
 ## 2. Ubiquitous Language của ShopFlow

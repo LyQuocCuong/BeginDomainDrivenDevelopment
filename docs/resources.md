@@ -79,7 +79,7 @@
 - [Apply simplified CQRS and DDD patterns](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/apply-simplified-microservice-cqrs-ddd-patterns) *(Lab 14)*
 - ⭐ [Implement reads/queries in a CQRS microservice](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/cqrs-microservice-reads) *(Lab 17)*
 - ⭐ [Implement the application layer using the Web API](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/microservice-application-layer-implementation-web-api) *(Lab 14, 15)*
-- [Subscribing to events (integration events, outbox)](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/multi-container-microservice-net-applications/subscribe-events) *(Lab 28)*
+- [Subscribing to events (integration events, outbox)](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/multi-container-microservice-net-applications/subscribe-events) — atomicity khi publish (event sourcing / log mining / outbox), ví dụ idempotent. *(Lab 28; kiểm tra 2026-12-16)*
 - [dotnet/eShop](https://github.com/dotnet/eShop) — app mẫu chính thức của Microsoft (Ordering dùng DDD). *(Lab 05, 16)*
 
 ## Clean Architecture
@@ -150,8 +150,10 @@
 - [Monolith First — Martin Fowler](https://martinfowler.com/bliki/MonolithFirst.html) *(Lab 27; kiểm tra 2026-12-13)*
 - [EF Core — Custom Migrations History Table](https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations/history-table) — `MigrationsHistoryTable(name, schema)`. *(Lab 27; kiểm tra 2026-12-13)*
 - [EF Core — Entity Types (table schema, ExcludeFromMigrations)](https://learn.microsoft.com/en-us/ef/core/modeling/entity-types) *(Lab 27; kiểm tra 2026-12-13)*
-- ⭐ [Transactional outbox](https://microservices.io/patterns/data/transactional-outbox.html) — Chris Richardson. *(Lab 28)*
-- [Idempotent consumer](https://microservices.io/patterns/communication-style/idempotent-consumer.html) *(Lab 28, 29)*
+- ⭐ [Transactional outbox](https://microservices.io/patterns/data/transactional-outbox.html) — Chris Richardson: không 2PC, gửi khi và chỉ khi commit, relay có thể gửi trùng. *(Lab 28; kiểm tra 2026-12-16)*
+- ⭐ [Idempotent consumer](https://microservices.io/patterns/communication-style/idempotent-consumer.html) — bảng `PROCESSED_MESSAGES` khoá `(subscriberId, messageID)` trong transaction của handler. *(Lab 28, 29; kiểm tra 2026-12-16)*
+- ⭐ [The Outbox Pattern — Kamil Grzybek](https://www.kamilgrzybek.com/blog/posts/the-outbox-pattern) — bảng OutboxMessages, ghi trong `UnitOfWork.CommitAsync`, Quartz job, "Once-Or-More". *(Lab 28; kiểm tra 2026-12-16)*
+- [Implementing the Outbox Pattern — Milan Jovanović](https://www.milanjovanovic.tech/blog/implementing-the-outbox-pattern) — PostgreSQL jsonb, index partial, `FOR UPDATE SKIP LOCKED`, logical replication. *(Lab 28; kiểm tra 2026-12-16)*
 - [Wolverine — Durable messaging (outbox/inbox)](https://wolverinefx.net/guide/durability/) *(Lab 29)*
 - [Wolverine — RabbitMQ transport](https://wolverinefx.net/guide/messaging/transports/rabbitmq/) *(Lab 29)*
 - [MassTransit v9 announcement](https://masstransit.io/introduction/v9-announcement) — vì sao lab không dùng MassTransit v9. *(Lab 29)*
@@ -159,7 +161,7 @@
 - ⭐ [Saga pattern (Azure)](https://learn.microsoft.com/en-us/azure/architecture/patterns/saga) *(Lab 31)*
 - [Saga (microservices.io)](https://microservices.io/patterns/data/saga.html) *(Lab 31)*
 - [Wolverine — Sagas](https://wolverinefx.net/guide/durability/sagas.html) *(Lab 31)*
-- [Life Beyond Distributed Transactions: An Implementation Primer](https://www.jimmybogard.com/life-beyond-transactions-implementation-primer/) — Jimmy Bogard. *(Lab 28, 31)*
+- [Life Beyond Distributed Transactions: An Implementation Primer](https://www.jimmybogard.com/life-beyond-transactions-implementation-primer/) — Jimmy Bogard (2018), bài 1/9: lưu ý định gửi cùng entity (Pat Helland). *(Lab 28, 31; kiểm tra 2026-12-16)*
 
 ## Advanced (Module 5)
 
