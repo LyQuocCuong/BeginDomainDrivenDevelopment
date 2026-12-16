@@ -465,6 +465,13 @@ Code: solution `ShopFlow` (Clean Architecture) — Module 1 chỉ làm **Domain*
 - L: RabbitMQ (exchange, queue, routing), **Wolverine** (handler, durable outbox/inbox với EF Core/Postgres, retry,
   dead-letter queue), message contract versioning; so sánh với outbox tự viết.
 - B&F: consumer không idempotent + redelivery → trừ kho 2 lần.
+- **Đã làm thêm (2026-12-16):** WolverineFx **6.68.4** (7.x kéo Npgsql 11, lệch .NET 10/EF Core 10 — README giải thích). Building
+  block `ShopFlow.BuildingBlocks.Messaging`; outbox EF Core qua `IDbContextOutbox` trong `EfUnitOfWork`; exchange fanout
+  `ordering.events` → queue `inventory.ordering-events`; retry policy + dead-letter; inbox nghiệp vụ Lab 28 **giữ lại** (inbox
+  Wolverine chỉ chống trùng theo envelope id). Không có RabbitMQ thì local queue (test nhanh không cần Docker). Thêm test contract
+  versioning (tên kiểu trên dây, tolerant reader, xoá field → null im lặng). Vì `Reserve` idempotent theo đơn, B&F "trừ kho 2 lần"
+  được thể hiện thành: `OrderPlaced` gửi lại (envelope mới) sau khi huỷ → giữ 3 hàng cho đơn đã huỷ. B&F đã chạy: (1) bỏ inbox → 4
+  test đỏ; (2) flush outbox trước commit → ghost event + 4 API test 404 (5 đỏ); (3) bỏ retry policy → dead-letter sau 1 lần (2 đỏ).
 
 **Lab 30 — `30-anti-corruption-layer`: "API của cổng thanh toán quá kỳ quặc"**
 - L: ACL = Facade + Adapter + Translator; mô hình ngoài (mã `"00"`, `"24"`, chữ ký HMAC, số tiền x100) → mô hình trong

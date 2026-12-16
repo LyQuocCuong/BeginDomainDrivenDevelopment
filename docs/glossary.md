@@ -92,7 +92,14 @@
 | Transactional Outbox · Relay | Ghi integration event vào bảng outbox **cùng transaction** với aggregate · tiến trình nền đọc bảng và publish, lỗi thì thử lại (polling publisher hoặc transaction log tailing) | 28, 29 |
 | At-least-once · Exactly-once | Không mất nhưng có thể trùng (outbox) · "đúng một lần" thực tế = at-least-once + consumer idempotent | 28, 29 |
 | Inbox · Idempotent Consumer | Bảng ghi `(EventId, Handler)` đã xử lý, commit cùng thay đổi của handler → nhận trùng chỉ xử lý một lần | 28, 29 |
-| Ghost event | Event về một thay đổi đã bị rollback (publish trước commit) | 28 |
+| Ghost event | Event về một thay đổi đã bị rollback (publish trước commit) | 28, 29 |
+| Message broker · Exchange · Queue · Binding | Hệ thống trung gian giữ message độc lập với bên gửi/nhận (RabbitMQ) · nơi publisher gửi tới, route theo loại (fanout/direct/topic/headers) · nơi message chờ consumer · luật nối exchange với queue | 29 |
+| Fanout exchange | Bỏ qua routing key, copy message cho **mọi** queue bind vào (Lab 29: `ordering.events`) | 29 |
+| Ack · Redelivery | Consumer báo broker đã xử lý xong · consumer chết trước khi ack → broker giao lại (nguồn của nhận trùng) | 29 |
+| Dead-letter queue (DLQ) | Nơi chứa message lỗi mãi (hết retry) để người xem và replay; không mất, không retry vô hạn | 29 |
+| Envelope | Message + metadata (id, kiểu, đích, số lần thử) mà Wolverine lưu và gửi; inbox Wolverine chống trùng theo envelope id | 29 |
+| Retry policy · Cooldown | Luật thử lại theo loại exception · khoảng chờ giữa các lần thử | 29 |
+| Tolerant reader | Consumer bỏ qua field lạ, chỉ đọc cái mình cần → producer thêm field không làm vỡ consumer | 29 |
 | Keyed services | DI .NET 8+: đăng ký nhiều implementation của một interface theo key (`AddKeyedScoped`, `GetKeyedService`) | 22 |
 
 ## 2. Ubiquitous Language của ShopFlow

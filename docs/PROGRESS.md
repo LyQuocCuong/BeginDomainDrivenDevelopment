@@ -8,11 +8,11 @@
   code start/solution, README, QUIZ (tiếng Anh), Confluence — Module 3 xong 2026-12-13.
 - **Module 3 đã tổng kết (2026-12-13):** glossary (State/State Machine, Transition·Trigger·Guard, Strategy, Smart Enum, Keyed
   services + UL vòng đời sau thanh toán, Carrier), interview bank Lab 21–26, trang Confluence `223248386`.
-- **Module 4 đang làm:** Lab 27 Modular Monolith (2026-12-13) và Lab 28 Outbox & Integration Events (2026-12-16) đã soạn xong.
-  Lab 28: solution 577 test xanh (40 integration cần Docker), `start/` 9 test nhanh đỏ (12 tính cả integration) ở 5 chỗ
-  `TODO Lab 28`.
-- **Bước tiếp theo:** Lab 29 Messaging RabbitMQ + Wolverine — start Lab 29 = solution Lab 28 + TODO (thay bus in-process + outbox tự
-  viết bằng Wolverine durable outbox/inbox; so sánh với bản tự viết).
+- **Module 4 đang làm:** Lab 27 Modular Monolith (2026-12-13), Lab 28 Outbox & Integration Events (2026-12-16) và **Lab 29
+  Messaging RabbitMQ + Wolverine (2026-12-16)** đã soạn xong. Lab 29: solution 582 test xanh (541 không cần Docker; integration dùng
+  Testcontainers PostgreSQL + RabbitMQ), `start/` 7 test nhanh đỏ (10 tính cả integration) ở 5 chỗ `TODO Lab 29`.
+- **Bước tiếp theo:** Lab 30 Anti-Corruption Layer (cổng thanh toán) — start Lab 30 = solution Lab 29 + TODO. Confluence Module 4
+  tạo sau khi xong Lab 27–31.
 
 ## Bảng tiến độ
 
@@ -47,7 +47,7 @@
 | 26 | Policy & Double Dispatch | 🟨 |
 | 27 | Modular Monolith | 🟨 |
 | 28 | Outbox & Integration Events | 🟨 |
-| 29 | Messaging với RabbitMQ (Wolverine) | ⬜ |
+| 29 | Messaging với RabbitMQ (Wolverine) | 🟨 |
 | 30 | Anti-Corruption Layer | ⬜ |
 | 31 | Saga / Process Manager | ⬜ |
 | 32 | Event Sourcing (Marten) | ⬜ |
@@ -92,7 +92,7 @@ Confluence — 1 trang con / module (tạo sau khi implement xong module):
 | dotnet-ef (local tool, `dotnet-tools.json` gốc repo) | 10.0.16 — chạy `dotnet tool run dotnet-ef …` |
 | Npgsql.EntityFrameworkCore.PostgreSQL | 10.0.4 |
 | Microsoft.AspNetCore.Mvc.Testing / OpenApi | 10.0.16 |
-| Microsoft.Extensions.DependencyInjection (+ .Abstractions, Logging.Abstractions, Hosting.Abstractions — Lab 28 BackgroundService) | 10.0.16 |
+| Microsoft.Extensions.DependencyInjection (+ .Abstractions, Logging.Abstractions, Hosting.Abstractions — Lab 28 BackgroundService; Lab 29 không dùng Hosting.Abstractions nữa) | 10.0.16 |
 | Microsoft.Extensions.TimeProvider.Testing | 10.11.1 (dòng 10.x cho .NET 10; bản mới nhất 11.1.0) |
 | xunit.v3 | 4.0.4 |
 | xunit.runner.visualstudio | 4.0.2 |
@@ -105,12 +105,14 @@ Confluence — 1 trang con / module (tạo sau khi implement xong module):
 | Scrutor | 7.0.0 (MIT, kiểm tra 2026-12-13; chỉ Infrastructure tham chiếu — Lab 25) |
 | Testcontainers.PostgreSQL | 4.17.0 (image `postgres:17-alpine`; Ryuk `testcontainers/ryuk:0.14.0`) |
 | Marten | 9.64.0 |
-| WolverineFx | 6.68.1 |
+| WolverineFx, WolverineFx.RabbitMQ, .EntityFrameworkCore, .Postgresql, .RuntimeCompilation | **6.68.4** (MIT, 2026-12-12; kiểm tra NuGet 2026-12-16). **Không dùng 7.x** (7.1.1, 2026-12-14): `WolverineFx.Postgresql 7.x` → Weasel 10 → **Npgsql 11** → Microsoft.Extensions 11 → `NU1605` trên .NET 10/EF Core 10/Npgsql 10. Kéo theo RabbitMQ.Client 7.2.2, JasperFx 2.102 |
+| Testcontainers.RabbitMq | 4.17.0 (image `rabbitmq:4-alpine` trong test; docker-compose dùng `rabbitmq:4-management-alpine`) |
 
 ## Nhật ký quyết định
 
 | Ngày | Quyết định |
 |---|---|
+| 2026-12-16 | Lab 29 — **Wolverine thay outbox/bus tự viết**. Project mới `ShopFlow.BuildingBlocks.Messaging` (chỉ Infrastructure + Bootstrapper tham chiếu; test kiến trúc `Only_infrastructure_knows_the_message_broker`): `MessagingSettings(Postgres?, RabbitMq?)`, `UseShopFlowMessaging` (DisableConventionalDiscovery, TypeLoadMode.Dynamic, `ServiceLocationPolicy.AlwaysAllowed` vì adapter internal/lambda, `DurabilityMode.Solo`, Postgres schema `wolverine` + `UseEntityFrameworkCoreTransactions` + durable outbox/inbox/local queues, `UseRabbitMq(uri).AutoProvision()`, retry `ConcurrencyConflictException` 50/100/250 ms và mọi lỗi 100/500/1000 ms rồi dead-letter), `IncludeIntegrationEventHandlersFrom(assembly)`. Xoá `OutboxMessage/OutboxProcessor/OutboxBackgroundService/AddOutboxRelay/IIntegrationEventBus/InProcessIntegrationEventBus`; giữ `IntegrationEventMapper.ToIntegrationEvents`, `IIntegrationEventHandler<T>` (không còn đăng ký DI, Wolverine tạo), inbox nghiệp vụ. `EfUnitOfWork(db, events, mapper, IDbContextOutbox)`: `Enroll` → `PublishAsync` → `SaveChangesAndFlushMessagesAsync(AllowMultiples)`; không `MapWolverineEnvelopeStorage`. Migration `RetireHandWrittenOutbox` xoá `ordering."OutboxMessages"`. `InMemoryUnitOfWork` ghi `InMemoryIntegrationEventLog` + publish qua `IMessageBus?` (local queue). Topology: exchange fanout `ordering.events` (`OrderingTopology` trong Contracts) → queue `inventory.ordering-events` (Inventory khai báo, `ListenerCount(1)`). Không có RabbitMq → local queue. `docker-compose` thêm `rabbitmq`. Test: `ModularMonolith` (host Wolverine in-memory + tracked session), `MessagingTests`, `IntegrationEventContractTests`, `WolverineOutboxTests` (Postgres; fixture có host Wolverine cấp `IDbContextOutbox`), API test qua RabbitMQ thật; TestKit `IntegrationEventDelivery.DeliverAsync`. |
 | 2026-12-16 | Lab 28 — **Transactional Outbox tự viết** trong BuildingBlocks (`OutboxMessage`, `IntegrationEventMapper`, `OutboxProcessor<TStore>`, `OutboxBackgroundService<TStore>`, `AddOutboxRelay<T>`, `InboxMessage`); mỗi module bảng riêng trong schema của mình (`ordering."OutboxMessages"`, `inventory."InboxMessages"`), không có project `BuildingBlocks.Infrastructure`. UoW ghi outbox **trước** `SaveChanges` (cùng transaction), domain event trong module vẫn dispatch sau commit. Thứ tự gửi = cột `Sequence` (identity), lỗi thì dừng lượt, `MaxAttempts` 5. Bus in-process ném `IntegrationEventDeliveryException` sau khi chạy hết subscriber; inbox `(EventId, Handler)` commit cùng UoW của handler. Domain event `OrderPlaced/OrderCancelled` mang `Lines`. Test in-memory gọi relay tường minh; API test dùng `Eventually.Until` và `Outbox:PollingIntervalMs=50`. |
 | 2026-12-13 | Lab 27 — **bố cục modular monolith** (từ đây code tiến hoá trên bố cục này): `src/BuildingBlocks/` (BuildingBlocks.Domain, SharedKernel, BuildingBlocks.Application), `src/Modules/{Ordering,Inventory}/ShopFlow.<M>.{Domain,Application,Infrastructure,Contracts}`, `src/Modules/Catalog/ShopFlow.Catalog(+.Contracts)`, `src/ShopFlow.Bootstrapper` (đổi tên từ Api; `.http` → `ShopFlow.Bootstrapper.http`). Namespace `ShopFlow.Ordering.Domain.Orders` (folder Ordering → Orders), `OrderingDbContext`, `AddOrderingModule/AddInventoryModule/AddCatalogModule`. Test project: `ShopFlow.Ordering.{Domain,Application,Infrastructure}.Tests`, `ShopFlow.Inventory.Tests` mới; `InMemoryCatalogPrices` và `FakeInventoryModule` ở TestKit. Giao tiếp: đồng bộ qua contract + integration event qua `IIntegrationEventBus` in-process (lỗi subscriber chỉ log — Lab 28 sửa). Mỗi module một UoW. Schema `ordering`/`inventory`; history table của Ordering **giữ ở `public`** (DB cũ Lab 16–26 nâng cấp được — đã thử: 2 khách giữ nguyên); Inventory history table trong schema riêng. Logger ở BuildingBlocks/Inventory là optional (`NullLogger`) như các lab trước. |
 | 2026-12-13 | **QUIZ.md viết toàn bộ bằng tiếng Anh** (người học yêu cầu): đã viết lại 27 quiz Lab 00–26 (giữ nguyên đáp án và vị trí A–D, link, 📖 trỏ về mục README bằng tên tiếng Anh). Từ Lab 27 trở đi viết tiếng Anh ngay. Quy ước ghi ở CLAUDE.md và SPEC §6a. |

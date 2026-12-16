@@ -1,5 +1,6 @@
 # Local-only infrastructure for the labs (Lab 16+). Demo credentials, never used outside this machine.
-#   docker compose up -d postgres
+#   docker compose up -d postgres            (Lab 16+)
+#   docker compose up -d rabbitmq            (Lab 29+; management UI on http://localhost:15672, shopflow / shopflow_dev)
 services:
   postgres:
     image: postgres:17-alpine
@@ -12,6 +13,16 @@ services:
       - "5433:5432"   # 5433 on the host to avoid clashing with a locally installed PostgreSQL
     volumes:
       - shopflow-pg:/var/lib/postgresql/data
+
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    container_name: shopflow-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: shopflow
+      RABBITMQ_DEFAULT_PASS: shopflow_dev
+    ports:
+      - "5672:5672"     # AMQP
+      - "15672:15672"   # management UI
 
 volumes:
   shopflow-pg:

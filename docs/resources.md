@@ -154,8 +154,14 @@
 - ⭐ [Idempotent consumer](https://microservices.io/patterns/communication-style/idempotent-consumer.html) — bảng `PROCESSED_MESSAGES` khoá `(subscriberId, messageID)` trong transaction của handler. *(Lab 28, 29; kiểm tra 2026-12-16)*
 - ⭐ [The Outbox Pattern — Kamil Grzybek](https://www.kamilgrzybek.com/blog/posts/the-outbox-pattern) — bảng OutboxMessages, ghi trong `UnitOfWork.CommitAsync`, Quartz job, "Once-Or-More". *(Lab 28; kiểm tra 2026-12-16)*
 - [Implementing the Outbox Pattern — Milan Jovanović](https://www.milanjovanovic.tech/blog/implementing-the-outbox-pattern) — PostgreSQL jsonb, index partial, `FOR UPDATE SKIP LOCKED`, logical replication. *(Lab 28; kiểm tra 2026-12-16)*
-- [Wolverine — Durable messaging (outbox/inbox)](https://wolverinefx.net/guide/durability/) *(Lab 29)*
-- [Wolverine — RabbitMQ transport](https://wolverinefx.net/guide/messaging/transports/rabbitmq/) *(Lab 29)*
+- ⭐ [Wolverine — Durable Messaging](https://wolverinefx.net/guide/durability/) — không 2PC; ghost message / race / gửi lỗi khi không có outbox; DurabilityAgent phục hồi; vẫn at-least-once. *(Lab 29; kiểm tra 2026-12-16)*
+- ⭐ [Wolverine — Transactional Inbox and Outbox with EF Core](https://wolverinefx.net/guide/durability/efcore/outbox-and-inbox.html) — `MapWolverineEnvelopeStorage`, `IDbContextOutbox`, `Enroll`, `SaveChangesAndFlushMessagesAsync`, `MultiFlushMode`. *(Lab 29; kiểm tra 2026-12-16)*
+- [Wolverine — Using Rabbit MQ](https://wolverinefx.net/guide/messaging/transports/rabbitmq/) — 2 connection (listen/send), `AutoProvision`, cluster. *(Lab 29; kiểm tra 2026-12-16)*
+- [Wolverine — Error Handling](https://wolverinefx.net/guide/handlers/error-handling.html) — retry, cooldown, requeue, schedule, error queue, pause listener. *(Lab 29; kiểm tra 2026-12-16)*
+- [Wolverine — Test Automation Support](https://wolverinefx.net/guide/testing.html) — tracked session, timeout, chờ dead-letter. *(Lab 29; kiểm tra 2026-12-16)*
+- ⭐ [RabbitMQ — AMQP 0-9-1 Model Explained](https://www.rabbitmq.com/tutorials/amqp-concepts) — exchange/queue/binding, 4 loại exchange, ack và redelivery. *(Lab 29; kiểm tra 2026-12-16)*
+- [RabbitMQ — Consumer Acknowledgements and Publisher Confirms](https://www.rabbitmq.com/docs/confirms) — auto-ack không an toàn, prefetch, confirms. *(Lab 29; kiểm tra 2026-12-16)*
+- [RabbitMQ — Dead Letter Exchanges](https://www.rabbitmq.com/docs/dlx) — 4 nguyên nhân dead-letter, header `x-death`. *(Lab 29; kiểm tra 2026-12-16)*
 - [MassTransit v9 announcement](https://masstransit.io/introduction/v9-announcement) — vì sao lab không dùng MassTransit v9. *(Lab 29)*
 - ⭐ [Anti-corruption Layer pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/anti-corruption-layer) *(Lab 04, 30)*
 - ⭐ [Saga pattern (Azure)](https://learn.microsoft.com/en-us/azure/architecture/patterns/saga) *(Lab 31)*
