@@ -138,7 +138,7 @@
 - [refactoring.guru — Visitor](https://refactoring.guru/design-patterns/visitor) — ý định, ưu nhược điểm, cái giá khi thêm element. *(Lab 26; kiểm tra 2026-12-13)*
 - ⭐ [Strengthening your domain: The double dispatch pattern — Jimmy Bogard (2010)](https://lostechies.com/jimmybogard/2010/03/30/strengthening-your-domain-the-double-dispatch-pattern/) — truyền domain service vào method của aggregate (`Fee.RecordPayment(amount, IBalanceCalculator)`). *(Lab 26; kiểm tra 2026-12-13)*
 - [refactoring.guru — Builder](https://refactoring.guru/design-patterns/builder) *(Lab 11, 20)*
-- [refactoring.guru — Adapter](https://refactoring.guru/design-patterns/adapter) · [Facade](https://refactoring.guru/design-patterns/facade) *(Lab 30)*
+- [refactoring.guru — Adapter](https://refactoring.guru/design-patterns/adapter) · [Facade](https://refactoring.guru/design-patterns/facade) *(Lab 30; kiểm tra 2026-12-17)*
 
 ## Integration (Module 4)
 
@@ -163,7 +163,11 @@
 - [RabbitMQ — Consumer Acknowledgements and Publisher Confirms](https://www.rabbitmq.com/docs/confirms) — auto-ack không an toàn, prefetch, confirms. *(Lab 29; kiểm tra 2026-12-16)*
 - [RabbitMQ — Dead Letter Exchanges](https://www.rabbitmq.com/docs/dlx) — 4 nguyên nhân dead-letter, header `x-death`. *(Lab 29; kiểm tra 2026-12-16)*
 - [MassTransit v9 announcement](https://masstransit.io/introduction/v9-announcement) — vì sao lab không dùng MassTransit v9. *(Lab 29)*
-- ⭐ [Anti-corruption Layer pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/anti-corruption-layer) *(Lab 04, 30)*
+- ⭐ [Anti-corruption Layer pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/anti-corruption-layer) — Evans; khi nào dùng/không dùng; độ trễ + thêm thứ phải vận hành; ACL tạm thời hay lâu dài; validate input ở ranh giới tin cậy. *(Lab 04, 30; kiểm tra 2026-12-17)*
+- ⭐ [Gateway — Martin Fowler](https://martinfowler.com/articles/gateway-pattern.html) — chỉ chứa logic dịch; Gateway (client viết cho mình) vs Facade (provider viết) vs Adapter; Conformist vs ACL; stub để test. *(Lab 30; kiểm tra 2026-12-17)*
+- [Receive Stripe events in your webhook endpoint — Stripe Docs](https://docs.stripe.com/webhooks) — xác thực chữ ký, retry tới 3 ngày, event trùng, không đảm bảo thứ tự, trả 2xx nhanh. *(Lab 30; kiểm tra 2026-12-17)*
+- [Use the IHttpClientFactory — .NET](https://learn.microsoft.com/en-us/dotnet/core/extensions/httpclient-factory) — typed client transient, handler lifetime 2 phút, socket exhaustion/DNS, typed client bị giam trong singleton. *(Lab 30; kiểm tra 2026-12-17)*
+- [CryptographicOperations.FixedTimeEquals — .NET API](https://learn.microsoft.com/en-us/dotnet/api/system.security.cryptography.cryptographicoperations.fixedtimeequals) — so sánh MAC không lộ thời gian. *(Lab 30; kiểm tra 2026-12-17)*
 - ⭐ [Saga pattern (Azure)](https://learn.microsoft.com/en-us/azure/architecture/patterns/saga) *(Lab 31)*
 - [Saga (microservices.io)](https://microservices.io/patterns/data/saga.html) *(Lab 31)*
 - [Wolverine — Sagas](https://wolverinefx.net/guide/durability/sagas.html) *(Lab 31)*

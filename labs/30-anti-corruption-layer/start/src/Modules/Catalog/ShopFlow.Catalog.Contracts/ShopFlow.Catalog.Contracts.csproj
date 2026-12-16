@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Lab 27: what other modules may ask the Catalog module (ICatalogModule). Plain C#, no references. -->
+</Project>

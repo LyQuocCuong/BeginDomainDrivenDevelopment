@@ -31,7 +31,7 @@
 | Context Map | Sơ đồ các context và quan hệ tích hợp giữa chúng | 04 |
 | Upstream / Downstream | Bên ảnh hưởng / bên bị ảnh hưởng trong một quan hệ | 04 |
 | Partnership · Shared Kernel · Customer–Supplier · Conformist | Các pattern quan hệ giữa context (xem Lab 04) | 04 |
-| Anticorruption Layer (ACL) | Lớp dịch ở phía downstream, cách ly model bên ngoài | 04, 30 |
+| Anticorruption Layer (ACL) | Lớp dịch ở phía downstream, cách ly model bên ngoài; gồm Facade + Adapter + Translator (Lab 30: SaoPay, VíXanh → `PaymentResult`) | 04, 30 |
 | Open Host Service · Published Language | API chung của upstream · định dạng trao đổi có tài liệu, có version | 04 |
 | Separate Ways | Không tích hợp, mỗi bên tự làm | 04 |
 | Clean Architecture · Dependency Rule | Phụ thuộc chỉ hướng vào trong: Api → Infrastructure → Application → Domain | 05 |
@@ -100,6 +100,12 @@
 | Envelope | Message + metadata (id, kiểu, đích, số lần thử) mà Wolverine lưu và gửi; inbox Wolverine chống trùng theo envelope id | 29 |
 | Retry policy · Cooldown | Luật thử lại theo loại exception · khoảng chờ giữa các lần thử | 29 |
 | Tolerant reader | Consumer bỏ qua field lạ, chỉ đọc cái mình cần → producer thêm field không làm vỡ consumer | 29 |
+| Translator (ACL) | Phần của ACL đổi khái niệm mô hình ngoài ↔ mô hình trong (`SaoPayTranslator`: `"00"` → `PaymentResult.Succeeded`, x100 → `Money`); hàm thuần, không chứa business rule | 30 |
+| Gateway (Fowler) | Đối tượng bọc truy cập tới hệ thống ngoài, do phía client viết cho chính mình, nói ngôn ngữ của ta (`IPaymentGateway`) | 16, 25, 30 |
+| Conformist | Quan hệ context mà downstream chấp nhận nguyên mô hình của upstream (ngược với ACL) | 04, 30 |
+| Webhook · IPN | Nhà cung cấp gọi ngược URL của ta khi có sự kiện (Instant Payment Notification); phải kiểm chữ ký, idempotent, trả phản hồi đúng định dạng của họ | 30 |
+| HMAC · Constant-time compare | Chữ ký bằng hàm băm + secret chung · so sánh không lộ thời gian (`CryptographicOperations.FixedTimeEquals`) | 30 |
+| Typed HttpClient | Lớp nhận `HttpClient` qua constructor, đăng ký `AddHttpClient<T>` (transient; đừng giữ trong singleton) | 30 |
 | Keyed services | DI .NET 8+: đăng ký nhiều implementation của một interface theo key (`AddKeyedScoped`, `GetKeyedService`) | 22 |
 
 ## 2. Ubiquitous Language của ShopFlow
@@ -124,6 +130,8 @@
 | Price List Entry · List Price · Sale Price · Bulky Surcharge | Pricing | Giá niêm yết, giá khuyến mãi, phụ phí cồng kềnh | — |
 | Product (Catalog) | Catalog | Nội dung hiển thị: tên, mô tả, thương hiệu, đã đăng bán | — |
 | Promotion · Coupon · Redeem | Promotions | Chương trình khuyến mãi, mã giảm giá, dùng mã | — |
+| Payment Provider · Payment Result · Decline Reason | Payments (Ordering) | Cổng thanh toán (SaoPay, VíXanh — hư cấu) · kết quả thanh toán **theo lời ShopFlow** (Succeeded / Declined) · lý do từ chối mà ShopFlow xử lý khác nhau (khách huỷ, không đủ tiền, nghi gian lận, khác) | response code, "00" |
+| Provider Reference | Payments (Ordering) | Mã giao dịch phía nhà cung cấp, chỉ để đối soát | — |
 | VIP Member · First-time Buyer | Promotions | VIP = hạng Gold trở lên; mua lần đầu = chưa có đơn nào **đã thanh toán** (`PaidOrders == 0`) (Lab 23) | "khách xịn", "khách mới đăng ký" |
 | Percent-off Coupon · Amount-off Coupon | Promotions | Coupon giảm % / trừ một số tiền. Tối đa **một coupon mỗi loại** cho một đơn (Lab 24) | voucher (mơ hồ) |
 | Discount Order | Pricing | Thứ tự áp giảm giá do kế toán chốt (Lab 24): kiểm coupon → giảm theo hạng → 1 khuyến mãi tốt nhất → coupon % → coupon trừ tiền → trần; mỗi % tính trên **phần còn lại** | "giảm hết một lượt" |

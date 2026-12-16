@@ -477,6 +477,13 @@ Code: solution `ShopFlow` (Clean Architecture) — Module 1 chỉ làm **Domain*
 - L: ACL = Facade + Adapter + Translator; mô hình ngoài (mã `"00"`, `"24"`, chữ ký HMAC, số tiền x100) → mô hình trong
   (`PaymentResult`); không để khái niệm ngoài rò vào domain; test bằng fake gateway.
 - B&F: domain dùng thẳng `responseCode == "00"` → đổi nhà cung cấp phải sửa domain.
+- **Đã làm thêm (2026-12-17):** hai nhà cung cấp hư cấu **SaoPay** (IPN GET, x100, HMAC-SHA512) và **VíXanh** (webhook JSON,
+  HMAC-SHA256) cùng ra một `PaymentResult`; dịch **hai chiều** (mã phản hồi cho nhà cung cấp; mã hoàn tiền → exception của ta để
+  decorator retry Lab 25 dùng nguyên); use case `RecordPayment` idempotent; hoàn tiền qua typed `HttpClient`, test bằng fake server
+  `HttpMessageHandler`; test kiến trúc cấm kiểu của nhà cung cấp ra khỏi thư mục ACL. B&F "domain dùng `00`" thể hiện ở endpoint (Application
+  không thể tham chiếu Infrastructure — chính dependency rule đã chặn ở compile time). B&F đã chạy: (1) endpoint đọc `sp_ResponseCode`
+  → 4 đỏ (kiến trúc, VíXanh không ghi nhận, IPN giả trả được đơn); (2) quên ÷100 → 7 đỏ; (3) bỏ kiểm chữ ký → 4 đỏ; (4) `91` không dịch
+  sang Unavailable → 1 đỏ (không retry).
 
 **Lab 31 — `31-saga-process-manager`: "Giữ hàng → trừ tiền → giao hàng; lỗi thì hoàn tác"**
 - L: Saga (choreography vs orchestration), Process Manager, compensating action, timeout, **Reservation pattern** (giữ hàng

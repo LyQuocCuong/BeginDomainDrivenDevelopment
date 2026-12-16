@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Lab 27: of the other modules, only their CONTRACTS may be referenced (ModuleBoundaryTests). -->
+  <ItemGroup>
+    <ProjectReference Include="..\ShopFlow.Ordering.Domain\ShopFlow.Ordering.Domain.csproj" />
+    <ProjectReference Include="..\ShopFlow.Ordering.Contracts\ShopFlow.Ordering.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\ShopFlow.BuildingBlocks.Application\ShopFlow.BuildingBlocks.Application.csproj" />
+    <ProjectReference Include="..\..\Inventory\ShopFlow.Inventory.Contracts\ShopFlow.Inventory.Contracts.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+    <PackageReference Include="FluentValidation" />
+    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
+  </ItemGroup>
+</Project>

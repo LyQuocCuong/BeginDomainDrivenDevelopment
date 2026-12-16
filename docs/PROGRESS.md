@@ -8,10 +8,11 @@
   code start/solution, README, QUIZ (tiếng Anh), Confluence — Module 3 xong 2026-12-13.
 - **Module 3 đã tổng kết (2026-12-13):** glossary (State/State Machine, Transition·Trigger·Guard, Strategy, Smart Enum, Keyed
   services + UL vòng đời sau thanh toán, Carrier), interview bank Lab 21–26, trang Confluence `223248386`.
-- **Module 4 đang làm:** Lab 27 Modular Monolith (2026-12-13), Lab 28 Outbox & Integration Events (2026-12-16) và **Lab 29
-  Messaging RabbitMQ + Wolverine (2026-12-16)** đã soạn xong. Lab 29: solution 582 test xanh (541 không cần Docker; integration dùng
+- **Module 4 đang làm:** Lab 27 Modular Monolith (2026-12-13), Lab 28 Outbox & Integration Events (2026-12-16), Lab 29
+  Messaging RabbitMQ + Wolverine (2026-12-16) và **Lab 30 Anti-Corruption Layer (2026-12-17)** đã soạn xong. Lab 30: solution 621 test
+  xanh (580 không cần Docker), `start/` 21 test nhanh đỏ ở 5 chỗ `TODO Lab 30` (VíXanh để nguyên làm mẫu). Lab 29: solution 582 test xanh (541 không cần Docker; integration dùng
   Testcontainers PostgreSQL + RabbitMQ), `start/` 7 test nhanh đỏ (10 tính cả integration) ở 5 chỗ `TODO Lab 29`.
-- **Bước tiếp theo:** Lab 30 Anti-Corruption Layer (cổng thanh toán) — start Lab 30 = solution Lab 29 + TODO. Confluence Module 4
+- **Bước tiếp theo:** Lab 31 Saga / Process Manager — start Lab 31 = solution Lab 30 + TODO. Confluence Module 4
   tạo sau khi xong Lab 27–31.
 
 ## Bảng tiến độ
@@ -48,7 +49,7 @@
 | 27 | Modular Monolith | 🟨 |
 | 28 | Outbox & Integration Events | 🟨 |
 | 29 | Messaging với RabbitMQ (Wolverine) | 🟨 |
-| 30 | Anti-Corruption Layer | ⬜ |
+| 30 | Anti-Corruption Layer | 🟨 |
 | 31 | Saga / Process Manager | ⬜ |
 | 32 | Event Sourcing (Marten) | ⬜ |
 | 33 | Projections & eventual consistency | ⬜ |
@@ -93,6 +94,7 @@ Confluence — 1 trang con / module (tạo sau khi implement xong module):
 | Npgsql.EntityFrameworkCore.PostgreSQL | 10.0.4 |
 | Microsoft.AspNetCore.Mvc.Testing / OpenApi | 10.0.16 |
 | Microsoft.Extensions.DependencyInjection (+ .Abstractions, Logging.Abstractions, Hosting.Abstractions — Lab 28 BackgroundService; Lab 29 không dùng Hosting.Abstractions nữa) | 10.0.16 |
+| Microsoft.Extensions.Http (Lab 30: typed `HttpClient` cho adapter SaoPay, chỉ Ordering.Infrastructure) | 10.0.16 |
 | Microsoft.Extensions.TimeProvider.Testing | 10.11.1 (dòng 10.x cho .NET 10; bản mới nhất 11.1.0) |
 | xunit.v3 | 4.0.4 |
 | xunit.runner.visualstudio | 4.0.2 |
@@ -112,6 +114,7 @@ Confluence — 1 trang con / module (tạo sau khi implement xong module):
 
 | Ngày | Quyết định |
 |---|---|
+| 2026-12-17 | Lab 30 — **ACL cho cổng thanh toán** (nhà cung cấp hư cấu **SaoPay**: IPN GET `sp_*`, mã `00/24/51/07`, tiền x100, `sp_TxnRef` = Guid "N", HMAC-SHA512 trên field sắp ordinal; **VíXanh**: webhook JSON, `SUCCESS/CANCELLED/INSUFFICIENT_BALANCE`, tiền nguyên, HMAC-SHA256). Application: `PaymentResult` (`Succeeded(OrderId, Money, ProviderReference)` / `Declined(OrderId, PaymentDeclineReason)`), port `IPaymentNotificationChannel` (Read + Acknowledge), use case `RecordPaymentCommand` (idempotent: đơn đã trả đúng số tiền → Success), `PaymentRefusedException`. Infrastructure `Payments/SaoPay/` (Wire `internal`, Signature, Translator, Notifications = facade vào, Client = adapter HTTP typed client, PaymentGateway = facade hoàn tiền: `91/75/99` → Unavailable → retry Lab 25; `94` = đã xử lý; mã khác → Refused) và `Payments/ViXanh/`. `PaymentProviderOptions` truyền qua `AddOrderingModule(conn, payments)`; Bootstrapper đọc `Payments:SaoPay:{MerchantCode,SecretKey,ApiBaseUrl}`, `Payments:ViXanh:SecretKey` (secret từ user-secrets/env, **không** trong appsettings); không secret → provider không nối. SaoPay thành `IPaymentGateway` chỉ khi có `ApiBaseUrl` (transient, typed client); không thì `InMemoryPaymentGateway`. Endpoint `GET/POST /api/v1/payments/{provider}/notifications` luôn 200 + body của nhà cung cấp. Test kiến trúc `A_payment_provider_s_model_stays_inside_its_anti_corruption_layer` (quét chữ ký + IL thân hàm, quy kiểu lồng về kiểu ngoài cùng để bắt code trong async). `POST /orders/{id}/payments` thủ công giữ nguyên. |
 | 2026-12-16 | Lab 29 — **Wolverine thay outbox/bus tự viết**. Project mới `ShopFlow.BuildingBlocks.Messaging` (chỉ Infrastructure + Bootstrapper tham chiếu; test kiến trúc `Only_infrastructure_knows_the_message_broker`): `MessagingSettings(Postgres?, RabbitMq?)`, `UseShopFlowMessaging` (DisableConventionalDiscovery, TypeLoadMode.Dynamic, `ServiceLocationPolicy.AlwaysAllowed` vì adapter internal/lambda, `DurabilityMode.Solo`, Postgres schema `wolverine` + `UseEntityFrameworkCoreTransactions` + durable outbox/inbox/local queues, `UseRabbitMq(uri).AutoProvision()`, retry `ConcurrencyConflictException` 50/100/250 ms và mọi lỗi 100/500/1000 ms rồi dead-letter), `IncludeIntegrationEventHandlersFrom(assembly)`. Xoá `OutboxMessage/OutboxProcessor/OutboxBackgroundService/AddOutboxRelay/IIntegrationEventBus/InProcessIntegrationEventBus`; giữ `IntegrationEventMapper.ToIntegrationEvents`, `IIntegrationEventHandler<T>` (không còn đăng ký DI, Wolverine tạo), inbox nghiệp vụ. `EfUnitOfWork(db, events, mapper, IDbContextOutbox)`: `Enroll` → `PublishAsync` → `SaveChangesAndFlushMessagesAsync(AllowMultiples)`; không `MapWolverineEnvelopeStorage`. Migration `RetireHandWrittenOutbox` xoá `ordering."OutboxMessages"`. `InMemoryUnitOfWork` ghi `InMemoryIntegrationEventLog` + publish qua `IMessageBus?` (local queue). Topology: exchange fanout `ordering.events` (`OrderingTopology` trong Contracts) → queue `inventory.ordering-events` (Inventory khai báo, `ListenerCount(1)`). Không có RabbitMq → local queue. `docker-compose` thêm `rabbitmq`. Test: `ModularMonolith` (host Wolverine in-memory + tracked session), `MessagingTests`, `IntegrationEventContractTests`, `WolverineOutboxTests` (Postgres; fixture có host Wolverine cấp `IDbContextOutbox`), API test qua RabbitMQ thật; TestKit `IntegrationEventDelivery.DeliverAsync`. |
 | 2026-12-16 | Lab 28 — **Transactional Outbox tự viết** trong BuildingBlocks (`OutboxMessage`, `IntegrationEventMapper`, `OutboxProcessor<TStore>`, `OutboxBackgroundService<TStore>`, `AddOutboxRelay<T>`, `InboxMessage`); mỗi module bảng riêng trong schema của mình (`ordering."OutboxMessages"`, `inventory."InboxMessages"`), không có project `BuildingBlocks.Infrastructure`. UoW ghi outbox **trước** `SaveChanges` (cùng transaction), domain event trong module vẫn dispatch sau commit. Thứ tự gửi = cột `Sequence` (identity), lỗi thì dừng lượt, `MaxAttempts` 5. Bus in-process ném `IntegrationEventDeliveryException` sau khi chạy hết subscriber; inbox `(EventId, Handler)` commit cùng UoW của handler. Domain event `OrderPlaced/OrderCancelled` mang `Lines`. Test in-memory gọi relay tường minh; API test dùng `Eventually.Until` và `Outbox:PollingIntervalMs=50`. |
 | 2026-12-13 | Lab 27 — **bố cục modular monolith** (từ đây code tiến hoá trên bố cục này): `src/BuildingBlocks/` (BuildingBlocks.Domain, SharedKernel, BuildingBlocks.Application), `src/Modules/{Ordering,Inventory}/ShopFlow.<M>.{Domain,Application,Infrastructure,Contracts}`, `src/Modules/Catalog/ShopFlow.Catalog(+.Contracts)`, `src/ShopFlow.Bootstrapper` (đổi tên từ Api; `.http` → `ShopFlow.Bootstrapper.http`). Namespace `ShopFlow.Ordering.Domain.Orders` (folder Ordering → Orders), `OrderingDbContext`, `AddOrderingModule/AddInventoryModule/AddCatalogModule`. Test project: `ShopFlow.Ordering.{Domain,Application,Infrastructure}.Tests`, `ShopFlow.Inventory.Tests` mới; `InMemoryCatalogPrices` và `FakeInventoryModule` ở TestKit. Giao tiếp: đồng bộ qua contract + integration event qua `IIntegrationEventBus` in-process (lỗi subscriber chỉ log — Lab 28 sửa). Mỗi module một UoW. Schema `ordering`/`inventory`; history table của Ordering **giữ ở `public`** (DB cũ Lab 16–26 nâng cấp được — đã thử: 2 khách giữ nguyên); Inventory history table trong schema riêng. Logger ở BuildingBlocks/Inventory là optional (`NullLogger`) như các lab trước. |
