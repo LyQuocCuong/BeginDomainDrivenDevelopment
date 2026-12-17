@@ -130,3 +130,43 @@
 | 26 | Policy khác Strategy và Specification thế nào? |
 | 26 | Khi nào dùng Visitor? |
 | 26 | Luật "chỉ chủ đơn được huỷ" nên đặt ở đâu? Có phải authorization không? |
+| 27 | Modular Monolith là gì? Khác monolith "thường" và microservices thế nào? |
+| 27 | Các module giao tiếp với nhau thế nào? Khi nào đồng bộ, khi nào bất đồng bộ? |
+| 27 | Domain event khác integration event thế nào? |
+| 27 | Ranh giới module được giữ bằng cách nào khi mọi thứ build chung một solution? |
+| 27 | Có nên bắt đầu dự án mới bằng microservices? |
+| 28 | Dual-write problem là gì? Cho ví dụ. |
+| 28 | Transactional Outbox hoạt động thế nào? |
+| 28 | At-least-once, at-most-once, exactly-once khác nhau thế nào? Outbox cho cái nào? |
+| 28 | Làm consumer idempotent bằng cách nào? |
+| 28 | Outbox có nhược điểm gì? Scale thế nào? |
+| 29 | Đã có message broker, sao còn cần outbox? |
+| 29 | Wolverine có durable inbox, sao còn tự giữ inbox `EventId`? |
+| 29 | Exactly-once delivery có tồn tại không? |
+| 29 | Retry vô hạn có gì sai? |
+| 29 | Dead-letter queue đầy thì làm gì? |
+| 29 | Fanout, direct, topic khác nhau ra sao? |
+| 29 | Làm sao đổi một integration event mà không làm vỡ consumer? |
+| 29 | Sao không để message handler tự gọi thẳng repository của module khác cho nhanh? |
+| 29 | Ack tự động (auto-ack) của RabbitMQ nguy hiểm thế nào? |
+| 29 | Test code bất đồng bộ qua broker thế nào cho ổn định? |
+| 30 | Anti-Corruption Layer là gì, khác Adapter thế nào? |
+| 30 | Khi nào KHÔNG cần ACL? |
+| 30 | Translator có được chứa business rule không? |
+| 30 | Bạn xác thực webhook thế nào? |
+| 30 | Nhà cung cấp gửi một thông báo 3 lần. Làm sao đơn chỉ được trả một lần? |
+| 30 | Vì sao không dùng `==` để so chữ ký? |
+| 30 | Gọi API hoàn tiền bị timeout. Retry không? |
+| 30 | Test code gọi HTTP bên ngoài thế nào? |
+| 30 | Làm sao chắc đồng đội không dùng `"00"` ở chỗ khác? |
+| 30 | ACL nên ở trong module hay thành service riêng? |
+| 31 | Saga là gì? Khác distributed transaction thế nào? |
+| 31 | Choreography và orchestration: chọn thế nào? |
+| 31 | Compensating transaction có phải rollback không? |
+| 31 | Pivot transaction là gì? |
+| 31 | Message đến trùng hoặc sai thứ tự thì saga xử lý sao? |
+| 31 | Reservation pattern là gì, vì sao cần khi đã có saga? |
+| 31 | Timeout trong saga làm thế nào? |
+| 31 | Lỗi khi bù trừ thì sao? |
+| 31 | Saga có chứa business rule không? |
+| 31 | Saga thiếu isolation gây ra vấn đề gì, xử lý thế nào? |
