@@ -104,6 +104,15 @@
 | Gateway (Fowler) | Đối tượng bọc truy cập tới hệ thống ngoài, do phía client viết cho chính mình, nói ngôn ngữ của ta (`IPaymentGateway`) | 16, 25, 30 |
 | Conformist | Quan hệ context mà downstream chấp nhận nguyên mô hình của upstream (ngược với ACL) | 04, 30 |
 | Webhook · IPN | Nhà cung cấp gọi ngược URL của ta khi có sự kiện (Instant Payment Notification); phải kiểm chữ ký, idempotent, trả phản hồi đúng định dạng của họ | 30 |
+| Saga | Chuỗi **local transaction** (mỗi cái commit trong một module/service); bước sau thất bại thì chạy compensating transaction cho bước trước. Eventual consistency, **không có isolation** (Lab 31: giữ hàng → chờ tiền → xác nhận) | 31 |
+| Choreography · Orchestration | Hai cách phối hợp saga: mỗi bên nghe event và tự phản ứng (Lab 27–30) · một process manager gửi command, chờ reply, giữ state (Lab 31) | 28, 31 |
+| Process Manager | Object có trạng thái nhận message và quyết định bước tiếp theo của một quy trình (Lab 31: `OrderFulfilment`, Wolverine saga, mỗi đơn một instance) | 31 |
+| Compensating Transaction | Hành động **nghiệp vụ** mới để hoàn tác một bước đã commit (huỷ đơn, trả hàng, hoàn tiền) — không phải rollback; phải idempotent | 31 |
+| Compensable · Pivot · Retryable | Loại bước của saga (Azure): hoàn tác được · điểm không quay lại (ShopFlow: thanh toán) · sau pivot, phải retry tới khi xong | 31 |
+| Reservation pattern · Hold | Giữ tài nguyên **có hạn** (lease), quá hạn chưa xác nhận thì tự mở (Lab 31: `HoldUntil` = deadline + 1h grace, lazy expiry) | 31 |
+| Timeout message | Message hẹn giờ gửi cho chính saga (Wolverine `TimeoutMessage`; Lab 31: `PaymentDeadline` 24h); saga đã chuyển bước thì bị bỏ qua | 31 |
+| Correlation (saga identity) | Cách tìm đúng instance saga cho một message (Wolverine: `[SagaIdentity]`, `[SagaIdentityFrom]`, `{Saga}Id`, `SagaId`, `Id`) | 31 |
+| Semantic lock | Countermeasure cho thiếu isolation: đánh dấu bản ghi đang bị một saga dở dang thay đổi (reservation là một dạng) | 31 |
 | HMAC · Constant-time compare | Chữ ký bằng hàm băm + secret chung · so sánh không lộ thời gian (`CryptographicOperations.FixedTimeEquals`) | 30 |
 | Typed HttpClient | Lớp nhận `HttpClient` qua constructor, đăng ký `AddHttpClient<T>` (transient; đừng giữ trong singleton) | 30 |
 | Keyed services | DI .NET 8+: đăng ký nhiều implementation của một interface theo key (`AddKeyedScoped`, `GetKeyedService`) | 22 |
@@ -118,13 +127,14 @@
 | Order / Order Line | Ordering | Đơn hàng của khách / một dòng: SKU × số lượng × đơn giá lúc đặt | OrderData, item data |
 | Cancelled by Customer · Support · System | Ordering | Ai huỷ đơn (Lab 26): khách chỉ huỷ đơn của mình; CSKH phải ghi lý do; hệ thống chỉ huỷ đơn quá hạn thanh toán | "admin xoá đơn" |
 | Placed At · Payment Window | Ordering | Thời điểm đặt (UTC) · 24 giờ để thanh toán, hết hạn thì hệ thống tự huỷ (Lab 26) | "ngày tạo" |
+| Fulfilment · Ready to Ship | Ordering | Quy trình sau khi đặt đơn: giữ hàng → chờ tiền → xác nhận giữ hàng → sẵn sàng giao; kết thúc bằng Ready to Ship, Cancelled hoặc Refunded (Lab 31, `FulfilmentStep`) | "xử lý đơn" |
 | Draft · Awaiting Payment · Paid · Cancelled | Ordering | Trạng thái đơn (Lab 01; mở rộng ở Lab 21) | "confirmed", "deleted", số |
 | Packed · Shipped · Delivered · Return Requested · Returned · Refunded | Ordering | Vòng đời sau thanh toán (Lab 21): đơn đã giao chỉ được hoàn tiền qua luồng trả hàng; từ chối trả hàng quay về Delivered. Sơ đồ chuẩn: `docs/order-lifecycle.md` | "done", "closed" |
 | Carrier · Shipping Fee · Zone | Shipping | Hãng ship (EcoPost, FastLane, CityNow — hư cấu), phí ship theo hãng, vùng giao (`Urban` / `Suburban` / `Remote`). Hãng có thể từ chối vùng (`shipping.zone_not_served`) (Lab 22) | "shipper" (là người giao) |
 | Place · Confirm Payment · Cancel · Refund | Ordering | Động từ nghiệp vụ trên đơn | submit, process, delete |
 | SKU | Shared Kernel | Mã mặt hàng — khoá chung duy nhất giữa các context | code |
 | Stock Item · On Hand · Reserved · Available | Inventory | Tồn thực tế, đã giữ cho đơn, còn hứa được | Quantity (mơ hồ) |
-| Reservation | Inventory | Giữ hàng cho một đơn (Lab 27: tối đa một lần mỗi đơn, trả lại khi đơn huỷ; hạn giữ hàng chưa làm) | lock |
+| Reservation · Hold Until · Confirm | Inventory | Giữ hàng cho một đơn (Lab 27: tối đa một lần mỗi đơn, trả lại khi đơn huỷ) · hạn giữ: quá hạn chưa thanh toán thì tự mở (Lab 31) · đơn đã trả tiền → giữ tới khi giao | lock |
 | Receive (stock) · Out of Stock | Inventory · Ordering | Kho nhập hàng (`POST /inventory/{sku}/receipts`) · đặt nhiều hơn số còn hứa được → `order.out_of_stock` (Lab 27) | "hết hàng" cho cả trường hợp chưa từng nhập |
 | Shippable Item · Packed Weight · Chargeable Weight | Shipping | Kiện hàng, cân nặng đã đóng thùng, cân nặng tính phí (max thực / quy đổi) | WeightKg (mơ hồ) |
 | Price List Entry · List Price · Sale Price · Bulky Surcharge | Pricing | Giá niêm yết, giá khuyến mãi, phụ phí cồng kềnh | — |

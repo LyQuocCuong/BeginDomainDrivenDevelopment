@@ -168,10 +168,11 @@
 - [Receive Stripe events in your webhook endpoint — Stripe Docs](https://docs.stripe.com/webhooks) — xác thực chữ ký, retry tới 3 ngày, event trùng, không đảm bảo thứ tự, trả 2xx nhanh. *(Lab 30; kiểm tra 2026-12-17)*
 - [Use the IHttpClientFactory — .NET](https://learn.microsoft.com/en-us/dotnet/core/extensions/httpclient-factory) — typed client transient, handler lifetime 2 phút, socket exhaustion/DNS, typed client bị giam trong singleton. *(Lab 30; kiểm tra 2026-12-17)*
 - [CryptographicOperations.FixedTimeEquals — .NET API](https://learn.microsoft.com/en-us/dotnet/api/system.security.cryptography.cryptographicoperations.fixedtimeequals) — so sánh MAC không lộ thời gian. *(Lab 30; kiểm tra 2026-12-17)*
-- ⭐ [Saga pattern (Azure)](https://learn.microsoft.com/en-us/azure/architecture/patterns/saga) *(Lab 31)*
-- [Saga (microservices.io)](https://microservices.io/patterns/data/saga.html) *(Lab 31)*
-- [Wolverine — Sagas](https://wolverinefx.net/guide/durability/sagas.html) *(Lab 31)*
-- [Life Beyond Distributed Transactions: An Implementation Primer](https://www.jimmybogard.com/life-beyond-transactions-implementation-primer/) — Jimmy Bogard (2018), bài 1/9: lưu ý định gửi cùng entity (Pat Helland). *(Lab 28, 31; kiểm tra 2026-12-16)*
+- ⭐ [Saga design pattern (Azure)](https://learn.microsoft.com/en-us/azure/architecture/patterns/saga) — compensable / pivot / retryable; choreography vs orchestration (ưu, nhược); lost update, dirty read, fuzzy read và countermeasure (semantic lock, commutative update, pessimistic view, reread value, version file). *(Lab 31; kiểm tra 2026-12-17)*
+- ⭐ [Compensating Transaction pattern (Azure)](https://learn.microsoft.com/en-us/azure/architecture/patterns/compensating-transaction) — không phải rollback (có thay đổi đồng thời); bước bù trừ idempotent, ghi tiến độ; thứ tự không nhất thiết đảo ngược; timeout, retry trước khi bù trừ; điểm không quay lại; con người tham gia. *(Lab 31; kiểm tra 2026-12-17)*
+- [Pattern: Saga (microservices.io, Chris Richardson)](https://microservices.io/patterns/data/saga.html) — 2PC không phải lựa chọn; hai kiểu phối hợp; thiếu rollback tự động + thiếu isolation; cập nhật DB + publish message nguyên tử. *(Lab 31; kiểm tra 2026-12-17)*
+- [Wolverine — Sagas](https://wolverinefx.net/guide/durability/sagas.html) — viết cho 7.x; với 6.68.4 đã kiểm tra bằng XML doc: `Saga`, `MarkCompleted`, `TimeoutMessage`, `[SagaIdentityFrom]`, `AddSagaType`; thứ tự tìm identity; `NotFound`; không `InvokeAsync` cùng saga trong handler; lightweight storage + `SagaConcurrencyException`. *(Lab 31; kiểm tra 2026-12-17)*
+- [Life Beyond Distributed Transactions: An Implementation Primer](https://www.jimmybogard.com/life-beyond-transactions-implementation-primer/) — Jimmy Bogard (2018), bài 1/9: lưu ý định gửi cùng entity (Pat Helland). *(Lab 28, 31; kiểm tra 2026-12-17)*
 
 ## Advanced (Module 5)
 

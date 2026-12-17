@@ -489,6 +489,12 @@ Code: solution `ShopFlow` (Clean Architecture) — Module 1 chỉ làm **Domain*
 - L: Saga (choreography vs orchestration), Process Manager, compensating action, timeout, **Reservation pattern** (giữ hàng
   có hạn), saga state = state machine (liên hệ Lab 21); Wolverine saga.
 - B&F: thanh toán fail nhưng không release reservation → tồn kho "bị khoá" vĩnh viễn.
+- **Đã làm thêm (2026-12-17):** đổi choreography (Inventory nghe event của Ordering) sang **orchestration**: saga `OrderFulfilment`
+  gửi command `ReserveStock` / `ConfirmReservation` / `ReleaseStock` và chờ reply; Inventory không còn phụ thuộc Ordering. State
+  machine `FulfilmentLifecycle` dạng bảng (như Lab 21); timeout `PaymentDeadline` 24h; bù trừ huỷ đơn (hết hàng / quá hạn), trả hàng,
+  hoàn tiền khi mất hàng sau thanh toán (pivot); `NotFound` cho reply đến trễ; hạn giữ hàng (Reservation pattern, lazy expiry); state
+  saga lưu JSON trong PostgreSQL. B&F đã chạy: (1) quá hạn không release → 2 đỏ (khách sau không mua được); (2) release trước khi huỷ
+  → 1 đỏ; (3) bỏ `NotFound` → 1 đỏ; (4) không gỡ hold hết hạn → 2 đỏ.
 
 ### Module 5 — Nâng cao (Lab 32–36)
 

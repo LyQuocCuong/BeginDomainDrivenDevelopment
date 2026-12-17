@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Lab 27: Shared Kernel (Lab 04) — the few value objects EVERY module agrees on (Money, Sku, Quantity…). Change it only with every team. -->
+  <ItemGroup>
+    <ProjectReference Include="..\ShopFlow.BuildingBlocks.Domain\ShopFlow.BuildingBlocks.Domain.csproj" />
+  </ItemGroup>
+</Project>

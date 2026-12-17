@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Shouldly" />
+    <PackageReference Include="Testcontainers.PostgreSQL" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ShopFlow.TestKit\ShopFlow.TestKit.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Ordering\ShopFlow.Ordering.Infrastructure\ShopFlow.Ordering.Infrastructure.csproj" />
+    <!-- Lab 27: Ordering's use cases call the Catalog and Inventory modules, so the tests compose them like the Bootstrapper. -->
+    <ProjectReference Include="..\..\src\Modules\Catalog\ShopFlow.Catalog\ShopFlow.Catalog.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Inventory\ShopFlow.Inventory.Infrastructure\ShopFlow.Inventory.Infrastructure.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <Using Include="Shouldly" />
+    <Using Include="ShopFlow.TestKit" />
+  </ItemGroup>
+</Project>
