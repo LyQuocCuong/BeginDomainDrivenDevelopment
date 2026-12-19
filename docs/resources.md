@@ -93,7 +93,7 @@
 ## Application & Infrastructure (Module 2)
 
 - [CQRS](https://martinfowler.com/bliki/CQRS.html) — Fowler (kèm cảnh báo khi nào không nên). *(Lab 14, 17)*
-- ⭐ [CQRS pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/cqrs) — Azure Architecture Center. *(Lab 14, 17)*
+- ⭐ [CQRS pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/cqrs) — Azure Architecture Center; materialized view dựng từ event, regenerate bằng replay, read model trễ, consumer idempotent. *(Lab 14, 17, 33; kiểm tra lại 2026-12-19)*
 - [AutoMapper and MediatR commercial editions launch today](https://www.jimmybogard.com/automapper-and-mediatr-commercial-editions-launch-today/) — Jimmy Bogard, điều kiện license MediatR. *(Lab 14)*
 - [FluentValidation docs](https://docs.fluentvalidation.net/en/latest/) *(Lab 15)*
 - [Decorator pattern](https://refactoring.guru/design-patterns/decorator) — Refactoring.Guru, nền tảng của pipeline behavior. *(Lab 15, 25; kiểm tra 2026-12-10)*
@@ -183,6 +183,10 @@
 - [Events Versioning — Marten](https://martendb.io/events/versioning.html) — `mt_dotnet_type` + cột `type`; tên mặc định snake_case; `MapEventType`, `MapEventTypeWithSchemaVersion<T>(n)`; upcasting CLR hoặc JSON (`JsonDocument`); "đừng đổi dữ liệu quá khứ, hãy bù trừ". *(Lab 32; kiểm tra 2026-12-19)*
 - [Live Aggregation — Marten](https://martendb.io/events/projections/live-aggregates.html) — `AggregateStreamAsync` (version/timestamp = time travel), bắt đầu từ state có sẵn + `fromVersion`, snapshot theo khoảng. *(Lab 32; kiểm tra 2026-12-19)*
 - [Single Stream Projections and Snapshots — Marten](https://martendb.io/events/projections/single-stream-projections.html) — `Snapshot<T>(SnapshotLifecycle.Inline|Async)`, `Apply`/`Create` phải public. *(Lab 32, 33; kiểm tra 2026-12-19)*
+- ⭐ [Projections — Marten](https://martendb.io/events/projections/) — lifecycle Live / Inline / Async; inline cùng unit of work, async = eventual consistency; CQRS và ES không bắt buộc đi cùng; inline ở append mode "Quick" thiếu `Version`/`Sequence`. *(Lab 33; kiểm tra 2026-12-19)*
+- ⭐ [Async Projections Daemon — Marten](https://martendb.io/events/projections/async-daemon.html) — `IHostedService`, tắt mặc định; `AddAsyncDaemon(DaemonMode.Solo | HotCold)`; shard, high water mark; HotCold = failover bằng advisory lock, không chia tải. *(Lab 33; kiểm tra 2026-12-19)*
+- [Rebuilding Projections — Marten](https://martendb.io/events/projections/rebuilding.html) — `BuildProjectionDaemonAsync` + `RebuildProjectionAsync(name)`; huỷ giữa chừng vẫn nhất quán, rebuild lại reset trước; blue/green bằng `Version`; `RebuildSingleStreamAsync`. *(Lab 33; kiểm tra 2026-12-19)*
+- ⭐ [Asynchronous Request-Reply pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/async-request-reply) — Azure: validate → 400 ngay; 202 + `Location` + `Retry-After`; status 200 khi đang chạy, 303 khi xong; `Idempotency-Key`. *(Lab 33; kiểm tra 2026-12-19)*
 - ⭐ [Strangler Fig Application](https://martinfowler.com/bliki/StranglerFigApplication.html) — Fowler. *(Lab 34)*
 - [Strangler Fig pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/strangler-fig) — Azure. *(Lab 34)*
 - [What is Aspire?](https://aspire.dev/get-started/what-is-aspire/) — trang mới của .NET Aspire (link Learn cũ redirect về đây). *(Lab 35)*

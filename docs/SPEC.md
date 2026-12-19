@@ -516,6 +516,12 @@ Code: solution `ShopFlow` (Clean Architecture) — Module 1 chỉ làm **Domain*
 - L: projection (inline / async), read model, rebuild projection, eventual consistency trên UI (trả 202 + polling,
   hiển thị "đang xử lý"), idempotent projection.
 - B&F: projection không idempotent → rebuild ra số sai.
+- **Đã làm thêm (2026-12-19):** hai projection từ cùng stream: `StockLevelView` **inline** (Ordering đọc qua `IStockReadModel`,
+  thay fold Lab 32) và `StockActivityView` **async** (async daemon Marten, `DaemonMode.Solo`). Hàm `Evolve` thuần ở Application,
+  idempotent bằng version per stream; daemon in-memory tự viết (checkpoint, batch, hook crash) cho test nhanh. Dashboard
+  `GET /inventory/dashboard` (+ `lowStock`, + `position` = read-your-writes token), điều chỉnh trả 202 + `Location`, endpoint
+  rebuild. `PrepareAsync` rebuild view inline cho DB cũ. B&F đã chạy: (1) bỏ idempotency → crash/rebuild bị ngắt đếm đôi;
+  (2) projection đọc đồng hồ → rebuild ≠ live; (3) view tồn kho để async → Ordering đọc số trễ (Docker).
 
 **Lab 34 — `34-strangler-fig-legacy`: "Refactor app CRUD cũ (Lab 00) mà không dừng bán hàng"**
 - L: Strangler Fig, tìm seam, characterization tests, branch by abstraction, routing dần endpoint sang code mới (YARP

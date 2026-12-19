@@ -121,6 +121,15 @@
 | Upcasting · Event versioning | Đọc event kiểu cũ thành kiểu mới lúc đọc, không sửa dữ liệu đã lưu (Lab 32: `stock_adjusted` v1 → `StockAdjusted` v2) | 32 |
 | Compensating event · Adjustment | Sửa sai bằng một event mới (`StockAdjusted`, `ReceiptCorrection`), event cũ giữ nguyên | 32 |
 | Temporal query | Hỏi state tại một version/thời điểm quá khứ bằng cách replay tới đó | 32 |
+| Projection · Read model (ES) | Document **suy ra** từ event, hình dạng theo một câu hỏi đọc; là cache, xoá và rebuild được (Lab 33: `StockLevelView`, `StockActivityView`) | 33 |
+| Inline projection | Cập nhật trong **cùng transaction** với event: đọc ngay thấy (strong), write chậm hơn, lỗi làm lệnh thất bại | 33 |
+| Async projection · Async daemon | Cập nhật **sau** commit bởi tiến trình nền (Marten: `AddAsyncDaemon`, `IHostedService`): eventual consistency | 33 |
+| Checkpoint · Progression | Position cuối một projection đã xử lý, để chạy tiếp sau restart (Marten: `inventory.mt_event_progression`) | 33 |
+| High water mark | Position cao nhất mà mọi event trước nó đã commit; daemon không đọc vượt mốc này để không bỏ sót | 33 |
+| Rebuild (projection) | Xoá view + checkpoint, chiếu lại mọi event từ đầu; cần projection tất định và idempotent | 33 |
+| Idempotent projection | Event đến lần hai không đổi kết quả (Lab 33: view nhớ version đã áp dụng) | 33 |
+| Read-your-writes | Người vừa ghi thấy thay đổi của mình; Lab 33: token `position` + `GET /dashboard?position=N` | 33 |
+| Asynchronous Request-Reply | `202 Accepted` + `Location` + `Retry-After`, client poll tới khi xong (Azure pattern) | 33 |
 | Semantic lock | Countermeasure cho thiếu isolation: đánh dấu bản ghi đang bị một saga dở dang thay đổi (reservation là một dạng) | 31 |
 | HMAC · Constant-time compare | Chữ ký bằng hàm băm + secret chung · so sánh không lộ thời gian (`CryptographicOperations.FixedTimeEquals`) | 30 |
 | Typed HttpClient | Lớp nhận `HttpClient` qua constructor, đăng ký `AddHttpClient<T>` (transient; đừng giữ trong singleton) | 30 |

@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Lab 27: the PUBLIC surface of the Ordering module (integration events). Plain C#, no references: other modules depend on it. -->
+</Project>
