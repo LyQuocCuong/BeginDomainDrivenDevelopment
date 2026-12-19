@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\ShopFlow.Inventory.Application\ShopFlow.Inventory.Application.csproj" />
+    <!-- Lab 29: Inventory's queue on RabbitMQ and its message handlers in Wolverine. -->
+    <ProjectReference Include="..\..\..\BuildingBlocks\ShopFlow.BuildingBlocks.Messaging\ShopFlow.BuildingBlocks.Messaging.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+    <!-- Lab 32: the Inventory module keeps its stock as EVENTS — Marten's event store on PostgreSQL (MIT).
+         9.x on purpose: Marten 10 needs Npgsql 11, the rest of ShopFlow is on Npgsql 10 (EF Core 10, Wolverine 6). -->
+    <PackageReference Include="Marten" />
+  </ItemGroup>
+</Project>

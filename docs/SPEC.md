@@ -537,6 +537,11 @@ Code: solution `ShopFlow` (Clean Architecture) — Module 1 chỉ làm **Domain*
 - L: khi nào nên/không tách (team, tải, deploy độc lập), modular monolith → microservice, contract versioning, distributed
   transaction → saga, **.NET Aspire** AppHost (Postgres, RabbitMQ, 2 service, dashboard/OpenTelemetry).
 - B&F: gọi HTTP đồng bộ dây chuyền Ordering → Inventory → Catalog → một service chậm kéo sập cả checkout.
+- Đã làm (2026-12-19): tách **chỉ Inventory** (host `ShopFlow.Inventory.Service`, database `inventory` riêng), monolith vẫn
+  là cấu hình mặc định (`Inventory:BaseAddress`). Check HTTP advisory có timeout + circuit breaker, không retry, fail open;
+  quyết định (reservation) đi qua RabbitMQ (saga Lab 31 không đổi). Contract HTTP trong `*.Contracts`, `/v1`, tolerant reader,
+  contract test. Aspire **17.0.2** (AppHost `Microsoft.NET.Sdk` + `AddDotnetProject`, ServiceDefaults, test bằng
+  `Aspire.Hosting.Testing`). B&F: (1) HttpClient trơn (SPEC); thêm (2) đổi tên field trong v1, (3) retry storm.
 
 **Lab 36 — `36-capstone-promotions-loyalty`: Capstone**
 - Làm trọn tính năng **Loyalty points + Promotions** từ Event Storming → bounded context → aggregate → patterns → events →

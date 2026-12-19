@@ -192,7 +192,14 @@
 - [Branch By Abstraction](https://martinfowler.com/bliki/BranchByAbstraction.html) — Fowler (2014): 4 bước, luôn build và release được, feature flag để so sánh hai bản. *(Lab 34; kiểm tra 2026-12-19)*
 - [YARP Direct Forwarding](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/servers/yarp/direct-forwarding) — Microsoft Learn (cập nhật 2026-12): `IHttpForwarder`, `AddHttpForwarder`, `MapForwarder`; không routing/LB/retry; `HttpMessageInvoker` vì HttpClient buffer; transformer mặc định; `ForwarderError`. *(Lab 34; kiểm tra 2026-12-19)*
 - [Characterization Testing](https://michaelfeathers.silvrback.com/characterization-testing) — Michael Feathers (2016): mô tả hành vi thật, cách viết từng bước, phần khó nhất là cắt dependency. *(Lab 00, 34; kiểm tra 2026-12-19)*
-- [What is Aspire?](https://aspire.dev/get-started/what-is-aspire/) — trang mới của .NET Aspire (link Learn cũ redirect về đây). *(Lab 35)*
+- ⭐ [What is Aspire?](https://aspire.dev/get-started/what-is-aspire/) — orchestration + observability code-first, MIT; Aspire 17.0 (2026-11-17); `AddDotnetProject`, `aspire run`. *(Lab 35; kiểm tra 2026-12-19)*
+- [What is the AppHost?](https://aspire.dev/get-started/app-host/) — `AddPostgres().AddDatabase()`, `WithReference`, `WaitFor`, `Build()`/`Run()`. *(Lab 35; kiểm tra 2026-12-19)*
+- [C# Service Defaults](https://aspire.dev/get-started/csharp-service-defaults/) — OTel (metrics AspNetCore/HttpClient/Runtime), OTLP khi có `OTEL_EXPORTER_OTLP_ENDPOINT`, `/health` `/alive` chỉ Development, `AddStandardResilienceHandler` + service discovery mặc định trong template. *(Lab 35; kiểm tra 2026-12-19)*
+- [Write your first test — Aspire](https://aspire.dev/testing/write-your-first-test/) — `DistributedApplicationTestingBuilder.CreateAsync<T>`, `CreateHttpClient`, `WaitForResourceHealthyAsync`, không mock DI (process riêng). *(Lab 35; kiểm tra 2026-12-19)*
+- [What's new in Aspire 17.0](https://aspire.dev/whats-new/aspire-17/) — tối thiểu .NET 10; `Aspire.AppHost.Sdk` obsolete (ASPIRE012); `AddProject` obsolete → `AddDotnetProject` (Aspire.Hosting.Dotnet). *(Lab 35; kiểm tra 2026-12-19)*
+- ⭐ [Build resilient HTTP apps](https://learn.microsoft.com/en-us/dotnet/core/resilience/http-resilience) — Microsoft Learn: standard handler (rate limiter, total 30s, retry 3, breaker 10%/100/30s/5s, attempt 10s), `AddResilienceHandler`, `DisableForUnsafeHttpMethods`. *(Lab 35; kiểm tra 2026-12-19)*
+- ⭐ [Microservices](https://martinfowler.com/articles/microservices.html) — Lewis & Fowler (2014): 9 đặc điểm, smart endpoints & dumb pipes, decentralized data, design for failure. *(Lab 35; kiểm tra 2026-12-19)*
+- ⭐ [Monolith First](https://martinfowler.com/bliki/MonolithFirst.html) — Fowler (2015): bắt đầu bằng monolith, MicroservicePremium, ranh giới khó vẽ trước. *(Lab 35; kiểm tra 2026-12-19)*
 - [Milan Jovanović blog](https://milanjovanovic.tech/blog) — nhiều bài .NET + DDD/Clean Architecture ngắn gọn. *(tham khảo chung)*
 
 ## Link đã kiểm tra nhưng KHÔNG dùng (để khỏi kiểm lại)

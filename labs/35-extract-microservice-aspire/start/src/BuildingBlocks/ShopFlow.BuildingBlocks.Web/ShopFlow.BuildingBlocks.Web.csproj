@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Lab 35: what every ShopFlow HTTP host shares — error → Problem Details. It lived in the Bootstrapper until a
+       second host (the Inventory service) needed it: extracting a service is how you find out what was shared. -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ShopFlow.BuildingBlocks.Application\ShopFlow.BuildingBlocks.Application.csproj" />
+  </ItemGroup>
+</Project>

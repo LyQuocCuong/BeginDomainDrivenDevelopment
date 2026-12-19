@@ -130,6 +130,18 @@
 | Idempotent projection | Event đến lần hai không đổi kết quả (Lab 33: view nhớ version đã áp dụng) | 33 |
 | Read-your-writes | Người vừa ghi thấy thay đổi của mình; Lab 33: token `position` + `GET /dashboard?position=N` | 33 |
 | Asynchronous Request-Reply | `202 Accepted` + `Location` + `Retry-After`, client poll tới khi xong (Azure pattern) | 33 |
+| Microservice | Một service deploy độc lập, sở hữu một capability và dữ liệu của nó (Lewis & Fowler); Lab 35: Inventory | 35 |
+| MicroservicePremium · Monolith First | Chi phí của hệ phân tán (mạng, vận hành, consistency); vì vậy bắt đầu bằng monolith (modular) rồi tách khi có lý do (Fowler) | 35 |
+| Database per service | Mỗi service một database; không service nào JOIN/transaction vào dữ liệu của service khác (Lab 35: `shopflow`, `inventory`) | 35 |
+| Cascading failure | Service chậm/chết làm caller chậm/chết theo, lan ngược lên (gọi đồng bộ dây chuyền) | 35 |
+| Timeout · Circuit breaker | Bỏ một lời gọi quá chậm · ngừng gọi một service khi tỉ lệ lỗi vượt ngưỡng (Closed → Open → Half-open) | 35 |
+| Retry storm | Retry làm tải tăng lên đúng lúc service đang quá tải | 35 |
+| Fail open · Fail closed | Không có câu trả lời thì cho qua · thì chặn; chọn theo việc check là advisory hay quyết định cuối | 35 |
+| Tolerant reader | Consumer chỉ đọc field cần, bỏ qua field lạ → provider thêm field không cần version mới | 35 |
+| Contract test · Consumer-driven contract | Test client thật với provider thật · consumer công bố kỳ vọng, provider chạy trong CI (Pact) | 35 |
+| Service discovery | Gọi service theo tên; địa chỉ do orchestrator cấp (Aspire: `services__inventory__http__0`) | 35 |
+| Aspire AppHost · ServiceDefaults | Code mô tả resource + quan hệ (WithReference, WaitFor), chạy dev + dashboard · cấu hình chung OTel/health/discovery | 35 |
+| Distributed tracing | Một trace id đi theo request qua HTTP và message giữa các service (OpenTelemetry) | 35 |
 | Strangler Fig | Thay hệ thống cũ **dần dần**: facade chặn request, chuyển từng capability sang hệ thống mới, tới khi tắt được bản cũ (Fowler; Lab 34) | 34 |
 | Strangler facade | Lớp đứng trước app cũ, giữ nguyên URL; route đã chuyển do code mới trả lời, còn lại forward (Lab 34: YARP `IHttpForwarder`) | 34 |
 | Seam | Chỗ có thể thay hành vi mà không sửa code xung quanh (Feathers); Lab 34: HTTP contract của app cũ | 34 |
