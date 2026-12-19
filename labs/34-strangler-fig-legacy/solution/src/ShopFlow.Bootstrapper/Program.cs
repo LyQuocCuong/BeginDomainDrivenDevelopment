@@ -1,0 +1,87 @@
+using Microsoft.EntityFrameworkCore;
+using ShopFlow.BuildingBlocks.Messaging;
+using ShopFlow.Bootstrapper.Endpoints;
+using ShopFlow.Bootstrapper.Errors;
+using ShopFlow.Bootstrapper.Strangler;
+using ShopFlow.Catalog;
+using ShopFlow.Inventory.Infrastructure;
+using ShopFlow.Ordering.Infrastructure;
+using ShopFlow.Ordering.Infrastructure.Messaging;
+using ShopFlow.Ordering.Infrastructure.Payments;
+using ShopFlow.Ordering.Infrastructure.Payments.SaoPay;
+using ShopFlow.Ordering.Infrastructure.Payments.ViXanh;
+using ShopFlow.Ordering.Infrastructure.Persistence.EfCore;
+using Wolverine;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// Lab 27 — the Bootstrapper: ONE deployable that composes the modules. Each module registers itself; the modules only
+// know each other's public Contracts. A connection string (Lab 16) switches Ordering and Inventory to EF Core +
+// PostgreSQL — the same database, but each in its own schema with its own DbContext and migrations.
+var connectionString = builder.Configuration.GetConnectionString("ShopFlow");
+
+builder.Services.AddCatalogModule();
+builder.Services.AddInventoryModule(connectionString);
+// Lab 30: payment providers, each behind its own Anti-Corruption Layer. Secrets come from configuration
+// (dotnet user-secrets / environment variables Payments__SaoPay__SecretKey…) — never from appsettings in git.
+builder.Services.AddOrderingModule(connectionString, PaymentProviders(builder.Configuration));
+
+// Lab 29 — Wolverine carries the integration events between modules. Ordering publishes to its RabbitMQ exchange
+// through Wolverine's durable OUTBOX (same PostgreSQL transaction as the order); Inventory consumes its own queue through
+// the durable INBOX, with retries and a dead-letter queue. No RabbitMq connection string → local in-process queues.
+var messaging = new MessagingSettings(connectionString, builder.Configuration.GetConnectionString("RabbitMq"));
+builder.UseWolverine(opts => opts
+    .UseShopFlowMessaging(messaging)
+    .PublishOrderingEvents(messaging)
+    .RunOrderFulfilment(messaging).ConsumeInventoryCommands(messaging));
+
+// Lab 19: every error the API returns is RFC 9457 Problem Details — expected ones (Results), unexpected ones
+// (exceptions → UnexpectedExceptionHandler) and bare status codes (404 of an unknown route → UseStatusCodePages).
+builder.Services.AddProblemDetails();
+// Lab 34: the strangler facade in front of the legacy app (Lab 00) — see Strangler/StranglerEndpoints.cs.
+builder.Services.AddStranglerFacade(builder.Configuration);
+builder.Services.AddExceptionHandler<UnexpectedExceptionHandler>();
+
+var app = builder.Build();
+
+app.UseExceptionHandler();
+app.UseStatusCodePages();
+
+if (app.Environment.IsDevelopment() && app.Services.GetService<IServiceScopeFactory>() is { } scopes)
+{
+    // Development only: bring the local database to the latest migration. Production runs migrations in the pipeline.
+    await using var scope = scopes.CreateAsyncScope();
+    // Each module prepares its own schema — independently of the others. Lab 32: Inventory's is Marten's event store
+    // (tables created by Marten, demo stock written as the first events of its streams); Ordering's is EF Core.
+    await scope.ServiceProvider.PrepareInventoryStoreAsync();
+    if (scope.ServiceProvider.GetService<OrderingDbContext>() is { } ordering)
+        await ordering.Database.MigrateAsync();
+}
+
+// Lab 19: versioned, thin endpoint groups. A breaking change to the contract → /api/v2, while v1 keeps working.
+var v1 = app.MapGroup("/api/v1");
+v1.MapOrderEndpoints();
+v1.MapCustomerEndpoints();
+v1.MapPromotionEndpoints();
+v1.MapInventoryEndpoints();
+v1.MapPaymentEndpoints();
+
+// Lab 34: the legacy contract (/api/products, /api/orders…), forwarded to the legacy app or intercepted capability by capability.
+app.MapStranglerFacade();
+
+app.Run();
+
+static PaymentProviderOptions PaymentProviders(IConfiguration configuration)
+{
+    var saoPay = configuration.GetSection("Payments:SaoPay");
+    var viXanh = configuration.GetSection("Payments:ViXanh");
+    return new PaymentProviderOptions(
+        saoPay["SecretKey"] is { Length: > 0 } saoPaySecret
+            ? new SaoPayOptions(saoPay["MerchantCode"] ?? "", saoPaySecret,
+                saoPay["ApiBaseUrl"] is { Length: > 0 } url ? new Uri(url) : null)
+            : null,
+        viXanh["SecretKey"] is { Length: > 0 } viXanhSecret ? new ViXanhOptions(viXanhSecret) : null);
+}
+
+/// <summary>Visible to WebApplicationFactory&lt;Program&gt; in the API tests.</summary>
+public partial class Program;

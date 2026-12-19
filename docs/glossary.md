@@ -12,7 +12,7 @@
 | Anemic Domain Model | Model chỉ có dữ liệu (getter/setter), luật nằm ở service/controller — anti-pattern | 00 |
 | Big Ball of Mud | Hệ thống không có cấu trúc rõ ràng, mọi thứ phụ thuộc lẫn nhau | 00 |
 | Transaction Script | Mỗi use case là một thủ tục thao tác trên dữ liệu (Fowler, PoEAA) | 00 |
-| Characterization Test | Test ghi lại hành vi hiện tại của code legacy, kể cả bug — lưới an toàn khi refactor | 00 |
+| Characterization Test | Test ghi lại hành vi hiện tại của code legacy, kể cả bug — lưới an toàn khi refactor | 00, 34 |
 | Strategic / Tactical Design | Strategic: chia hệ thống (context, ngôn ngữ). Tactical: building block trong một context | 00 |
 | Domain Expert | Người hiểu nghiệp vụ (PO, trưởng kho, kế toán…), cùng dev xây model | 01 |
 | Ubiquitous Language | Ngôn ngữ chung, chặt chẽ giữa dev và domain expert, dùng ở mọi nơi kể cả code; đúng trong một context | 01 |
@@ -130,6 +130,15 @@
 | Idempotent projection | Event đến lần hai không đổi kết quả (Lab 33: view nhớ version đã áp dụng) | 33 |
 | Read-your-writes | Người vừa ghi thấy thay đổi của mình; Lab 33: token `position` + `GET /dashboard?position=N` | 33 |
 | Asynchronous Request-Reply | `202 Accepted` + `Location` + `Retry-After`, client poll tới khi xong (Azure pattern) | 33 |
+| Strangler Fig | Thay hệ thống cũ **dần dần**: facade chặn request, chuyển từng capability sang hệ thống mới, tới khi tắt được bản cũ (Fowler; Lab 34) | 34 |
+| Strangler facade | Lớp đứng trước app cũ, giữ nguyên URL; route đã chuyển do code mới trả lời, còn lại forward (Lab 34: YARP `IHttpForwarder`) | 34 |
+| Seam | Chỗ có thể thay hành vi mà không sửa code xung quanh (Feathers); Lab 34: HTTP contract của app cũ | 34 |
+| Branch by abstraction | Đặt abstraction trước phần cần thay, viết bản mới sau nó, chuyển dần, xoá bản cũ; luôn release được (Lab 34: công tắc `Strangler:Stock`) | 34 |
+| Response composition | Facade lấy câu trả lời của app cũ và chỉ thay phần mình sở hữu (Lab 34: `stock` trong `/api/products`) | 34 |
+| Behaviour comparison · Parallel run | Chạy cùng kịch bản qua bản cũ và bản mới, so output; khác biệt phải nằm trong danh sách có chủ ý | 34 |
+| Cutover · Initial load | Thời điểm một dữ liệu đổi nguồn sự thật; nạp số của hệ thống cũ sang hệ thống mới lúc đó | 34 |
+| Reconciliation | So hai nơi lưu cùng một fact để phát hiện lệch (Lab 34: dry-run stock sync); lệch = chỗ cần điều tra | 34 |
+| Transitional architecture | Code tạm cho cũ và mới cùng tồn tại (facade, sync, ACL); xoá cùng app cũ | 34 |
 | Semantic lock | Countermeasure cho thiếu isolation: đánh dấu bản ghi đang bị một saga dở dang thay đổi (reservation là một dạng) | 31 |
 | HMAC · Constant-time compare | Chữ ký bằng hàm băm + secret chung · so sánh không lộ thời gian (`CryptographicOperations.FixedTimeEquals`) | 30 |
 | Typed HttpClient | Lớp nhận `HttpClient` qua constructor, đăng ký `AddHttpClient<T>` (transient; đừng giữ trong singleton) | 30 |

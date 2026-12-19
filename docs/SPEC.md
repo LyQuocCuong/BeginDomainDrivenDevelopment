@@ -527,6 +527,11 @@ Code: solution `ShopFlow` (Clean Architecture) — Module 1 chỉ làm **Domain*
 - L: Strangler Fig, tìm seam, characterization tests, branch by abstraction, routing dần endpoint sang code mới (YARP
   hoặc routing trong app), đồng bộ dữ liệu tạm thời, ACL giữa legacy và model mới.
 - B&F: big-bang rewrite → tính năng bị sót (bảng so sánh hành vi bắt được).
+- Đã làm (2026-12-19): facade **trong Bootstrapper** (YARP 2.3.0 `IHttpForwarder`, không gateway riêng); slice đầu = capability
+  **tồn kho** (GET products bằng response composition, POST orders + import marketplace cùng luật, cancel đồng bộ tạm), công tắc
+  `Strangler:Stock = Legacy|New` (branch by abstraction mức HTTP), `LegacyStockSync` (initial load + reconciliation, dry run),
+  Inventory thêm `HoldStockCommand`/`ReleaseHoldCommand`. Bảng so sánh 16 kịch bản, 3 khác có chủ ý. Đơn hàng ở lại legacy.
+  B&F thêm: (2) chuyển đọc mà không chuyển ghi; (3) quên quirk huỷ hai lần.
 
 **Lab 35 — `35-extract-microservice-aspire`: "Black Friday: tách Inventory thành service riêng?"**
 - L: khi nào nên/không tách (team, tải, deploy độc lập), modular monolith → microservice, contract versioning, distributed

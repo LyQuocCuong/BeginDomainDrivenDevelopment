@@ -187,8 +187,11 @@
 - ⭐ [Async Projections Daemon — Marten](https://martendb.io/events/projections/async-daemon.html) — `IHostedService`, tắt mặc định; `AddAsyncDaemon(DaemonMode.Solo | HotCold)`; shard, high water mark; HotCold = failover bằng advisory lock, không chia tải. *(Lab 33; kiểm tra 2026-12-19)*
 - [Rebuilding Projections — Marten](https://martendb.io/events/projections/rebuilding.html) — `BuildProjectionDaemonAsync` + `RebuildProjectionAsync(name)`; huỷ giữa chừng vẫn nhất quán, rebuild lại reset trước; blue/green bằng `Version`; `RebuildSingleStreamAsync`. *(Lab 33; kiểm tra 2026-12-19)*
 - ⭐ [Asynchronous Request-Reply pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/async-request-reply) — Azure: validate → 400 ngay; 202 + `Location` + `Retry-After`; status 200 khi đang chạy, 303 khi xong; `Idempotency-Key`. *(Lab 33; kiểm tra 2026-12-19)*
-- ⭐ [Strangler Fig Application](https://martinfowler.com/bliki/StranglerFigApplication.html) — Fowler. *(Lab 34)*
-- [Strangler Fig pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/strangler-fig) — Azure. *(Lab 34)*
+- ⭐ [Strangler Fig Application](https://martinfowler.com/bliki/StranglerFigApplication.html) — Fowler (2024): like-for-like thường thất bại; bắt đầu nhỏ, bên trên nhưng tách khỏi code cũ; seam; transitional architecture đáng chi phí; 4 hoạt động (Cartwright, Horn, Lewis). *(Lab 34; kiểm tra 2026-12-19)*
+- ⭐ [Strangler Fig pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/strangler-fig) — Azure (cập nhật 2026-11): façade, 4 giai đoạn, ACL, façade không thành single point of failure, khi nào không dùng, ETL + CDC, validate trước cutover. *(Lab 34; kiểm tra 2026-12-19)*
+- [Branch By Abstraction](https://martinfowler.com/bliki/BranchByAbstraction.html) — Fowler (2014): 4 bước, luôn build và release được, feature flag để so sánh hai bản. *(Lab 34; kiểm tra 2026-12-19)*
+- [YARP Direct Forwarding](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/servers/yarp/direct-forwarding) — Microsoft Learn (cập nhật 2026-12): `IHttpForwarder`, `AddHttpForwarder`, `MapForwarder`; không routing/LB/retry; `HttpMessageInvoker` vì HttpClient buffer; transformer mặc định; `ForwarderError`. *(Lab 34; kiểm tra 2026-12-19)*
+- [Characterization Testing](https://michaelfeathers.silvrback.com/characterization-testing) — Michael Feathers (2016): mô tả hành vi thật, cách viết từng bước, phần khó nhất là cắt dependency. *(Lab 00, 34; kiểm tra 2026-12-19)*
 - [What is Aspire?](https://aspire.dev/get-started/what-is-aspire/) — trang mới của .NET Aspire (link Learn cũ redirect về đây). *(Lab 35)*
 - [Milan Jovanović blog](https://milanjovanovic.tech/blog) — nhiều bài .NET + DDD/Clean Architecture ngắn gọn. *(tham khảo chung)*
 

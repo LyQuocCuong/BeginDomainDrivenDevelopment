@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!-- Lab 27: the Bootstrapper — ONE deployable that composes every module (modular monolith). -->
+  <ItemGroup>
+    <ProjectReference Include="..\Modules\Ordering\ShopFlow.Ordering.Infrastructure\ShopFlow.Ordering.Infrastructure.csproj" />
+    <ProjectReference Include="..\Modules\Inventory\ShopFlow.Inventory.Infrastructure\ShopFlow.Inventory.Infrastructure.csproj" />
+    <ProjectReference Include="..\Modules\Catalog\ShopFlow.Catalog\ShopFlow.Catalog.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Only for `dotnet ef` (startup project); not shipped. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+    <!-- Lab 34: the strangler facade forwards the routes that are not migrated yet to the legacy app. -->
+    <PackageReference Include="Yarp.ReverseProxy" />
+  </ItemGroup>
+</Project>
