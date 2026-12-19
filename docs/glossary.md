@@ -112,6 +112,15 @@
 | Reservation pattern · Hold | Giữ tài nguyên **có hạn** (lease), quá hạn chưa xác nhận thì tự mở (Lab 31: `HoldUntil` = deadline + 1h grace, lazy expiry) | 31 |
 | Timeout message | Message hẹn giờ gửi cho chính saga (Wolverine `TimeoutMessage`; Lab 31: `PaymentDeadline` 24h); saga đã chuyển bước thì bị bỏ qua | 31 |
 | Correlation (saga identity) | Cách tìm đúng instance saga cho một message (Wolverine: `[SagaIdentity]`, `[SagaIdentityFrom]`, `{Saga}Id`, `SagaId`, `Id`) | 31 |
+| Event Sourcing | Lưu **chuỗi event** làm nguồn sự thật duy nhất; state = fold các event (Lab 32: `StockItem`, Marten) | 32 |
+| Event store · Stream | Kho event chỉ thêm vào (append-only) · chuỗi event của **một** aggregate, có version (Lab 32: một stream mỗi SKU, `inventory.mt_events`) | 32 |
+| Fold · Rehydration | Dựng state bằng cách Apply lần lượt từng event từ đầu (hoặc từ snapshot) | 32 |
+| Decide · Apply | Method quyết định kiểm tra luật rồi raise event · `Apply` chỉ áp dụng fact, không luật, không đồng hồ, không throw | 32 |
+| Expected version | Version stream phải có để append được (optimistic concurrency theo stream; Marten: version **sau** khi append) | 32 |
+| Snapshot (ES) | State đã fold tại version N, lưu để load nhanh; là **cache**, xoá được, có `Shape` để vô hiệu hoá khi `Apply` đổi | 32 |
+| Upcasting · Event versioning | Đọc event kiểu cũ thành kiểu mới lúc đọc, không sửa dữ liệu đã lưu (Lab 32: `stock_adjusted` v1 → `StockAdjusted` v2) | 32 |
+| Compensating event · Adjustment | Sửa sai bằng một event mới (`StockAdjusted`, `ReceiptCorrection`), event cũ giữ nguyên | 32 |
+| Temporal query | Hỏi state tại một version/thời điểm quá khứ bằng cách replay tới đó | 32 |
 | Semantic lock | Countermeasure cho thiếu isolation: đánh dấu bản ghi đang bị một saga dở dang thay đổi (reservation là một dạng) | 31 |
 | HMAC · Constant-time compare | Chữ ký bằng hàm băm + secret chung · so sánh không lộ thời gian (`CryptographicOperations.FixedTimeEquals`) | 30 |
 | Typed HttpClient | Lớp nhận `HttpClient` qua constructor, đăng ký `AddHttpClient<T>` (transient; đừng giữ trong singleton) | 30 |

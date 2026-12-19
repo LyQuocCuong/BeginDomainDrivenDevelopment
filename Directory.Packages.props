@@ -21,7 +21,7 @@
     <PackageVersion Include="Stateless" Version="5.21.0" />
     <PackageVersion Include="Ardalis.SmartEnum" Version="9.0.0" />
     <PackageVersion Include="Scrutor" Version="7.0.0" />
-    <PackageVersion Include="Marten" Version="9.64.0" />
+    <PackageVersion Include="Marten" Version="9.64.1" />
     <PackageVersion Include="WolverineFx" Version="6.68.4" />
     <PackageVersion Include="WolverineFx.RabbitMQ" Version="6.68.4" />
     <PackageVersion Include="WolverineFx.EntityFrameworkCore" Version="6.68.4" />

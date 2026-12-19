@@ -503,6 +503,14 @@ Code: solution `ShopFlow` (Clean Architecture) — Module 1 chỉ làm **Domain*
   snapshot, upcasting/versioning event, khi nào KHÔNG dùng ES; **Marten**.
 - Code: `InventoryItem` event-sourced (`StockReceived`, `StockReserved`, `ReservationReleased`, `StockAdjusted`).
 - B&F: sửa event đã lưu / thay đổi shape event không upcast → không replay được.
+- **Đã làm thêm (2026-12-19):** aggregate giữ tên `StockItem` (không đổi thành `InventoryItem`), stream key = SKU; thêm
+  `StockReservationConfirmed` (từ Lab 31), `ReservationReleased` mang lý do. Base `EventSourcedAggregate` tự viết (quyết định ↔
+  `Apply`), repository + unit of work tự viết sau port `IStockEventStore` (Marten + in-memory), snapshot tự viết (document Marten,
+  mỗi 50 event, `Shape` để vô hiệu hoá), inbox thành document Marten cùng transaction. Versioning: `StockAdjusted` v1
+  `{sku, quantity}` → v2 `{sku, delta, reason}` dưới tên `stock_adjusted_v2`, upcaster JSON. API `/history` ("vì sao = 7?") và
+  `/adjustments`. Inventory bỏ EF Core. B&F đã chạy: (1) bỏ upcaster → stream v1 không replay được (Docker); (2) sửa state không
+  raise event → 5 đỏ; (3) `Apply` kiểm tra luật hôm nay → 1 đỏ; (4) append không expected version → bán quá hàng (Docker). "Sửa event
+  đã lưu" bằng SQL nằm ở 🔭 (snapshot và replay lệch nhau).
 
 **Lab 33 — `33-projections-eventual-consistency`: "Dashboard tồn kho phải tính từ event"**
 - L: projection (inline / async), read model, rebuild projection, eventual consistency trên UI (trả 202 + polling,

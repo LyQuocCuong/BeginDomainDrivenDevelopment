@@ -176,9 +176,13 @@
 
 ## Advanced (Module 5)
 
-- ⭐ [Event Sourcing](https://martinfowler.com/eaaDev/EventSourcing.html) — Fowler. *(Lab 32)*
-- ⭐ [Event Sourcing pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/event-sourcing) — Azure. *(Lab 32, 33)*
-- [Marten as Event Store](https://martendb.io/events/) *(Lab 32, 33)*
+- ⭐ [Event Sourcing](https://martinfowler.com/eaaDev/EventSourcing.html) — Fowler (2005, bản nháp): Complete Rebuild, Temporal Query, Event Replay; event dạng chênh lệch dễ đảo ngược; gateway tắt khi replay; snapshot là tối ưu. *(Lab 32; kiểm tra 2026-12-19)*
+- ⭐ [Event Sourcing pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/event-sourcing) — Azure (cập nhật 2026-09): append-only system of record, stream mỗi entity, rehydration, optimistic concurrency, handler idempotent, versioning (tolerant deserialization, upcasting, migrate tại chỗ là cuối cùng), snapshot mỗi N event, crypto-shredding, Kafka không thay event store. *(Lab 32, 33; kiểm tra 2026-12-19)*
+- [Marten as Event Store](https://martendb.io/events/) — tài liệu hiện là v10.x; event/stream/projection inline-async-live; event type public, round-trip qua serializer; Marten 9 đổi append mode mặc định sang `QuickWithServerTimestamps`. *(Lab 32, 33; kiểm tra 2026-12-19)*
+- [Appending Events — Marten](https://martendb.io/events/appending.html) — `expectedVersion` = version **sau** khi append; `EventStreamUnexpectedMaxEventIdException` (một `JasperFx.ConcurrencyException`); `AppendOptimistic`, `AppendExclusive`, `FetchForWriting` (khuyên dùng cho command handler). *(Lab 32; kiểm tra 2026-12-19)*
+- [Events Versioning — Marten](https://martendb.io/events/versioning.html) — `mt_dotnet_type` + cột `type`; tên mặc định snake_case; `MapEventType`, `MapEventTypeWithSchemaVersion<T>(n)`; upcasting CLR hoặc JSON (`JsonDocument`); "đừng đổi dữ liệu quá khứ, hãy bù trừ". *(Lab 32; kiểm tra 2026-12-19)*
+- [Live Aggregation — Marten](https://martendb.io/events/projections/live-aggregates.html) — `AggregateStreamAsync` (version/timestamp = time travel), bắt đầu từ state có sẵn + `fromVersion`, snapshot theo khoảng. *(Lab 32; kiểm tra 2026-12-19)*
+- [Single Stream Projections and Snapshots — Marten](https://martendb.io/events/projections/single-stream-projections.html) — `Snapshot<T>(SnapshotLifecycle.Inline|Async)`, `Apply`/`Create` phải public. *(Lab 32, 33; kiểm tra 2026-12-19)*
 - ⭐ [Strangler Fig Application](https://martinfowler.com/bliki/StranglerFigApplication.html) — Fowler. *(Lab 34)*
 - [Strangler Fig pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/strangler-fig) — Azure. *(Lab 34)*
 - [What is Aspire?](https://aspire.dev/get-started/what-is-aspire/) — trang mới của .NET Aspire (link Learn cũ redirect về đây). *(Lab 35)*
