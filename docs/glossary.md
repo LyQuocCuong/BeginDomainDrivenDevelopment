@@ -151,6 +151,17 @@
 | Cutover · Initial load | Thời điểm một dữ liệu đổi nguồn sự thật; nạp số của hệ thống cũ sang hệ thống mới lúc đó | 34 |
 | Reconciliation | So hai nơi lưu cùng một fact để phát hiện lệch (Lab 34: dry-run stock sync); lệch = chỗ cần điều tra | 34 |
 | Transitional architecture | Code tạm cho cũ và mới cùng tồn tại (facade, sync, ACL); xoá cùng app cũ | 34 |
+| God aggregate | Aggregate ôm nhiều invariant không liên quan của nhiều team; xung đột concurrency, mọi thay đổi chạm cùng một class (Lab 36: `Customer` có điểm → tách `LoyaltyAccount`) | 36 |
+| Pivotal event | Event bản lề trên bảng Event Storming, nơi trách nhiệm đổi chủ; gợi ý ranh giới context (Lab 36: Order Paid, Tier Upgraded) | 36 |
+| Hot spot | Sticky hồng: câu hỏi chưa có lời đáp, xung đột, rủi ro; ghi lại để quyết định có chủ đích (Lab 36: H1–H6) | 36 |
+| Ledger (trong aggregate) | Sổ các lần cộng/trừ giữ trong aggregate, cho lịch sử + idempotency + luật hoàn (Lab 36: `PointsEntry` Earned/Reversed, cột JSON) | 36 |
+| CRUD event | Event kiểu `XxxUpdated { state }`: không nói chuyện gì đã xảy ra, consumer phải đoán, mọi field thành contract (anti-pattern, Lab 36 💥 3) | 36 |
+| Integration database · Shared database | Một DB cho nhiều ứng dụng/context; schema thành điểm coupling sâu — nên tránh (Fowler; Lab 36 💥 2) | 36 |
+| Expand/contract · Parallel change | Đổi không tương thích qua 3 bước: expand (cũ + mới cùng chạy) → migrate → contract (xoá cũ) (Lab 36: cột `LoyaltyPoints`) | 36 |
+| Fitness function | Test giữ một quyết định kiến trúc (Lab 36: `Loyalty_points_live_only_in_the_Loyalty_context`) | 36 |
+| Sticky handler | Wolverine: gắn một handler vào một endpoint, để nhiều handler của cùng message type chạy riêng (queue, transaction, retry riêng) | 36 |
+| Topic exchange · Routing key | RabbitMQ: message mang key (`order.paid`), queue bind theo key → mỗi subscriber chỉ nhận event nó xử lý (Lab 36 thay fanout) | 36 |
+| Message identity (inbox) | Inbox nhận diện bản trùng theo id hay id + queue; một process nhận cùng message ở hai queue cần `IdAndDestination` (Lab 36) | 36 |
 | Semantic lock | Countermeasure cho thiếu isolation: đánh dấu bản ghi đang bị một saga dở dang thay đổi (reservation là một dạng) | 31 |
 | HMAC · Constant-time compare | Chữ ký bằng hàm băm + secret chung · so sánh không lộ thời gian (`CryptographicOperations.FixedTimeEquals`) | 30 |
 | Typed HttpClient | Lớp nhận `HttpClient` qua constructor, đăng ký `AddHttpClient<T>` (transient; đừng giữ trong singleton) | 30 |
@@ -185,4 +196,7 @@
 | Percent-off Coupon · Amount-off Coupon | Promotions | Coupon giảm % / trừ một số tiền. Tối đa **một coupon mỗi loại** cho một đơn (Lab 24) | voucher (mơ hồ) |
 | Discount Order | Pricing | Thứ tự áp giảm giá do kế toán chốt (Lab 24): kiểm coupon → giảm theo hạng → 1 khuyến mãi tốt nhất → coupon % → coupon trừ tiền → trần; mỗi % tính trên **phần còn lại** | "giảm hết một lượt" |
 | Discount Cap | Pricing | Tổng giảm giá ≤ **50%** giá trị hàng (subtotal); hoá đơn vẫn ghi từng dòng giảm, kèm "capped at 50%" (Lab 24) | — |
-| Loyalty Points · Membership Tier · Earn · Claw back | Loyalty | Điểm thưởng, hạng thành viên, cộng điểm, thu hồi điểm | — |
+| Loyalty Account · Points Entry | Loyalty | Tài khoản điểm của **một** thành viên (id = id khách) · một dòng sổ: Earned hoặc Reversed, kèm đơn, số điểm, hệ số đã dùng (Lab 36) | "ví điểm" |
+| Earn · Reverse (Claw back) | Loyalty | Cộng 1 điểm / 10.000đ **đã trả** × hệ số hạng, một lần mỗi đơn · hoàn tiền thì trừ đúng số điểm số tiền đó đã sinh ra, theo hệ số **lúc cộng** (Lab 36) | "trừ điểm" (không rõ trừ bao nhiêu) |
+| Loyalty Tier · Membership Tier | Loyalty · Ordering | Cùng tên Regular/Silver/Gold/Platinum: Loyalty quyết định (ngưỡng 1.000/5.000/20.000, hệ số ×1/×1/×2/×3); Ordering giữ **bản sao** để tính giá (Lab 36) | "rank" |
+| Promotion lifecycle · Segment · Window | Promotions | Draft → Active ⇄ Paused → Ended · nhóm khách có tên (Everyone, VipMembers, FirstTimeBuyers…) · khung giờ chạy StartsAt–EndsAt (Lab 36) | "campaign đang bật" (mơ hồ: Active ≠ đang chạy) |

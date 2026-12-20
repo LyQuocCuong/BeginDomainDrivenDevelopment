@@ -170,3 +170,59 @@
 | 31 | Lỗi khi bù trừ thì sao? |
 | 31 | Saga có chứa business rule không? |
 | 31 | Saga thiếu isolation gây ra vấn đề gì, xử lý thế nào? |
+| 32 | Event Sourcing là gì? Khác "lưu domain event" thế nào? |
+| 32 | Vì sao `Apply` không được kiểm tra business rule? |
+| 32 | Optimistic concurrency trong event store hoạt động thế nào? |
+| 32 | Một stream nên chứa gì? Có nên một stream cho tất cả? |
+| 32 | Snapshot là gì? Khi nào cần? |
+| 32 | Event đã lưu bị sai thì sửa thế nào? |
+| 32 | Thay đổi schema event (versioning) thế nào? |
+| 32 | Query "tất cả SKU sắp hết hàng" trong ES làm sao? |
+| 32 | Khi nào không nên dùng Event Sourcing? |
+| 32 | Event store khác message broker (Kafka) thế nào? |
+| 32 | "Temporal query" là gì? |
+| 33 | Projection / read model trong Event Sourcing là gì? |
+| 33 | Inline và async projection khác nhau thế nào? Chọn ra sao? |
+| 33 | Eventual consistency là gì? Xử lý trên UI ra sao? |
+| 33 | Vì sao projection phải idempotent? Làm thế nào? |
+| 33 | Rebuild projection là gì? Khi nào cần? |
+| 33 | Checkpoint / high water mark là gì? |
+| 33 | Có nên để aggregate ra quyết định dựa trên read model async? |
+| 33 | 202 Accepted khác 201 Created / 200 OK thế nào trong ngữ cảnh này? |
+| 33 | Projection có được gửi email / gọi API ngoài không? |
+| 33 | Multi-stream projection là gì? Idempotency khác gì? |
+| 33 | Read-your-writes consistency là gì? |
+| 34 | Strangler Fig pattern là gì? |
+| 34 | Vì sao không viết lại toàn bộ? |
+| 34 | Seam là gì? Seam của lab này là gì? |
+| 34 | Characterization test khác unit test thông thường thế nào? |
+| 34 | Branch by abstraction là gì? Khác feature branch thế nào? |
+| 34 | Làm sao biết hệ thống mới không làm mất tính năng? |
+| 34 | Trong lúc chuyển, dữ liệu ở hai nơi thì xử lý thế nào? |
+| 34 | ACL đóng vai trò gì trong Strangler? |
+| 34 | Facade có rủi ro gì? |
+| 34 | Khi nào KHÔNG dùng Strangler Fig? |
+| 34 | Đơn vị chuyển nên là gì? |
+| 35 | Khi nào nên tách một microservice? |
+| 35 | Monolith First là gì? Modular monolith giúp gì khi tách? |
+| 35 | Database per service nghĩa là gì? Khó ở đâu? |
+| 35 | Làm sao thay distributed transaction? |
+| 35 | Gọi HTTP đồng bộ giữa services có rủi ro gì? Phòng thủ thế nào? |
+| 35 | Circuit breaker hoạt động thế nào? |
+| 35 | Vì sao retry có thể làm sự cố tệ hơn? |
+| 35 | Version contract giữa services thế nào? |
+| 35 | .NET Aspire là gì? Nó không phải là gì? |
+| 35 | Observability trong hệ phân tán cần gì? |
+| 35 | Service discovery giải quyết gì? |
+| 36 | Bạn bắt đầu một tính năng mới theo DDD thế nào? |
+| 36 | Nhận ra god aggregate thế nào? Tách ra sao? |
+| 36 | Idempotency nên nằm ở đâu: inbox table hay domain? |
+| 36 | Domain event và integration event khác nhau thế nào? Publish gì ra ngoài? |
+| 36 | CRUD event sai ở đâu? |
+| 36 | Anemic domain model là gì? Bao giờ thì chấp nhận được? |
+| 36 | Vì sao không dùng shared database giữa các context? |
+| 36 | Hai context cùng có khái niệm "tier". Dùng chung class được không? |
+| 36 | Thế nào là over-engineering trong DDD? Ví dụ trong dự án của bạn? |
+| 36 | Làm sao giữ một quyết định kiến trúc không bị "trôi" sau 6 tháng? |
+| 36 | Hai module trong một process cùng subscribe một event qua broker. Có gì phải để ý? |
+| 36 | Bạn review một PR theo DDD thế nào? |

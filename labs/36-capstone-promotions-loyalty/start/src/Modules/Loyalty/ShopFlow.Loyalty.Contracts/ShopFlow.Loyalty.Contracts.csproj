@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Lab 36: the PUBLIC surface of the Loyalty context — the facts it publishes. Plain C#, no references. -->
+</Project>

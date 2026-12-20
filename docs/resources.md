@@ -20,7 +20,7 @@
 
 - ⭐ [DDD Reference](https://www.domainlanguage.com/ddd/reference/) — Eric Evans, bản tóm tắt chính thức mọi pattern (PDF miễn phí). *(Lab 00, 03, 04, 08)*
 - ⭐ [Domain Driven Design](https://martinfowler.com/bliki/DomainDrivenDesign.html) — Martin Fowler, DDD là gì trong 1 trang. *(Lab 00)*
-- [Anemic Domain Model](https://martinfowler.com/bliki/AnemicDomainModel.html) — Fowler, vì sao model "chỉ có getter/setter" là anti-pattern. *(Lab 00, 08)*
+- [Anemic Domain Model](https://martinfowler.com/bliki/AnemicDomainModel.html) — Fowler, vì sao model "chỉ có getter/setter" là anti-pattern. *(Lab 00, 08, 36; đọc lại 2026-12-20)*
 - [Evans Classification](https://martinfowler.com/bliki/EvansClassification.html) — Entity / Value Object / Service. *(Lab 06, 07, 10)*
 - [DDD Part 1: Strategic DDD](https://vaadin.com/blog/ddd-part-1-strategic-domain-driven-design) — Vaadin, giải thích strategic design dễ hiểu. *(Lab 03, 04)*
 - [Khalil Stemmler — DDD articles](https://khalilstemmler.com/articles/categories/domain-driven-design/) — loạt bài DDD dễ đọc (ví dụ TypeScript). *(tham khảo chung)*
@@ -41,9 +41,9 @@
 
 ## Tactical Design (Module 1)
 
-- ⭐ [Effective Aggregate Design (3 phần, PDF)](https://www.dddcommunity.org/library/vernon_2011/) — Vaughn Vernon, 4 quy tắc thiết kế aggregate. *(Lab 08, 09)*
+- ⭐ [Effective Aggregate Design (3 phần, PDF)](https://www.dddcommunity.org/library/vernon_2011/) — Vaughn Vernon, 4 quy tắc thiết kế aggregate. *(Lab 08, 09, 36)*
 - ⭐ [DDD_Aggregate](https://martinfowler.com/bliki/DDD_Aggregate.html) — Fowler. *(Lab 08)*
-- [Aggregate Design Canvas](https://github.com/ddd-crew/aggregate-design-canvas) — DDD Crew. *(Lab 09)*
+- [Aggregate Design Canvas](https://github.com/ddd-crew/aggregate-design-canvas) — DDD Crew. *(Lab 09, 36; đọc lại 2026-12-20)*
 - ⭐ [Value Object](https://martinfowler.com/bliki/ValueObject.html) — Fowler. *(Lab 06)*
 - [Using tactical DDD to design microservices](https://learn.microsoft.com/en-us/azure/architecture/microservices/model/tactical-ddd) — Azure Architecture Center, tổng quan các building block. *(Lab 06–12)*
 - Vladimir Khorikov — Enterprise Craftsmanship:
@@ -200,6 +200,10 @@
 - ⭐ [Build resilient HTTP apps](https://learn.microsoft.com/en-us/dotnet/core/resilience/http-resilience) — Microsoft Learn: standard handler (rate limiter, total 30s, retry 3, breaker 10%/100/30s/5s, attempt 10s), `AddResilienceHandler`, `DisableForUnsafeHttpMethods`. *(Lab 35; kiểm tra 2026-12-19)*
 - ⭐ [Microservices](https://martinfowler.com/articles/microservices.html) — Lewis & Fowler (2014): 9 đặc điểm, smart endpoints & dumb pipes, decentralized data, design for failure. *(Lab 35; kiểm tra 2026-12-19)*
 - ⭐ [Monolith First](https://martinfowler.com/bliki/MonolithFirst.html) — Fowler (2015): bắt đầu bằng monolith, MicroservicePremium, ranh giới khó vẽ trước. *(Lab 35; kiểm tra 2026-12-19)*
+- ⭐ [What do you mean by "Event-Driven"?](https://martinfowler.com/articles/201701-event-driven.html) — Fowler (2017): Event Notification, Event-Carried State Transfer, Event Sourcing, CQRS; bẫy event là command trá hình. *(Lab 36; kiểm tra 2026-12-20)*
+- [Integration Database](https://martinfowler.com/bliki/IntegrationDatabase.html) — Fowler (2004, sửa 2015): một DB nhiều ứng dụng, phải gộp các bounded context, coupling sâu → nên tránh. *(Lab 36; kiểm tra 2026-12-20)*
+- [Parallel Change](https://martinfowler.com/bliki/ParallelChange.html) — Danilo Sato (2014): expand → migrate → contract; Kerievsky 2006; cần kỷ luật để làm nốt contract. *(Lab 36; kiểm tra 2026-12-20)*
+- [Wolverine — Sticky Handler to Endpoint Assignments](https://wolverinefx.net/guide/handlers/sticky.html) — trước 7.0 các handler của một message type gộp làm một; `AddStickyHandler`, `[StickyHandler]`. Trang viết cho 7.x, lab dùng 6.68.4 (đã kiểm `MessageIdentity.IdAndDestination` bằng XML doc của 6.68.4). *(Lab 36; kiểm tra 2026-12-20)*
 - [Milan Jovanović blog](https://milanjovanovic.tech/blog) — nhiều bài .NET + DDD/Clean Architecture ngắn gọn. *(tham khảo chung)*
 
 ## Link đã kiểm tra nhưng KHÔNG dùng (để khỏi kiểm lại)

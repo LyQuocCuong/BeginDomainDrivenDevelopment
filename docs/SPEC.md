@@ -547,6 +547,17 @@ Code: solution `ShopFlow` (Clean Architecture) — Module 1 chỉ làm **Domain*
 - Làm trọn tính năng **Loyalty points + Promotions** từ Event Storming → bounded context → aggregate → patterns → events →
   test; checklist review DDD; danh sách **anti-pattern** (anemic model, god aggregate, repository generic cho mọi thứ,
   CRUD event, shared database, pattern vì pattern — over-engineering).
+- **Đã làm (2026-12-20):** Event Storming + context map + Aggregate Design Canvas + 6 hot spot trong `solution/docs/`;
+  checklist review (23 câu) + bảng 6 anti-pattern. **Loyalty** là context/module mới (`ShopFlow.Loyalty.*`, schema `loyalty`):
+  `LoyaltyAccount` với ledger JSON (Earned/Reversed), idempotent theo đơn và theo refund (`EventId`), hoàn điểm theo hệ số
+  **lúc cộng**, lên hạng chỉ đi lên (`TierUpgraded` → `MembershipTierChangedIntegrationEvent`, Ordering conform và giữ bản sao
+  hạng). `Customer.LoyaltyPoints` và `MembershipTier.PointsMultiplier` bị xoá (cột giữ lại: expand/contract). **Promotions ở lại
+  Ordering**: aggregate `Promotion` (Draft → Active ⇄ Paused → Ended, khung giờ, `PromotionSegment` smart enum lưu bằng tên),
+  bảng `ordering."Promotions"` + seed WELCOME-VIP, endpoint task-based. Không làm (hot spot): đổi điểm, hết hạn điểm, xuống
+  hạng, ngân sách promotion. Phát hiện khi chạy RabbitMQ thật: fanout → topic exchange `ordering.events.topic` + routing key;
+  durable inbox cần `MessageIdentity.IdAndDestination` khi một process nhận cùng message ở hai queue. B&F: (1) bỏ guard một
+  đơn một lần; (2) Ordering đọc `LoyaltyDbContext` (shared database) → 2 architecture test đỏ; (3) CRUD event
+  `LoyaltyAccountUpdated`; (4) thêm — `LoyaltyPoints` quay lại `Customer` → fitness function đỏ.
 
 ---
 

@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!-- Lab 35: the Inventory module, deployed ON ITS OWN. Same module projects as in the monolith — only the host is new. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\Modules\Inventory\ShopFlow.Inventory.Infrastructure\ShopFlow.Inventory.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Modules\Inventory\ShopFlow.Inventory.Api\ShopFlow.Inventory.Api.csproj" />
+    <ProjectReference Include="..\..\Aspire\ShopFlow.ServiceDefaults\ShopFlow.ServiceDefaults.csproj" />
+  </ItemGroup>
+</Project>

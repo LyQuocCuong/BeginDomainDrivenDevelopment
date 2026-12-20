@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Lab 35: the Aspire AppHost — ShopFlow's architecture as code: which resources exist and who needs whom.
+       Aspire 17: plain Microsoft.NET.Sdk + Aspire.Hosting.AppHost/.Dotnet (the Aspire.AppHost.Sdk is obsolete). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <UserSecretsId>shopflow-lab35-apphost</UserSecretsId>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Aspire.Hosting.AppHost" />
+    <PackageReference Include="Aspire.Hosting.Dotnet" />
+    <PackageReference Include="Aspire.Hosting.PostgreSQL" />
+    <PackageReference Include="Aspire.Hosting.RabbitMQ" />
+  </ItemGroup>
+</Project>
