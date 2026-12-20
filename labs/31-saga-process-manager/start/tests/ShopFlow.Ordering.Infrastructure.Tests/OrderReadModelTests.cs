@@ -13,6 +13,8 @@ namespace ShopFlow.Ordering.Infrastructure.Tests;
 [Collection(PostgresCollection.Name)]
 public class OrderReadModelTests(PostgresFixture postgres)
 {
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
     /// <summary>Stores <paramref name="count"/> placed orders (300.000 đ + 30.000 đ shipping each); the first <paramref name="paid"/> are paid.</summary>
     private async Task<(CustomerId Customer, List<OrderId> Ids)> Seed(int count, int paid = 0)
     {
@@ -44,17 +46,17 @@ public class OrderReadModelTests(PostgresFixture postgres)
         await using (var db = postgres.NewDbContext())
         {
             foreach (var order in new[] { overdue, fresh, paid })
-                await new EfOrderRepository(db).AddAsync(order);
-            await db.SaveChangesAsync();
+                await new EfOrderRepository(db).AddAsync(order, Ct);
+            await db.SaveChangesAsync(Ct);
         }
 
         await using var reading = postgres.NewDbContext();
-        var candidates = await new EfOrderReadModel(reading).AwaitingPaymentPlacedBeforeAsync(cutoff, 500);
+        var candidates = await new EfOrderReadModel(reading).AwaitingPaymentPlacedBeforeAsync(cutoff, 500, Ct);
 
         candidates.ShouldContain(overdue.Id.Value);
         candidates.ShouldNotContain(fresh.Id.Value);
         candidates.ShouldNotContain(paid.Id.Value);
-        (await new EfOrderRepository(reading).GetAsync(overdue.Id))!.PlacedAt.ShouldBe(cutoff.AddHours(-5));
+        (await new EfOrderRepository(reading).GetAsync(overdue.Id, Ct))!.PlacedAt.ShouldBe(cutoff.AddHours(-5));
     }
 
     [Fact]
@@ -67,7 +69,7 @@ public class OrderReadModelTests(PostgresFixture postgres)
         var pages = new List<OrderSummaryDto>();
         for (var page = 1; page <= 3; page++)
         {
-            var result = await reader.ListAsync(customer.Value, null, page, pageSize: 10);
+            var result = await reader.ListAsync(customer.Value, null, page, pageSize: 10, ct: Ct);
             result.TotalCount.ShouldBe(25);
             result.TotalPages.ShouldBe(3);
             pages.AddRange(result.Items);
@@ -84,11 +86,11 @@ public class OrderReadModelTests(PostgresFixture postgres)
     public async Task Newer_orders_come_first()
     {
         var (customer, ids) = await Seed(1);
-        await Task.Delay(5);                                   // a later millisecond → a larger Guid v7
+        await Task.Delay(5, Ct);                                   // a later millisecond → a larger Guid v7
         var (_, later) = await SeedFor(customer);
         await using var db = postgres.NewDbContext();
 
-        var page = await new EfOrderReadModel(db).ListAsync(customer.Value, null, 1, 10);
+        var page = await new EfOrderReadModel(db).ListAsync(customer.Value, null, 1, 10, Ct);
 
         page.Items.Select(o => o.Id).ShouldBe([later.Value, ids[0].Value]);
     }
@@ -110,7 +112,7 @@ public class OrderReadModelTests(PostgresFixture postgres)
         var (customer, _) = await Seed(5, paid: 2);
         await using var db = postgres.NewDbContext();
 
-        var paid = await new EfOrderReadModel(db).ListAsync(customer.Value, OrderStatus.Paid, 1, 20);
+        var paid = await new EfOrderReadModel(db).ListAsync(customer.Value, OrderStatus.Paid, 1, 20, Ct);
 
         paid.TotalCount.ShouldBe(2);
         paid.Items.ShouldAllBe(o => o.Status == "Paid");
@@ -123,7 +125,7 @@ public class OrderReadModelTests(PostgresFixture postgres)
         var sql = new SqlRecorder();
         await using var db = postgres.NewDbContext(sql);
 
-        await new EfOrderReadModel(db).ListAsync(customer.Value, null, 1, 20);
+        await new EfOrderReadModel(db).ListAsync(customer.Value, null, 1, 20, Ct);
 
         sql.Commands.Count.ShouldBe(2, string.Join("\n---\n", sql.Commands));   // COUNT(*) + one SELECT … LIMIT — never 1 + N
     }
@@ -135,7 +137,7 @@ public class OrderReadModelTests(PostgresFixture postgres)
         var sql = new SqlRecorder();
         await using var db = postgres.NewDbContext(sql);
 
-        await new EfOrderReadModel(db).ListAsync(customer.Value, null, 1, 20);
+        await new EfOrderReadModel(db).ListAsync(customer.Value, null, 1, 20, Ct);
 
         sql.Commands.ShouldAllBe(command => !command.Contains("\"Lines\""));   // the jsonb lines stay in the database
     }
@@ -147,8 +149,8 @@ public class OrderReadModelTests(PostgresFixture postgres)
         await using var db = postgres.NewDbContext();
         var reader = new EfOrderReadModel(db);
 
-        await reader.ListAsync(customer.Value, null, 1, 20);
-        await reader.GetByIdAsync(ids[0].Value);
+        await reader.ListAsync(customer.Value, null, 1, 20, Ct);
+        await reader.GetByIdAsync(ids[0].Value, Ct);
 
         db.ChangeTracker.Entries().ShouldBeEmpty();
     }
@@ -160,9 +162,9 @@ public class OrderReadModelTests(PostgresFixture postgres)
         await using var db = postgres.NewDbContext();
         var reader = new EfOrderReadModel(db);
 
-        var order = (await reader.GetByIdAsync(ids[0].Value)).ShouldNotBeNull();
+        var order = (await reader.GetByIdAsync(ids[0].Value, Ct)).ShouldNotBeNull();
         order.Lines.ShouldHaveSingleItem().ShouldBe(new OrderLineDto("CASE-01", 2, 150_000m));
         order.AmountDue.ShouldBe(330_000m);
-        (await reader.GetByIdAsync(Guid.CreateVersion7())).ShouldBeNull();
+        (await reader.GetByIdAsync(Guid.CreateVersion7(), Ct)).ShouldBeNull();
     }
 }

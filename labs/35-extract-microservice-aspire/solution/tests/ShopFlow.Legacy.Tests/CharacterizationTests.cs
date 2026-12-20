@@ -10,6 +10,8 @@ namespace ShopFlow.Legacy.Tests;
 /// </summary>
 public class CharacterizationTests
 {
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
     // Correct rule (Warehouse, Ms Hoa): "You cannot sell what is not in stock."
     [Fact]
     public async Task SF1001_bug1_placing_an_order_larger_than_stock_is_accepted_and_stock_goes_negative()
@@ -32,7 +34,7 @@ public class CharacterizationTests
         var response = await client.PostAsJsonAsync("/api/import/marketplace-orders", new[]
         {
             new { externalId = "MKP-1", buyerEmail = "x@example.com", address = "Hanoi", sku = "IP16-128", qty = 2 },
-        });
+        }, cancellationToken: Ct);
 
         response.EnsureSuccessStatusCode();
         (await app.StockOfAsync(LegacyApp.IPhoneId)).ShouldBe(-1);
@@ -61,8 +63,8 @@ public class CharacterizationTests
         var order = await app.PlaceOrderAsync(LegacyApp.AirPodsId, quantity: 1, coupon: "SALE10");
 
         var response = await app.CreateClient().PutAsJsonAsync(
-            $"/api/orders/{order.Id}/address", new { shippingAddress = "99 Nguyen Hue, HCMC" });
-        var updated = await response.Content.ReadFromJsonAsync<OrderDto>();
+            $"/api/orders/{order.Id}/address", new { shippingAddress = "99 Nguyen Hue, HCMC" }, cancellationToken: Ct);
+        var updated = await response.Content.ReadFromJsonAsync<OrderDto>(cancellationToken: Ct);
 
         updated!.Total.ShouldBe(5_030_000m); // discount gone, coupon code still on the order
         updated.CouponCode.ShouldBe("SALE10");
@@ -77,10 +79,10 @@ public class CharacterizationTests
         var client = app.CreateClient();
         var order = await app.PlaceOrderAsync(LegacyApp.CableId, quantity: 1);
 
-        (await client.PostAsync($"/api/orders/{order.Id}/cancel", null)).EnsureSuccessStatusCode();
-        var ship = await client.PostAsync($"/api/admin/orders/{order.Id}/ship", null);
+        (await client.PostAsync($"/api/orders/{order.Id}/cancel", null, Ct)).EnsureSuccessStatusCode();
+        var ship = await client.PostAsync($"/api/admin/orders/{order.Id}/ship", null, Ct);
 
         ship.IsSuccessStatusCode.ShouldBeTrue();
-        (await ship.Content.ReadFromJsonAsync<OrderDto>())!.Status.ShouldBe("Shipped");
+        (await ship.Content.ReadFromJsonAsync<OrderDto>(cancellationToken: Ct))!.Status.ShouldBe("Shipped");
     }
 }

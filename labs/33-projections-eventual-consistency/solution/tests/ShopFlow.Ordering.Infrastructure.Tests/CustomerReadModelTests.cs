@@ -14,6 +14,8 @@ namespace ShopFlow.Ordering.Infrastructure.Tests;
 [Collection(PostgresCollection.Name)]
 public class CustomerReadModelTests(PostgresFixture postgres)
 {
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
     [Fact]
     public async Task The_promotion_audience_is_counted_by_the_database()
     {
@@ -21,7 +23,7 @@ public class CustomerReadModelTests(PostgresFixture postgres)
         var recorder = new SqlRecorder();
         await using var db = postgres.NewDbContext(recorder);
 
-        var count = await new EfCustomerReadModel(db).CountAsync(PromotionCatalog.WelcomeVip.Audience.And(batch));
+        var count = await new EfCustomerReadModel(db).CountAsync(PromotionCatalog.WelcomeVip.Audience.And(batch), Ct);
 
         count.ShouldBe(3);   // Gold (returning), Platinum (first-time), Regular (first-time)
         var sql = recorder.Commands.ShouldHaveSingleItem();
@@ -37,8 +39,8 @@ public class CustomerReadModelTests(PostgresFixture postgres)
         var batch = await SeedBatch();
         await using var db = postgres.NewDbContext();
 
-        (await new EfCustomerReadModel(db).CountAsync(new IsVipMember().And(batch))).ShouldBe(2);
-        (await new EfCustomerReadModel(db).CountAsync(new IsVipMember().Not().And(batch))).ShouldBe(3);
+        (await new EfCustomerReadModel(db).CountAsync(new IsVipMember().And(batch), Ct)).ShouldBe(2);
+        (await new EfCustomerReadModel(db).CountAsync(new IsVipMember().Not().And(batch), Ct)).ShouldBe(3);
     }
 
     /// <summary>Five customers with a unique name prefix; returns a spec that matches only them (the DB is shared).</summary>

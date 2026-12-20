@@ -18,6 +18,8 @@ namespace ShopFlow.Application.Tests;
 /// <summary>The whole in-process flow, wired exactly like the API: AddApplication() + AddInfrastructure().</summary>
 public class DomainEventFlowTests
 {
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
     private readonly ServiceProvider _services = new ServiceCollection()
         .AddApplication()
         .AddInfrastructure()
@@ -41,20 +43,20 @@ public class DomainEventFlowTests
     {
         var customer = await CustomerWithCart("APP-PRO2");
 
-        await Get<IDispatcher>().SendAsync(new CheckoutCartCommand(customer.Id.Value));
+        await Get<IDispatcher>().SendAsync(new CheckoutCartCommand(customer.Id.Value), Ct);
 
         Get<InMemoryEmailSender>().Sent.ShouldHaveSingleItem().To.ShouldBe("linh@example.com");
-        (await Get<ICartRepository>().GetForCustomerAsync(customer.Id))!.IsEmpty.ShouldBeTrue();
+        (await Get<ICartRepository>().GetForCustomerAsync(customer.Id, Ct))!.IsEmpty.ShouldBeTrue();
     }
 
     [Fact]
     public async Task Loyalty_points_are_earned_when_the_order_is_paid_not_when_it_is_placed()
     {
         var customer = await CustomerWithCart("APP-PRO2");
-        var orderId = (await Get<IDispatcher>().SendAsync(new CheckoutCartCommand(customer.Id.Value))).ShouldSucceed();
+        var orderId = (await Get<IDispatcher>().SendAsync(new CheckoutCartCommand(customer.Id.Value), Ct)).ShouldSucceed();
         customer.LoyaltyPoints.ShouldBe(0);
 
-        await Get<IDispatcher>().SendAsync(new ConfirmPaymentCommand(orderId, 5_000_000m));
+        await Get<IDispatcher>().SendAsync(new ConfirmPaymentCommand(orderId, 5_000_000m), Ct);
 
         customer.LoyaltyPoints.ShouldBe(500);
     }

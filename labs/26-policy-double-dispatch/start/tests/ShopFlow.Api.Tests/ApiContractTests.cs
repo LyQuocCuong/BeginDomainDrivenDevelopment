@@ -12,6 +12,8 @@ namespace ShopFlow.Api.Tests;
 /// <summary>Lab 19: what a client sees — status codes, headers, and the exact shape of every body.</summary>
 public class ApiContractTests : IClassFixture<ShopFlowApi>
 {
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
     private const string Regular = "0193f0aa-0000-7000-8000-000000000001";
     private readonly HttpClient _client;
 
@@ -40,7 +42,7 @@ public class ApiContractTests : IClassFixture<ShopFlowApi>
     {
         var id = (await Json(await PlaceOrder(ValidOrder()))).GetProperty("id").GetGuid();
 
-        var order = await Json(await _client.GetAsync($"/api/v1/orders/{id}"));
+        var order = await Json(await _client.GetAsync($"/api/v1/orders/{id}", Ct));
 
         // The contract, exactly: no domainEvents, no refundableAmount, no value-object wrappers ({"value": …}).
         order.EnumerateObject().Select(p => p.Name).ShouldBe(
@@ -82,7 +84,7 @@ public class ApiContractTests : IClassFixture<ShopFlowApi>
     [Fact]
     public async Task An_unknown_order_is_a_404_problem()
     {
-        var response = await _client.GetAsync($"/api/v1/orders/{Guid.CreateVersion7()}");
+        var response = await _client.GetAsync($"/api/v1/orders/{Guid.CreateVersion7()}", Ct);
 
         response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
         response.Content.Headers.ContentType!.MediaType.ShouldBe("application/problem+json");
@@ -94,7 +96,7 @@ public class ApiContractTests : IClassFixture<ShopFlowApi>
     {
         var id = (await Json(await PlaceOrder(ValidOrder()))).GetProperty("id").GetGuid();
 
-        var response = await _client.PostAsJsonAsync($"/api/v1/orders/{id}/refunds", new { amount = 1000, reason = "not paid yet" });
+        var response = await _client.PostAsJsonAsync($"/api/v1/orders/{id}/refunds", new { amount = 1000, reason = "not paid yet" }, cancellationToken: Ct);
 
         response.StatusCode.ShouldBe(HttpStatusCode.Conflict);
         response.Content.Headers.ContentType!.MediaType.ShouldBe("application/problem+json");
@@ -104,7 +106,7 @@ public class ApiContractTests : IClassFixture<ShopFlowApi>
     [Fact]
     public async Task An_unknown_carrier_is_a_400_problem()   // Lab 22: the strategy factory refuses, nothing throws
     {
-        var response = await _client.PostAsJsonAsync($"/api/v1/customers/{DemoCustomers.Regular.Value}/checkout", new { carrier = "pigeon" });
+        var response = await _client.PostAsJsonAsync($"/api/v1/customers/{DemoCustomers.Regular.Value}/checkout", new { carrier = "pigeon" }, cancellationToken: Ct);
 
         response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
         response.Content.Headers.ContentType!.MediaType.ShouldBe("application/problem+json");
@@ -115,7 +117,7 @@ public class ApiContractTests : IClassFixture<ShopFlowApi>
     public async Task The_new_couponCodes_field_is_part_of_the_v1_contract()   // Lab 24: added, not breaking
     {
         var response = await _client.PostAsJsonAsync($"/api/v1/customers/{DemoCustomers.Regular.Value}/checkout",
-            new { couponCodes = new[] { "A", "B", "C", "D", "E", "F" } });
+            new { couponCodes = new[] { "A", "B", "C", "D", "E", "F" } }, cancellationToken: Ct);
 
         response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);   // bound and validated — not silently ignored
         (await Json(response)).GetProperty("errors").GetProperty("CouponCodes").GetArrayLength().ShouldBe(1);
@@ -125,7 +127,7 @@ public class ApiContractTests : IClassFixture<ShopFlowApi>
     public async Task Malformed_json_is_a_400_problem()
     {
         var response = await _client.PostAsync("/api/v1/orders",
-            new StringContent("{ \"customerId\": ", System.Text.Encoding.UTF8, "application/json"));
+            new StringContent("{ \"customerId\": ", System.Text.Encoding.UTF8, "application/json"), Ct);
 
         response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
         response.Content.Headers.ContentType!.MediaType.ShouldBe("application/problem+json");
@@ -134,7 +136,7 @@ public class ApiContractTests : IClassFixture<ShopFlowApi>
     [Fact]
     public async Task An_unknown_route_is_a_404_problem_too()
     {
-        var response = await _client.GetAsync("/api/v1/nothing-here");
+        var response = await _client.GetAsync("/api/v1/nothing-here", Ct);
 
         response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
         response.Content.Headers.ContentType!.MediaType.ShouldBe("application/problem+json");
@@ -143,13 +145,15 @@ public class ApiContractTests : IClassFixture<ShopFlowApi>
     [Fact]
     public async Task The_old_unversioned_routes_are_gone()
     {
-        (await _client.GetAsync("/orders")).StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        (await _client.GetAsync("/orders", Ct)).StatusCode.ShouldBe(HttpStatusCode.NotFound);
     }
 }
 
 /// <summary>A crash must be logged on the server and told to the client without a single internal detail.</summary>
 public class UnexpectedErrorTests
 {
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
     private sealed class BrokenReadModel : IOrderReadModel
     {
         public Task<OrderDto?> GetByIdAsync(Guid orderId, CancellationToken ct = default) =>
@@ -169,11 +173,11 @@ public class UnexpectedErrorTests
         await using var api = factory.WithWebHostBuilder(web =>
             web.ConfigureServices(services => services.AddSingleton<IOrderReadModel, BrokenReadModel>()));
 
-        var response = await api.CreateClient().GetAsync($"/api/v1/orders/{Guid.CreateVersion7()}");
+        var response = await api.CreateClient().GetAsync($"/api/v1/orders/{Guid.CreateVersion7()}", Ct);
 
         response.StatusCode.ShouldBe(HttpStatusCode.InternalServerError);
         response.Content.Headers.ContentType!.MediaType.ShouldBe("application/problem+json");
-        var body = await response.Content.ReadAsStringAsync();
+        var body = await response.Content.ReadAsStringAsync(Ct);
         body.ShouldNotContain("password");
         body.ShouldNotContain("db-prod-01");
         body.ShouldNotContain("InvalidOperationException");

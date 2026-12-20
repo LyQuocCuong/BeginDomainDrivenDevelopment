@@ -11,6 +11,8 @@ namespace ShopFlow.Ordering.Infrastructure.Tests;
 [Collection(PostgresCollection.Name)]
 public class UnitOfWorkTests(PostgresFixture postgres)
 {
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
     private sealed class RecordingDispatcher : IDomainEventDispatcher
     {
         public List<IDomainEvent> Dispatched { get; } = [];
@@ -31,14 +33,14 @@ public class UnitOfWorkTests(PostgresFixture postgres)
         var order = Order.StartCheckout(customer.Id, customer.Email);
         order.AddLine(new Sku("CASE-01"), new Quantity(1), Money.Vnd(150_000m));
         order.Place();
-        await new EfCustomerRepository(db).AddAsync(customer);
-        await new EfOrderRepository(db).AddAsync(order);
+        await new EfCustomerRepository(db).AddAsync(customer, Ct);
+        await new EfOrderRepository(db).AddAsync(order, Ct);
 
-        await new EfUnitOfWork(db, events, new()).SaveChangesAsync();
+        await new EfUnitOfWork(db, events, new()).SaveChangesAsync(Ct);
 
         events.Dispatched.Select(e => e.GetType()).ShouldBe([typeof(CustomerRegistered), typeof(OrderPlaced)], ignoreOrder: true);
         order.DomainEvents.ShouldBeEmpty();                              // pulled: a second commit dispatches nothing
-        await new EfUnitOfWork(db, events, new()).SaveChangesAsync();
+        await new EfUnitOfWork(db, events, new()).SaveChangesAsync(Ct);
         events.Dispatched.Count.ShouldBe(2);
     }
 
@@ -49,8 +51,8 @@ public class UnitOfWorkTests(PostgresFixture postgres)
         var email = CustomerMother.UniqueEmail();
         await using (var first = postgres.NewDbContext())
         {
-            await new EfCustomerRepository(first).AddAsync(Customer.Register("First", email));
-            await new EfUnitOfWork(first, new RecordingDispatcher(), new()).SaveChangesAsync();
+            await new EfCustomerRepository(first).AddAsync(Customer.Register("First", email), Ct);
+            await new EfUnitOfWork(first, new RecordingDispatcher(), new()).SaveChangesAsync(Ct);
         }
 
         await using var db = postgres.NewDbContext();
@@ -58,15 +60,15 @@ public class UnitOfWorkTests(PostgresFixture postgres)
         var order = Order.StartCheckout(duplicate.Id, email);
         order.AddLine(new Sku("CASE-01"), new Quantity(1), Money.Vnd(150_000m));
         order.Place();
-        await new EfCustomerRepository(db).AddAsync(duplicate);
-        await new EfOrderRepository(db).AddAsync(order);
+        await new EfCustomerRepository(db).AddAsync(duplicate, Ct);
+        await new EfOrderRepository(db).AddAsync(order, Ct);
 
         await Should.ThrowAsync<DbUpdateException>(() => new EfUnitOfWork(db, events, new()).SaveChangesAsync());
 
         events.Dispatched.ShouldBeEmpty();
         await using var check = postgres.NewDbContext();
-        (await new EfOrderRepository(check).GetAsync(order.Id)).ShouldBeNull();   // one transaction: the order rolled back too
-        (await check.OutboxMessages.AsNoTracking().ToListAsync())                // …and so did its outbox row (Lab 28)
+        (await new EfOrderRepository(check).GetAsync(order.Id, Ct)).ShouldBeNull();   // one transaction: the order rolled back too
+        (await check.OutboxMessages.AsNoTracking().ToListAsync(cancellationToken: Ct))                // …and so did its outbox row (Lab 28)
             .ShouldNotContain(m => m.Content.Contains(order.Id.Value.ToString()));
     }
 }

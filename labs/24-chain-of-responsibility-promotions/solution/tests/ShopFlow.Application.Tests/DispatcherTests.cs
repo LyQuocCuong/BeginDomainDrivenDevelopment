@@ -15,6 +15,8 @@ namespace ShopFlow.Application.Tests;
 /// <summary>The use cases as the API sees them: commands and queries through IDispatcher, wired by AddApplication().</summary>
 public class DispatcherTests
 {
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
     private readonly ServiceProvider _services = new ServiceCollection()
         .AddApplication()
         .AddInfrastructure()
@@ -39,7 +41,7 @@ public class DispatcherTests
     {
         var id = await PlacedOrder();
 
-        var order = await Dispatcher.QueryAsync(new GetOrderByIdQuery(id));
+        var order = await Dispatcher.QueryAsync(new GetOrderByIdQuery(id), Ct);
 
         order.ShouldNotBeNull().Status.ShouldBe("AwaitingPayment");
     }
@@ -49,23 +51,23 @@ public class DispatcherTests
     {
         var id = await PlacedOrder();
 
-        (await Dispatcher.SendAsync(new CancelOrderCommand(id))).ShouldSucceed();
+        (await Dispatcher.SendAsync(new CancelOrderCommand(id), Ct)).ShouldSucceed();
 
-        (await Dispatcher.QueryAsync(new GetOrderByIdQuery(id)))!.Status.ShouldBe("Cancelled");
+        (await Dispatcher.QueryAsync(new GetOrderByIdQuery(id), Ct))!.Status.ShouldBe("Cancelled");
     }
 
     [Fact]
     public async Task A_paid_order_cannot_be_cancelled()
     {
         var id = await PlacedOrder();
-        (await Dispatcher.SendAsync(new ConfirmPaymentCommand(id, 4_500_000m))).ShouldSucceed();   // first-time buyer: WELCOME-VIP 10%
+        (await Dispatcher.SendAsync(new ConfirmPaymentCommand(id, 4_500_000m), Ct)).ShouldSucceed();   // first-time buyer: WELCOME-VIP 10%
 
-        (await Dispatcher.SendAsync(new CancelOrderCommand(id))).ShouldFailWith(OrderErrors.AlreadyPaid);
+        (await Dispatcher.SendAsync(new CancelOrderCommand(id), Ct)).ShouldFailWith(OrderErrors.AlreadyPaid);
     }
 
     [Fact]
     public async Task Cancelling_an_unknown_order_is_not_found() =>
-        (await Dispatcher.SendAsync(new CancelOrderCommand(Guid.CreateVersion7()))).ShouldFailWith(OrderErrors.NotFound);
+        (await Dispatcher.SendAsync(new CancelOrderCommand(Guid.CreateVersion7()), Ct)).ShouldFailWith(OrderErrors.NotFound);
 
     [Fact]
     public async Task Cancelling_dispatches_OrderCancelled_after_the_save()
@@ -75,11 +77,11 @@ public class DispatcherTests
         order.AddLine(new Sku("CASE-01"), new Quantity(1), Money.Vnd(150_000m)).ShouldSucceed();
         order.Place().ShouldSucceed();
         order.PullDomainEvents();
-        await orders.AddAsync(order);
+        await orders.AddAsync(order, Ct);
         var events = new RecordingDispatcher();
 
         (await new CancelOrderHandler(orders, new ShopFlow.Infrastructure.Persistence.InMemoryUnitOfWork(
-            orders, new(), new(), events)).HandleAsync(new CancelOrderCommand(order.Id.Value))).ShouldSucceed();
+            orders, new(), new(), events)).HandleAsync(new CancelOrderCommand(order.Id.Value), Ct)).ShouldSucceed();
 
         events.Dispatched.ShouldHaveSingleItem().ShouldBeOfType<OrderCancelled>();
     }

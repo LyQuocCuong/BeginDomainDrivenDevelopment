@@ -10,6 +10,8 @@ namespace ShopFlow.Loyalty.Tests;
 [Trait("Category", "Integration")]
 public sealed class LoyaltyPersistenceTests : IAsyncLifetime
 {
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:17-alpine").Build();
 
     public async ValueTask InitializeAsync()
@@ -29,10 +31,10 @@ public sealed class LoyaltyPersistenceTests : IAsyncLifetime
     {
         await using var db = NewContext();
 
-        var linh = await db.Accounts.SingleAsync(a => a.Id == DemoMembers.Gold);
+        var linh = await db.Accounts.SingleAsync(a => a.Id == DemoMembers.Gold, cancellationToken: Ct);
 
         (linh.Tier, linh.Balance, linh.Entries.Count).ShouldBe((LoyaltyTier.Gold, 5_000, 0));
-        (await db.Database.SqlQueryRaw<string>("""SELECT table_schema AS "Value" FROM information_schema.tables WHERE table_name = 'Accounts'""").ToListAsync())
+        (await db.Database.SqlQueryRaw<string>("""SELECT table_schema AS "Value" FROM information_schema.tables WHERE table_name = 'Accounts'""").ToListAsync(cancellationToken: Ct))
             .ShouldBe(["loyalty"]);
     }
 
@@ -47,11 +49,11 @@ public sealed class LoyaltyPersistenceTests : IAsyncLifetime
             account.Earn(order, Money.Vnd(12_000_000m), DateTimeOffset.UtcNow);
             account.Reverse(order, Guid.CreateVersion7(), Money.Vnd(2_000_000m), DateTimeOffset.UtcNow);
             db.Accounts.Add(account);
-            await db.SaveChangesAsync();
+            await db.SaveChangesAsync(Ct);
         }
 
         await using var read = NewContext();
-        var loaded = await read.Accounts.SingleAsync(a => a.Id == member);
+        var loaded = await read.Accounts.SingleAsync(a => a.Id == member, cancellationToken: Ct);
 
         (loaded.Tier, loaded.Balance).ShouldBe((LoyaltyTier.Silver, 1_000));
         loaded.Entries.Select(e => (e.Kind, e.Points)).ShouldBe([(EntryKind.Earned, 1_200), (EntryKind.Reversed, 200)]);
@@ -63,12 +65,12 @@ public sealed class LoyaltyPersistenceTests : IAsyncLifetime
     {
         await using var first = NewContext();
         await using var second = NewContext();
-        var a = await first.Accounts.SingleAsync(x => x.Id == DemoMembers.Regular);
-        var b = await second.Accounts.SingleAsync(x => x.Id == DemoMembers.Regular);
+        var a = await first.Accounts.SingleAsync(x => x.Id == DemoMembers.Regular, cancellationToken: Ct);
+        var b = await second.Accounts.SingleAsync(x => x.Id == DemoMembers.Regular, cancellationToken: Ct);
 
         a.Earn(Guid.CreateVersion7(), Money.Vnd(1_000_000m), DateTimeOffset.UtcNow);
         b.Earn(Guid.CreateVersion7(), Money.Vnd(2_000_000m), DateTimeOffset.UtcNow);
-        await first.SaveChangesAsync();
+        await first.SaveChangesAsync(Ct);
 
         await Should.ThrowAsync<DbUpdateConcurrencyException>(() => second.SaveChangesAsync());   // Wolverine retries it on fresh data
     }

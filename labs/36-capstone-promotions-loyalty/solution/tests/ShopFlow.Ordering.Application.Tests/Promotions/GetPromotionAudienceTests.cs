@@ -7,6 +7,8 @@ namespace ShopFlow.Ordering.Application.Tests.Promotions;
 
 public class GetPromotionAudienceTests
 {
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
     private readonly InMemoryCustomerRepository _customers = new();
 
     private GetPromotionAudienceHandler Handler() => new(InMemoryPromotionRepository.WithDemoPromotions(), new InMemoryCustomerReadModel(_customers));
@@ -27,12 +29,12 @@ public class GetPromotionAudienceTests
         await Add(MembershipTier.Silver, 1);     // neither
         await Add(MembershipTier.Regular, 2);    // neither
 
-        var audience = (await Handler().HandleAsync(new GetPromotionAudienceQuery("welcome-vip"))).ShouldSucceed();
+        var audience = (await Handler().HandleAsync(new GetPromotionAudienceQuery("welcome-vip"), Ct)).ShouldSucceed();
 
         audience.ShouldBe(new PromotionAudienceDto("WELCOME-VIP", "(VIP member OR first-time buyer)", 3));
     }
 
     [Fact]
     public async Task An_unknown_promotion_is_not_found() =>
-        (await Handler().HandleAsync(new GetPromotionAudienceQuery("BLACK-FRIDAY"))).ShouldFailWith("promotion.not_found");
+        (await Handler().HandleAsync(new GetPromotionAudienceQuery("BLACK-FRIDAY"), Ct)).ShouldFailWith("promotion.not_found");
 }

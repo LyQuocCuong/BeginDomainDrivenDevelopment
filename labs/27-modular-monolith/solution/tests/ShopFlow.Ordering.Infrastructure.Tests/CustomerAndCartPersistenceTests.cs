@@ -9,6 +9,8 @@ namespace ShopFlow.Ordering.Infrastructure.Tests;
 [Collection(PostgresCollection.Name)]
 public class CustomerAndCartPersistenceTests(PostgresFixture postgres)
 {
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
     [Fact]
     public async Task A_customer_survives_the_round_trip_with_tier_and_points()
     {
@@ -16,12 +18,12 @@ public class CustomerAndCartPersistenceTests(PostgresFixture postgres)
         customer.RecordPaidOrder(Money.Vnd(1_250_000m));
         await using (var db = postgres.NewDbContext())
         {
-            await new EfCustomerRepository(db).AddAsync(customer);
-            await db.SaveChangesAsync();
+            await new EfCustomerRepository(db).AddAsync(customer, Ct);
+            await db.SaveChangesAsync(Ct);
         }
 
         await using var read = postgres.NewDbContext();
-        var loaded = (await new EfCustomerRepository(read).GetAsync(customer.Id)).ShouldNotBeNull();
+        var loaded = (await new EfCustomerRepository(read).GetAsync(customer.Id, Ct)).ShouldNotBeNull();
         loaded.Name.ShouldBe("Le Binh");
         loaded.Email.ShouldBe(customer.Email);
         loaded.Tier.ShouldBe(MembershipTier.Silver);
@@ -33,7 +35,7 @@ public class CustomerAndCartPersistenceTests(PostgresFixture postgres)
     {
         await using var db = postgres.NewDbContext();
 
-        (await new EfCustomerRepository(db).GetAsync(DemoCustomers.Gold)).ShouldNotBeNull().Tier.ShouldBe(MembershipTier.Gold);
+        (await new EfCustomerRepository(db).GetAsync(DemoCustomers.Gold, Ct)).ShouldNotBeNull().Tier.ShouldBe(MembershipTier.Gold);
     }
 
     [Fact]
@@ -45,12 +47,12 @@ public class CustomerAndCartPersistenceTests(PostgresFixture postgres)
         cart.AddItem(new Sku("CASE-01"), new Quantity(2));
         await using (var db = postgres.NewDbContext())
         {
-            await new EfCartRepository(db).AddAsync(cart);
-            await db.SaveChangesAsync();
+            await new EfCartRepository(db).AddAsync(cart, Ct);
+            await db.SaveChangesAsync(Ct);
         }
 
         await using var read = postgres.NewDbContext();
-        var loaded = (await new EfCartRepository(read).GetForCustomerAsync(owner)).ShouldNotBeNull();
+        var loaded = (await new EfCartRepository(read).GetForCustomerAsync(owner, Ct)).ShouldNotBeNull();
         loaded.Id.ShouldBe(cart.Id);
         loaded.Items.ShouldBe(cart.Items, ignoreOrder: true);
     }

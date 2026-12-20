@@ -17,6 +17,8 @@ namespace ShopFlow.Loyalty.Tests;
 /// </summary>
 public sealed class LoyaltyHandlerTests : IAsyncDisposable
 {
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
     private static readonly DateTimeOffset Now = new(2026, 12, 20, 9, 0, 0, TimeSpan.Zero);
     private readonly ServiceProvider _services;
 
@@ -120,7 +122,7 @@ public sealed class LoyaltyHandlerTests : IAsyncDisposable
     public async Task An_unknown_member_is_a_not_found()
     {
         await using var scope = _services.CreateAsyncScope();
-        var found = await scope.ServiceProvider.GetRequiredService<IDispatcher>().QueryAsync(new GetLoyaltyAccountQuery(Guid.CreateVersion7()));
+        var found = await scope.ServiceProvider.GetRequiredService<IDispatcher>().QueryAsync(new GetLoyaltyAccountQuery(Guid.CreateVersion7()), Ct);
 
         found.Error.Type.ShouldBe(ErrorType.NotFound);
     }

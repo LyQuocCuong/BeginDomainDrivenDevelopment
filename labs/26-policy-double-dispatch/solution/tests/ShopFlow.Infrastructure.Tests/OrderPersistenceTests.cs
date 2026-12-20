@@ -15,6 +15,8 @@ namespace ShopFlow.Infrastructure.Tests;
 [Collection(PostgresCollection.Name)]
 public class OrderPersistenceTests(PostgresFixture postgres)
 {
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
     private static readonly DateOnly Today = new(2026, 12, 10);
     private static readonly DateTimeOffset Now = new(2026, 12, 10, 9, 0, 0, TimeSpan.FromHours(7));   // Lab 26: Place takes the shop's local time
 
@@ -118,10 +120,10 @@ public class OrderPersistenceTests(PostgresFixture postgres)
         await using (var db = postgres.NewDbContext())
         {
             var orders = new EfOrderRepository(db);
-            var tracked = (await orders.GetAsync(order.Id))!;
+            var tracked = (await orders.GetAsync(order.Id, Ct))!;
             Must(tracked.ChangeQuantity(new Sku("IP16-128"), new Quantity(3)));   // replaces an immutable line
             Must(tracked.RemoveLine(new Sku("CASE-01")));
-            await db.SaveChangesAsync();                                          // no Update(), no SQL: change tracking
+            await db.SaveChangesAsync(Ct);                                          // no Update(), no SQL: change tracking
         }
 
         var loaded = await Load(order.Id);
@@ -142,7 +144,7 @@ public class OrderPersistenceTests(PostgresFixture postgres)
         }
 
         await using var db = postgres.NewDbContext();
-        (await new EfOrderRepository(db).CountAwaitingPaymentAsync(customer)).ShouldBe(2);
+        (await new EfOrderRepository(db).CountAwaitingPaymentAsync(customer, Ct)).ShouldBe(2);
     }
 
     [Fact]

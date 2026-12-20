@@ -13,6 +13,8 @@ namespace ShopFlow.Application.Tests.Ordering;
 
 public class CheckoutCartHandlerTests
 {
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
     private readonly InMemoryCartRepository _carts = new();
     private readonly InMemoryCustomerRepository _customers = new();
     private readonly InMemoryCatalogPrices _catalog = new();
@@ -39,9 +41,9 @@ public class CheckoutCartHandlerTests
         var customer = await CustomerWithCart("APP-PRO2");
         _catalog.SetPrice(new Sku("APP-PRO2"), Money.Vnd(4_800_000m));   // price changed since it was added
 
-        var id = (await Handler().HandleAsync(new CheckoutCartCommand(customer))).ShouldSucceed();
+        var id = (await Handler().HandleAsync(new CheckoutCartCommand(customer), Ct)).ShouldSucceed();
 
-        var order = await new GetOrderByIdHandler(new InMemoryOrderReadModel(_orders)).HandleAsync(new GetOrderByIdQuery(id));
+        var order = await new GetOrderByIdHandler(new InMemoryOrderReadModel(_orders)).HandleAsync(new GetOrderByIdQuery(id), Ct);
         order!.Status.ShouldBe("AwaitingPayment");
         order.TotalAmount.ShouldBe(4_800_000m);
     }
@@ -51,9 +53,9 @@ public class CheckoutCartHandlerTests
     {
         var customer = await CustomerWithCart("APP-PRO2");   // Linh, Regular, nothing paid yet
 
-        var id = (await Handler().HandleAsync(new CheckoutCartCommand(customer))).ShouldSucceed();
+        var id = (await Handler().HandleAsync(new CheckoutCartCommand(customer), Ct)).ShouldSucceed();
 
-        var order = await new GetOrderByIdHandler(new InMemoryOrderReadModel(_orders)).HandleAsync(new GetOrderByIdQuery(id));
+        var order = await new GetOrderByIdHandler(new InMemoryOrderReadModel(_orders)).HandleAsync(new GetOrderByIdQuery(id), Ct);
         order!.Discount.ShouldBe(500_000m);   // WELCOME-VIP: 10% of 5.000.000
     }
 
@@ -61,11 +63,11 @@ public class CheckoutCartHandlerTests
     public async Task A_returning_regular_customer_does_not_get_it()
     {
         var customer = await CustomerWithCart("APP-PRO2");
-        (await _customers.GetAsync(new CustomerId(customer)))!.RecordPaidOrder(Money.Vnd(200_000m));
+        (await _customers.GetAsync(new CustomerId(customer), Ct))!.RecordPaidOrder(Money.Vnd(200_000m));
 
-        var id = (await Handler().HandleAsync(new CheckoutCartCommand(customer))).ShouldSucceed();
+        var id = (await Handler().HandleAsync(new CheckoutCartCommand(customer), Ct)).ShouldSucceed();
 
-        var order = await new GetOrderByIdHandler(new InMemoryOrderReadModel(_orders)).HandleAsync(new GetOrderByIdQuery(id));
+        var order = await new GetOrderByIdHandler(new InMemoryOrderReadModel(_orders)).HandleAsync(new GetOrderByIdQuery(id), Ct);
         order!.Discount.ShouldBe(0m);
     }
 
@@ -75,16 +77,16 @@ public class CheckoutCartHandlerTests
         var customer = await CustomerWithCart("IP16-128", "CASE-01");
         _catalog.Discontinue(new Sku("CASE-01"));
 
-        (await Handler().HandleAsync(new CheckoutCartCommand(customer))).ShouldFailWith("product.not_sold");
+        (await Handler().HandleAsync(new CheckoutCartCommand(customer), Ct)).ShouldFailWith("product.not_sold");
     }
 
     [Fact]
     public async Task A_customer_without_a_cart_cannot_check_out()
     {
         var customer = CustomerMother.An();
-        await _customers.AddAsync(customer);
+        await _customers.AddAsync(customer, Ct);
 
-        (await Handler().HandleAsync(new CheckoutCartCommand(customer.Id.Value))).ShouldFailWith(CartErrors.Empty);
+        (await Handler().HandleAsync(new CheckoutCartCommand(customer.Id.Value), Ct)).ShouldFailWith(CartErrors.Empty);
     }
 
     // Lab 22 — the carrier is chosen by code, the strategy found by the keyed-DI factory.
@@ -98,9 +100,9 @@ public class CheckoutCartHandlerTests
         var customer = await CustomerWithCart("APP-PRO2");
         _catalog.SetPrice(new Sku("APP-PRO2"), Money.Vnd(4_800_000m));
 
-        var id = (await Handler().HandleAsync(new CheckoutCartCommand(customer, Carrier: carrier, Zone: zone))).ShouldSucceed();
+        var id = (await Handler().HandleAsync(new CheckoutCartCommand(customer, Carrier: carrier, Zone: zone), Ct)).ShouldSucceed();
 
-        (await _orders.GetAsync(new OrderId(id)))!.Price!.ShippingFee.ShouldBe(Money.Vnd(expectedFee));
+        (await _orders.GetAsync(new OrderId(id), Ct))!.Price!.ShippingFee.ShouldBe(Money.Vnd(expectedFee));
     }
 
     [Fact]
@@ -108,8 +110,8 @@ public class CheckoutCartHandlerTests
     {
         var customer = await CustomerWithCart("APP-PRO2");
 
-        (await Handler().HandleAsync(new CheckoutCartCommand(customer, Carrier: "pigeon"))).ShouldFailWith("shipping.unknown_carrier");
-        (await _orders.CountAwaitingPaymentAsync(new CustomerId(customer))).ShouldBe(0);
+        (await Handler().HandleAsync(new CheckoutCartCommand(customer, Carrier: "pigeon"), Ct)).ShouldFailWith("shipping.unknown_carrier");
+        (await _orders.CountAwaitingPaymentAsync(new CustomerId(customer), Ct)).ShouldBe(0);
     }
 
     [Fact]
@@ -117,7 +119,7 @@ public class CheckoutCartHandlerTests
     {
         var customer = await CustomerWithCart("APP-PRO2");
 
-        (await Handler().HandleAsync(new CheckoutCartCommand(customer, Carrier: "citynow", Zone: "Remote")))
+        (await Handler().HandleAsync(new CheckoutCartCommand(customer, Carrier: "citynow", Zone: "Remote"), Ct))
             .ShouldFailWith("shipping.zone_not_served");
     }
 

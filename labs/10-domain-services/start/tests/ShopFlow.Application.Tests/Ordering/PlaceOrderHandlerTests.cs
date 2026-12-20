@@ -10,6 +10,8 @@ namespace ShopFlow.Application.Tests.Ordering;
 
 public class PlaceOrderHandlerTests
 {
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
     private readonly InMemoryOrderRepository _orders = new();
     private readonly InMemoryCustomerRepository _customers = new();
     private readonly InMemoryCouponRepository _coupons = InMemoryCouponRepository.WithDemoCoupons();
@@ -28,9 +30,9 @@ public class PlaceOrderHandlerTests
     [Fact]
     public async Task Placing_an_order_stores_it_awaiting_payment_with_its_price()
     {
-        var id = await Handler().HandleAsync(new PlaceOrderCommand(await Registered(), [new PlaceOrderLine("APP-PRO2", 1, 5_000_000m)]));
+        var id = await Handler().HandleAsync(new PlaceOrderCommand(await Registered(), [new PlaceOrderLine("APP-PRO2", 1, 5_000_000m)]), Ct);
 
-        var order = await new GetOrderHandler(_orders).HandleAsync(id);
+        var order = await new GetOrderHandler(_orders).HandleAsync(id, Ct);
         order.ShouldNotBeNull();
         order.Status.ShouldBe("AwaitingPayment");
         order.TotalAmount.ShouldBe(5_000_000m);
@@ -43,9 +45,9 @@ public class PlaceOrderHandlerTests
     public async Task A_gold_member_with_a_better_coupon_gets_the_coupon_discount()
     {
         var id = await Handler().HandleAsync(new PlaceOrderCommand(await Registered(CustomerTier.Gold),
-            [new PlaceOrderLine("APP-PRO2", 1, 5_000_000m)], "welcome10"));
+            [new PlaceOrderLine("APP-PRO2", 1, 5_000_000m)], "welcome10"), Ct);
 
-        var order = await new GetOrderHandler(_orders).HandleAsync(id);
+        var order = await new GetOrderHandler(_orders).HandleAsync(id, Ct);
         order!.Discount.ShouldBe(500_000m);
         order.AmountDue.ShouldBe(4_500_000m);
     }
@@ -70,7 +72,7 @@ public class PlaceOrderHandlerTests
     {
         var customer = await Registered();
         for (var i = 0; i < UnpaidOrdersPolicy.MaxUnpaidOrders; i++)
-            await Handler().HandleAsync(new PlaceOrderCommand(customer, [new PlaceOrderLine("CASE-01", 1, 150_000m)]));
+            await Handler().HandleAsync(new PlaceOrderCommand(customer, [new PlaceOrderLine("CASE-01", 1, 150_000m)]), Ct);
 
         await Should.ThrowAsync<DomainException>(() =>
             Handler().HandleAsync(new PlaceOrderCommand(customer, [new PlaceOrderLine("CASE-01", 1, 150_000m)])));
@@ -83,5 +85,5 @@ public class PlaceOrderHandlerTests
 
     [Fact]
     public async Task Confirming_payment_of_an_unknown_order_reports_not_found() =>
-        (await new ConfirmPaymentHandler(_orders).HandleAsync(new ConfirmPaymentCommand(Guid.NewGuid(), 1m))).ShouldBeFalse();
+        (await new ConfirmPaymentHandler(_orders).HandleAsync(new ConfirmPaymentCommand(Guid.NewGuid(), 1m), Ct)).ShouldBeFalse();
 }

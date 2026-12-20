@@ -13,6 +13,8 @@ namespace ShopFlow.Ordering.Application.Tests.Orders;
 
 public class ListOrdersTests
 {
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
     private readonly ServiceProvider _services = new ServiceCollection().AddOrderingApplication().AddOrderingInfrastructure().AddCatalogModule().AddInventoryModule().BuildServiceProvider();
 
     private IDispatcher Dispatcher => _services.GetRequiredService<IDispatcher>();
@@ -26,10 +28,10 @@ public class ListOrdersTests
             var order = Order.StartCheckout(customer, new Email("an@example.com"));
             order.AddLine(new Sku("CASE-01"), new Quantity(1), Money.Vnd(150_000m)).ShouldSucceed();
             order.Place().ShouldSucceed();
-            await _services.GetRequiredService<IOrderRepository>().AddAsync(order);
+            await _services.GetRequiredService<IOrderRepository>().AddAsync(order, Ct);
         }
 
-        var page = (await Dispatcher.QueryAsync(new ListOrdersQuery(customer.Value, "awaitingpayment", 1, 2))).ShouldSucceed();
+        var page = (await Dispatcher.QueryAsync(new ListOrdersQuery(customer.Value, "awaitingpayment", 1, 2), Ct)).ShouldSucceed();
 
         page.TotalCount.ShouldBe(3);
         page.Items.Count.ShouldBe(2);
@@ -41,6 +43,6 @@ public class ListOrdersTests
     [InlineData(1, 100_000, null)]
     [InlineData(1, 20, "Shipped-ish")]
     public async Task A_bad_page_or_status_is_refused_before_the_database(int page, int pageSize, string? status) =>
-        (await Dispatcher.QueryAsync(new ListOrdersQuery(null, status, page, pageSize)))
+        (await Dispatcher.QueryAsync(new ListOrdersQuery(null, status, page, pageSize), Ct))
             .ShouldFailWith("validation.failed");
 }

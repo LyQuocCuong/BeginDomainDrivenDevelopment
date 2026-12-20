@@ -21,6 +21,8 @@ namespace ShopFlow.Ordering.Infrastructure.Tests;
 [Collection(PostgresCollection.Name)]
 public class ConcurrencyTests(PostgresFixture postgres)
 {
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
     private async Task<OrderId> PaidOrderOf(decimal amount)
     {
         await using var db = postgres.NewDbContext();
@@ -44,17 +46,17 @@ public class ConcurrencyTests(PostgresFixture postgres)
         var id = await PaidOrderOf(4_500_000m);
         await using var agentA = postgres.NewDbContext();
         await using var agentB = postgres.NewDbContext();
-        var seenByA = (await new EfOrderRepository(agentA).GetAsync(id))!;   // both read the SAME version
-        var seenByB = (await new EfOrderRepository(agentB).GetAsync(id))!;
+        var seenByA = (await new EfOrderRepository(agentA).GetAsync(id, Ct))!;   // both read the SAME version
+        var seenByB = (await new EfOrderRepository(agentB).GetAsync(id, Ct))!;
 
         seenByA.Refund(Money.Vnd(3_000_000m), "A").IsSuccess.ShouldBeTrue();
         seenByB.Refund(Money.Vnd(3_000_000m), "B").IsSuccess.ShouldBeTrue();   // the invariant cannot see A's refund
-        await new EfUnitOfWork(agentA, NoEvents.Instance).SaveChangesAsync();
+        await new EfUnitOfWork(agentA, NoEvents.Instance).SaveChangesAsync(Ct);
 
         await Should.ThrowAsync<ConcurrencyConflictException>(() => new EfUnitOfWork(agentB, NoEvents.Instance).SaveChangesAsync());
 
         await using var check = postgres.NewDbContext();
-        (await new EfOrderRepository(check).GetAsync(id))!.RefundedAmount.ShouldBe(Money.Vnd(3_000_000m));
+        (await new EfOrderRepository(check).GetAsync(id, Ct))!.RefundedAmount.ShouldBe(Money.Vnd(3_000_000m));
     }
 
     [Fact]
@@ -66,13 +68,13 @@ public class ConcurrencyTests(PostgresFixture postgres)
         await using var agentB = services.CreateAsyncScope();
 
         // Agent A opened the order (it is now tracked by A's DbContext — A's request is "in progress")…
-        await agentA.ServiceProvider.GetRequiredService<IOrderRepository>().GetAsync(id);
+        await agentA.ServiceProvider.GetRequiredService<IOrderRepository>().GetAsync(id, Ct);
         // …agent B refunds and commits first…
         var b = await agentB.ServiceProvider.GetRequiredService<IDispatcher>()
-            .SendAsync(new RefundOrderCommand(id.Value, 3_000_000m, "B: damaged"));
+            .SendAsync(new RefundOrderCommand(id.Value, 3_000_000m, "B: damaged"), Ct);
         // …then A's refund runs on the version A loaded.
         var a = await agentA.ServiceProvider.GetRequiredService<IDispatcher>()
-            .SendAsync(new RefundOrderCommand(id.Value, 3_000_000m, "A: damaged"));
+            .SendAsync(new RefundOrderCommand(id.Value, 3_000_000m, "A: damaged"), Ct);
 
         b.IsSuccess.ShouldBeTrue();
         a.IsFailure.ShouldBeTrue();
@@ -88,11 +90,11 @@ public class ConcurrencyTests(PostgresFixture postgres)
         await using var services = Services();
         await using (var first = services.CreateAsyncScope())
             (await first.ServiceProvider.GetRequiredService<IDispatcher>()
-                .SendAsync(new RefundOrderCommand(id.Value, 3_000_000m, "B"))).IsSuccess.ShouldBeTrue();
+                .SendAsync(new RefundOrderCommand(id.Value, 3_000_000m, "B"), Ct)).IsSuccess.ShouldBeTrue();
 
         await using var retry = services.CreateAsyncScope();   // NEW scope = new DbContext = the latest version
         var again = await retry.ServiceProvider.GetRequiredService<IDispatcher>()
-            .SendAsync(new RefundOrderCommand(id.Value, 3_000_000m, "A, retried"));
+            .SendAsync(new RefundOrderCommand(id.Value, 3_000_000m, "A, retried"), Ct);
 
         again.Error.Code.ShouldBe("order.refund_exceeds_paid");   // the right answer — not a second refund
     }
@@ -102,12 +104,12 @@ public class ConcurrencyTests(PostgresFixture postgres)
     {
         var id = await PaidOrderOf(4_500_000m);
         await using var db = postgres.NewDbContext();
-        var order = (await new EfOrderRepository(db).GetAsync(id))!;
+        var order = (await new EfOrderRepository(db).GetAsync(id, Ct))!;
 
         order.Refund(Money.Vnd(1_000_000m), "1");
-        await new EfUnitOfWork(db, NoEvents.Instance).SaveChangesAsync();
+        await new EfUnitOfWork(db, NoEvents.Instance).SaveChangesAsync(Ct);
         order.Refund(Money.Vnd(1_000_000m), "2");
-        await new EfUnitOfWork(db, NoEvents.Instance).SaveChangesAsync();   // EF refreshed the version after the 1st save
+        await new EfUnitOfWork(db, NoEvents.Instance).SaveChangesAsync(Ct);   // EF refreshed the version after the 1st save
 
         order.RefundedAmount.ShouldBe(Money.Vnd(2_000_000m));
     }

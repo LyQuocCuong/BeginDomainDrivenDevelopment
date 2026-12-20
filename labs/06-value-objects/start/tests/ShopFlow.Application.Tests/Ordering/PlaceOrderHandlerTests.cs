@@ -6,15 +6,17 @@ namespace ShopFlow.Application.Tests.Ordering;
 
 public class PlaceOrderHandlerTests
 {
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
     private readonly InMemoryOrderRepository _orders = new();
 
     [Fact]
     public async Task Placing_an_order_stores_it_awaiting_payment()
     {
         var id = await new PlaceOrderHandler(_orders).HandleAsync(
-            new PlaceOrderCommand("an@example.com", [new PlaceOrderLine("APP-PRO2", 1, 5_000_000m)]));
+            new PlaceOrderCommand("an@example.com", [new PlaceOrderLine("APP-PRO2", 1, 5_000_000m)]), Ct);
 
-        var order = await new GetOrderHandler(_orders).HandleAsync(id);
+        var order = await new GetOrderHandler(_orders).HandleAsync(id, Ct);
         order.ShouldNotBeNull();
         order.Status.ShouldBe("AwaitingPayment");
         order.TotalAmount.ShouldBe(5_000_000m);
@@ -33,7 +35,7 @@ public class PlaceOrderHandlerTests
     [Fact]
     public async Task Confirming_payment_of_an_unknown_order_reports_not_found()
     {
-        var found = await new ConfirmPaymentHandler(_orders).HandleAsync(new ConfirmPaymentCommand(Guid.NewGuid(), 1m));
+        var found = await new ConfirmPaymentHandler(_orders).HandleAsync(new ConfirmPaymentCommand(Guid.NewGuid(), 1m), Ct);
 
         found.ShouldBeFalse();
     }

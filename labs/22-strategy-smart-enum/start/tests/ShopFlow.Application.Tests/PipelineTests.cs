@@ -15,6 +15,8 @@ namespace ShopFlow.Application.Tests;
 
 public class PipelineTests
 {
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
     private readonly LogSink _log = new();
     private readonly ServiceProvider _services;
 
@@ -41,7 +43,7 @@ public class PipelineTests
     [Fact]
     public async Task Malformed_input_is_refused_before_the_domain_with_validation_failed()
     {
-        var result = await Dispatcher.SendAsync(new PlaceOrderCommand(await Registered(), [new PlaceOrderLine("APP-PRO2", 0, 5_000_000m)]));
+        var result = await Dispatcher.SendAsync(new PlaceOrderCommand(await Registered(), [new PlaceOrderLine("APP-PRO2", 0, 5_000_000m)]), Ct);
 
         result.ShouldFailWith(ValidationBehavior<PlaceOrderCommand, Result<Guid>>.ErrorCode);
         result.Error.Type.ShouldBe(ErrorType.Validation);
@@ -51,7 +53,7 @@ public class PipelineTests
     [Fact]
     public async Task Every_field_error_is_reported_at_once()
     {
-        var result = await Dispatcher.SendAsync(new PlaceOrderCommand(Guid.Empty, [new PlaceOrderLine("a", 0, -1m)]));
+        var result = await Dispatcher.SendAsync(new PlaceOrderCommand(Guid.Empty, [new PlaceOrderLine("a", 0, -1m)]), Ct);
 
         result.Error.Details!.Keys.ShouldBe(["CustomerId", "Lines[0].Sku", "Lines[0].Quantity", "Lines[0].UnitPrice"], ignoreOrder: true);
     }
@@ -60,19 +62,19 @@ public class PipelineTests
     public async Task Validation_checks_the_shape_of_the_request_not_business_rules_that_need_state()
     {
         // Well-formed, but the customer does not exist: that is the domain's / handler's call, not the validator's.
-        var result = await Dispatcher.SendAsync(new PlaceOrderCommand(Guid.CreateVersion7(), [new PlaceOrderLine("APP-PRO2", 1, 1m)]));
+        var result = await Dispatcher.SendAsync(new PlaceOrderCommand(Guid.CreateVersion7(), [new PlaceOrderLine("APP-PRO2", 1, 1m)]), Ct);
 
         result.ShouldFailWith(CustomerErrors.NotFound);
     }
 
     [Fact]
     public async Task A_valid_request_goes_through_to_the_handler() =>
-        (await Dispatcher.SendAsync(new PlaceOrderCommand(await Registered(), [new PlaceOrderLine("APP-PRO2", 1, 5_000_000m)])))
+        (await Dispatcher.SendAsync(new PlaceOrderCommand(await Registered(), [new PlaceOrderLine("APP-PRO2", 1, 5_000_000m)]), Ct))
         .ShouldSucceed();
 
     [Fact]
     public async Task A_command_returning_a_plain_Result_also_gets_a_validation_failure() =>
-        (await Dispatcher.SendAsync(new ConfirmPaymentCommand(Guid.CreateVersion7(), 0m)))
+        (await Dispatcher.SendAsync(new ConfirmPaymentCommand(Guid.CreateVersion7(), 0m), Ct))
         .ShouldFailWith(ValidationBehavior<ConfirmPaymentCommand, Result>.ErrorCode);
 
     [Fact]
@@ -84,7 +86,7 @@ public class PipelineTests
     [Fact]
     public async Task Logging_wraps_validation_so_refused_requests_are_logged_too()
     {
-        await Dispatcher.SendAsync(new PlaceOrderCommand(Guid.Empty, []));
+        await Dispatcher.SendAsync(new PlaceOrderCommand(Guid.Empty, []), Ct);
 
         _log.Entries.ShouldContain(e => e.Level == LogLevel.Information
                                         && e.Message.StartsWith("PlaceOrderCommand refused with validation.failed"));
@@ -93,7 +95,7 @@ public class PipelineTests
     [Fact]
     public async Task A_successful_use_case_is_logged_once_with_its_duration()
     {
-        await Dispatcher.SendAsync(new PlaceOrderCommand(await Registered(), [new PlaceOrderLine("APP-PRO2", 1, 5_000_000m)]));
+        await Dispatcher.SendAsync(new PlaceOrderCommand(await Registered(), [new PlaceOrderLine("APP-PRO2", 1, 5_000_000m)]), Ct);
 
         _log.Entries.Count(e => e.Message.StartsWith("PlaceOrderCommand succeeded in")).ShouldBe(1);
     }
@@ -119,7 +121,7 @@ public class PipelineTests
             .AddScoped<IPipelineBehavior<Ping, Result>>(_ => new Recording("inner", calls))
             .BuildServiceProvider();
 
-        await new Dispatcher(services).SendAsync(new Ping());
+        await new Dispatcher(services).SendAsync(new Ping(), Ct);
 
         calls.ShouldBe(["outer:before", "inner:before", "handler", "inner:after", "outer:after"]);
     }
