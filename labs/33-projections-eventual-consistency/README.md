@@ -465,6 +465,7 @@ trả về sau lệnh: lần đọc sau mang token, server chờ hoặc trả "p
 
 | Lỗi | Nguyên nhân | Cách sửa |
 |---|---|---|
+| `Inventory_handles_a_command_delivered_twice_only_once` thỉnh thoảng đỏ khi chạy cả suite | `TrackActivity()` mặc định chờ 5s, chuỗi cascade chạy lâu hơn khi máy bận (nhiều container) | `TrackActivity(TimeSpan.FromSeconds(30))` (sửa 2026-12-20, giống Lab 35) |
 | Dashboard không bao giờ đổi, `mt_doc_stockactivityview` trống | Projection `Async` nhưng không gọi `AddAsyncDaemon` (mặc định `Disabled`) | `AddMarten(...).AddAsyncDaemon(DaemonMode.Solo)` |
 | Test không có host: async view không bao giờ có | `ServiceProvider` không chạy `IHostedService` | Test dựng daemon: `BuildProjectionDaemonAsync()` + `StartAllAsync()` + `WaitForNonStaleProjectionDataAsync` |
 | `Unable to resolve ILogger<ProjectionCoordinator>` | Rebuild qua coordinator trong container không có logging | `services.AddLogging()` (host thật đã có) |

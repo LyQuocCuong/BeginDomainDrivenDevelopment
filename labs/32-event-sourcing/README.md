@@ -465,6 +465,7 @@ Hỏi state tại một thời điểm hoặc version trong quá khứ: replay �
 
 | Lỗi | Nguyên nhân | Cách sửa |
 |---|---|---|
+| `Inventory_handles_a_command_delivered_twice_only_once` thỉnh thoảng đỏ khi chạy cả suite | `TrackActivity()` mặc định chờ 5s, chuỗi cascade chạy lâu hơn khi máy bận (nhiều container) | `TrackActivity(TimeSpan.FromSeconds(30))` (sửa 2026-12-20, giống Lab 35) |
 | `NotSupportedException: As of Marten 9.0, only asynchronous data access is supported` | Gọi `Query<T>().Count()` / `Load` đồng bộ | Dùng bản async (`CountAsync`, `LoadAsync`) |
 | `CountAsync` mơ hồ (ambiguous) | File có cả `using Microsoft.EntityFrameworkCore` và Marten | Gọi `Marten.QueryableExtensions.CountAsync(...)` |
 | `Marten.Exceptions.ExistingStreamIdCollisionException` không bị bắt | Marten 9 ném kiểu của nó, không phải kiểu `JasperFx.Events` cùng tên | Bắt cả hai (`IsStreamCollision`) |

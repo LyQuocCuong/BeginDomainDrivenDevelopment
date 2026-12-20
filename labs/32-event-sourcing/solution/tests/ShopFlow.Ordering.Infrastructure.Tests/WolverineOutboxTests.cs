@@ -30,6 +30,10 @@ public class WolverineOutboxTests(PostgresFixture postgres)
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
+    // Wolverine waits 5 s by default for a tracked session; a cascade (ReserveStock → ReservationMade → the saga →
+    // ReleaseStock) on a busy machine (the whole suite, containers included) can take longer: 30 s.
+    private static readonly TimeSpan Tracking = TimeSpan.FromSeconds(30);
+
     private async Task<IHost> StartAsync()
     {
         var builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings { EnvironmentName = "Testing" });
@@ -179,8 +183,8 @@ public class WolverineOutboxTests(PostgresFixture postgres)
             Guid.CreateVersion7(), Guid.NewGuid(), [new StockLine("APP-PRO2", 4)], DateTimeOffset.UtcNow.AddHours(25));
         var before = await Reserved(host, "APP-PRO2");
 
-        await host.TrackActivity().PublishMessageAndWaitAsync(reserve);
-        await host.TrackActivity().PublishMessageAndWaitAsync(reserve);   // a redelivery: new envelope, same CommandId
+        await host.TrackActivity(Tracking).PublishMessageAndWaitAsync(reserve);
+        await host.TrackActivity(Tracking).PublishMessageAndWaitAsync(reserve);   // a redelivery: new envelope, same CommandId
 
         (await InventoryInbox(r => r.EventId == reserve.CommandId)).ShouldBe(1);
         // No fulfilment runs for this made-up order: the saga's NotFound(ReservationMade) gave the hold straight back.

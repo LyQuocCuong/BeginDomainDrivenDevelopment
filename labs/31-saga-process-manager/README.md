@@ -433,6 +433,7 @@ Lost update, dirty read, fuzzy read: người khác thấy/sửa dữ liệu ở
 
 | Lỗi | Nguyên nhân | Cách sửa |
 |---|---|---|
+| `Inventory_handles_a_command_delivered_twice_only_once` thỉnh thoảng đỏ khi chạy cả suite | `TrackActivity()` mặc định chờ 5s, chuỗi cascade chạy lâu hơn khi máy bận (nhiều container) | `TrackActivity(TimeSpan.FromSeconds(30))` (sửa 2026-12-20, giống Lab 35) |
 | `UnknownSagaException` khi reply đến | Saga đã `MarkCompleted` (hoặc chưa tạo), không có `NotFound` | Thêm `static NotFound(Msg)`: bù trừ hoặc bỏ qua |
 | `IndeterminateSagaStateIdException` | Message không có `Id`/`{Saga}Id`/`SagaId` | `[SagaIdentityFrom(nameof(Msg.OrderId))]` trên tham số |
 | Saga không bao giờ chạy | Tắt conventional discovery (Lab 29) mà quên include | `opts.Discovery.IncludeType<OrderFulfilment>()` |

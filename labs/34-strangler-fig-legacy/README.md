@@ -417,6 +417,7 @@ sự thật (💥 2).
 
 | Lỗi | Nguyên nhân | Cách sửa |
 |---|---|---|
+| `Inventory_handles_a_command_delivered_twice_only_once` thỉnh thoảng đỏ khi chạy cả suite | `TrackActivity()` mặc định chờ 5s, chuỗi cascade chạy lâu hơn khi máy bận (nhiều container) | `TrackActivity(TimeSpan.FromSeconds(30))` (sửa 2026-12-20, giống Lab 35) |
 | `CS0433: The type 'Program' exists in both …` | Test project tham chiếu cả hai web app (.NET 10: `Program` sinh ra là public) | `Aliases="legacy"` cho project cũ + `extern alias legacy;` |
 | `AmbiguousMatchException` cho `/api/products` | Vừa forward (`Map`, mọi method) vừa chặn (`MapGet`) cùng template | Template đã chặn thì không forward; catch-all `{**rest}` tự thua route cụ thể |
 | Facade trả 502 | App cũ không chạy / sai `LegacyBaseAddress` | Chạy app cũ cổng 5080; kiểm tra cấu hình `Strangler` |
