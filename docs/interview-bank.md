@@ -60,6 +60,9 @@
 | 12 | Phát domain event trước hay sau commit? |
 | 12 | Domain event khác integration event thế nào? |
 | 12 | Handler của domain event đặt ở layer nào? |
+| 12 | Một domain event có nhiều handler: một handler lỗi thì sao? |
+| 12 | Handler B phải chạy sau handler A thì làm thế nào? |
+| 12 | Event tên `OrderPlacing` hay `SendEmailRequested` có ổn không? |
 | 13 | Exception hay Result cho lỗi nghiệp vụ? |
 | 13 | Nhược điểm của Result pattern? |
 | 13 | Mã lỗi để làm gì khi đã có message? |

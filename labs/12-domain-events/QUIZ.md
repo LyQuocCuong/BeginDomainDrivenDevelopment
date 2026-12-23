@@ -117,15 +117,17 @@ D) The HTTP request
 **C.** Test `A_domain_event_carries_ids_and_values_never_an_aggregate`. 📖 🔍; 🧯.
 </details>
 
-**A11.** How many handlers does one `OrderPlaced` trigger in ShopFlow?
-A) One
-B) Two — sending the confirmation e-mail and emptying the cart
-C) Three
-D) None
+**A11.** `OrderPlaced` has two handlers: the e-mail handler, registered first, and `ClearCartWhenOrderPlaced`. The SMTP server
+is down. What happens with this lab's dispatcher?
+A) The order is rolled back and the cart stays full
+B) The order stays saved, the cart is **not** emptied and the request fails; a customer who tries again orders twice
+C) The cart is emptied and the request succeeds
+D) The e-mail is retried until the server is back
 
 <details><summary>Answer</summary>
 
-**B.** 📖 🔭.
+**B.** Handlers run one after the other, after the save, and the first error stops the rest. Test
+`So_a_customer_who_tries_again_orders_twice`. 📖 🔍 *One event, several handlers*; 💥 scenario 2.
 </details>
 
 **A12.** Why is emptying the cart a separate handler rather than done in `Cart.Checkout`?
@@ -139,15 +141,16 @@ D) Marketing asked for it
 **C.** 📖 the `ClearCartWhenOrderPlaced` code; Lab 11.
 </details>
 
-**A13.** Does `Customer.Reconstitute` raise `CustomerRegistered`?
-A) No — the customer registered long ago; only `Register` raises it
-B) Yes
-C) Only for the Gold tier
-D) Only in tests
+**A13.** Handler B only makes sense once handler A has finished. What is the best design?
+A) Let A's work produce its own event and let B react to that one (or use a saga for a longer process)
+B) Register A before B in the DI container and add a comment
+C) Make B wait a few seconds
+D) Rename the event to `OrderPlacing`
 
 <details><summary>Answer</summary>
 
-**A.** 📖 🛠️ *Step 2*.
+**A.** The registration order is a hidden dependency: test
+`Which_handlers_ran_before_the_failure_depends_on_the_registration_order`. 📖 🔍 *One event, several handlers*; 🎤 question 7.
 </details>
 
 **A14.** Which word in a business requirement usually signals a domain event?

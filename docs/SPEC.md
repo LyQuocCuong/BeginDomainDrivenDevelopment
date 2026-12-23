@@ -286,6 +286,8 @@ Code: solution `ShopFlow` (Clean Architecture) — Module 1 chỉ làm **Domain*
 - Code: `IDomainEvent`, `AggregateRoot.Raise()`, `OrderPlaced`, `OrderCancelled`, dispatcher in-memory (test).
 - B&F: gửi mail ngay trong `Order.Place()` → domain phụ thuộc hạ tầng + gửi mail dù lưu thất bại.
 - **Đã làm thêm (2026-12-10):** Thêm `OrderPaid`, `OrderShipped`, `CustomerRegistered`; `AggregateRoot.PullDomainEvents()`. Phát **sau** khi lưu thành công (cách Khorikov) qua `DomainEventDispatcher` (reflection, Lab 14 viết lại). Handler: mail xác nhận (port `IEmailSender`), xoá giỏ khi `OrderPlaced`, cộng điểm khi `OrderPaid` (`Customer.LoyaltyPoints`).
+- **Bổ sung (2026-12-23):** mục "Đặt tên" (command vs event, command trá hình, `OrderPlacing`) và "Một event, nhiều handler"; bảng ⚖️ bốn cách
+  xử lý khi một handler lỗi; `FailingHandlerTests` (3 test) chốt hành vi "dừng ở lỗi đầu"; 💥 kịch bản 2 (SMTP chết → hai đơn).
 
 **Lab 13 — `13-errors-result-pattern`: "API trả 500 cho lỗi nghiệp vụ"**
 - L: phân loại lỗi (vi phạm invariant / lỗi nghiệp vụ dự kiến / lỗi hạ tầng), Exception vs `Result<T>`, guard clauses,
