@@ -163,6 +163,11 @@
 | Sticky handler | Wolverine: gắn một handler vào một endpoint, để nhiều handler của cùng message type chạy riêng (queue, transaction, retry riêng) | 36 |
 | Topic exchange · Routing key | RabbitMQ: message mang key (`order.paid`), queue bind theo key → mỗi subscriber chỉ nhận event nó xử lý (Lab 36 thay fanout) | 36 |
 | Message identity (inbox) | Inbox nhận diện bản trùng theo id hay id + queue; một process nhận cùng message ở hai queue cần `IdAndDestination` (Lab 36) | 36 |
+| Bulk operation · Chunk | Thay đổi hoặc tạo nhiều aggregate một lượt · nhóm kỹ thuật (100 cái) load và save chung để bớt round trip, không mang nghĩa nghiệp vụ (Lab 37: `SendInChunksAsync`) | 37 |
+| Set-based update | Một câu `UPDATE … WHERE` cho mọi row, không load aggregate: rất nhanh, không domain event, không tự kiểm concurrency (Lab 37: `ExecuteUpdate` + `ArchivableOrder`) | 37 |
+| Staging table | Bảng chứa dữ liệu nhận được nguyên trạng, chưa phán xét; domain tạo aggregate từ đó sau (Lab 37: `MarketplaceImportRows`) | 37 |
+| `COPY` | Giao thức nạp hàng loạt của PostgreSQL: một lệnh, một luồng dữ liệu; với Npgsql phải gọi `Complete` (Lab 37) | 37 |
+| Round trip | Một lần đi về tới database; thứ thường làm job bulk chậm, không phải domain model (Lab 37: 2.000 → 20) | 37 |
 | Semantic lock | Countermeasure cho thiếu isolation: đánh dấu bản ghi đang bị một saga dở dang thay đổi (reservation là một dạng) | 31 |
 | HMAC · Constant-time compare | Chữ ký bằng hàm băm + secret chung · so sánh không lộ thời gian (`CryptographicOperations.FixedTimeEquals`) | 30 |
 | Typed HttpClient | Lớp nhận `HttpClient` qua constructor, đăng ký `AddHttpClient<T>` (transient; đừng giữ trong singleton) | 30 |
@@ -201,3 +206,5 @@
 | Earn · Reverse (Claw back) | Loyalty | Cộng 1 điểm / 10.000đ **đã trả** × hệ số hạng, một lần mỗi đơn · hoàn tiền thì trừ đúng số điểm số tiền đó đã sinh ra, theo hệ số **lúc cộng** (Lab 36) | "trừ điểm" (không rõ trừ bao nhiêu) |
 | Loyalty Tier · Membership Tier | Loyalty · Ordering | Cùng tên Regular/Silver/Gold/Platinum: Loyalty quyết định (ngưỡng 1.000/5.000/20.000, hệ số ×1/×1/×2/×3); Ordering giữ **bản sao** để tính giá (Lab 36) | "rank" |
 | Promotion lifecycle · Segment · Window | Promotions | Draft → Active ⇄ Paused → Ended · nhóm khách có tên (Everyone, VipMembers, FirstTimeBuyers…) · khung giờ chạy StartsAt–EndsAt (Lab 36) | "campaign đang bật" (mơ hồ: Active ≠ đang chạy) |
+| Marketplace Reference · Imported Order | Ordering | Tên sàn + mã đơn của sàn, duy nhất · đơn sàn đã bán hộ: giá theo sàn, không email, không giỏ hàng, vẫn giữ hàng (Lab 37) | "đơn ngoài" |
+| Archived Order | Ordering | Đơn đã đóng (giao, huỷ, hoàn tiền) quá 2 năm, không còn hiện trong danh sách back office; không bị xoá (Lab 37) | "đơn đã xoá" |

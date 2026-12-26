@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Lab 36: the Loyalty context's own tests — the aggregate, the handlers (in memory) and (Integration) its schema. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Shouldly" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Testcontainers.PostgreSQL" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Modules\Loyalty\ShopFlow.Loyalty.Infrastructure\ShopFlow.Loyalty.Infrastructure.csproj" />
+    <!-- Only Ordering's PUBLIC contract: the integration events Loyalty subscribes to. -->
+    <ProjectReference Include="..\..\src\Modules\Ordering\ShopFlow.Ordering.Contracts\ShopFlow.Ordering.Contracts.csproj" />
+    <ProjectReference Include="..\ShopFlow.TestKit\ShopFlow.TestKit.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <Using Include="Shouldly" />
+  </ItemGroup>
+</Project>

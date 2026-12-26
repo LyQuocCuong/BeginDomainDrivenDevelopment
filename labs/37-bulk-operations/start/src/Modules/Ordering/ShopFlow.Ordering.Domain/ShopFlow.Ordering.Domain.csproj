@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The heart of the Ordering module: pure C#, only the building blocks and the shared kernel. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\BuildingBlocks\ShopFlow.BuildingBlocks.Domain\ShopFlow.BuildingBlocks.Domain.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\ShopFlow.SharedKernel\ShopFlow.SharedKernel.csproj" />
+  </ItemGroup>
+</Project>

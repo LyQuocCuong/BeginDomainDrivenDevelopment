@@ -1,4 +1,4 @@
-# BeginDDD — Học Domain-Driven Design + Clean Architecture với .NET 10 qua 37 labs
+# BeginDDD — Học Domain-Driven Design + Clean Architecture với .NET 10 qua 38 labs
 
 Giáo trình thực hành **Domain-Driven Design (DDD)** từ cơ bản đến nâng cao, kết hợp **Clean Architecture** trên **.NET 10**.
 Mọi lab xoay quanh một công ty thương mại điện tử giả định: **ShopFlow**. Mỗi lab là **một ticket thật** mà người làm
@@ -28,7 +28,7 @@ dotnet test
 | **2 — Application & Infrastructure** | 14–20 | CQRS & use case, pipeline behaviors, Repository + UoW (EF Core), read side, optimistic concurrency, API layer, chiến lược test |
 | **3 — Design Patterns × DDD** | 21–26 | State Pattern vs State Machine, Strategy & Smart Enum, Specification + Composite, Chain of Responsibility, Decorator, Policy & Double Dispatch |
 | **4 — Tích hợp giữa các Bounded Context** | 27–31 | Modular Monolith, Outbox & Integration Event, RabbitMQ (Wolverine), Anti-Corruption Layer, Saga |
-| **5 — Nâng cao** | 32–36 | Event Sourcing (Marten), Projections, Strangler Fig, tách microservice + Aspire, Capstone |
+| **5 — Nâng cao** | 32–37 | Event Sourcing (Marten), Projections, Strangler Fig, tách microservice + Aspire, Capstone, Bulk operations |
 
 Danh sách chi tiết từng lab: [`docs/SPEC.md`](docs/SPEC.md) §8 · Tiến độ: [`docs/PROGRESS.md`](docs/PROGRESS.md) ·
 Link tham khảo: [`docs/resources.md`](docs/resources.md) · Thuật ngữ: [`docs/glossary.md`](docs/glossary.md).

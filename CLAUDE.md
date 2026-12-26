@@ -7,7 +7,7 @@ Mục tiêu của người học: người mới → hiểu sâu để **làm th
 ## Đọc gì khi bắt đầu session mới (theo thứ tự, KHÔNG quét toàn bộ code)
 
 1. `docs/PROGRESS.md` — đang ở lab nào, quyết định đã chốt, việc còn mở. **Luôn đọc trước.**
-2. `docs/SPEC.md` — thiết kế toàn bộ 37 labs (ticket, kỹ thuật, break & fix, link). Chỉ đọc phần của lab đang làm +
+2. `docs/SPEC.md` — thiết kế toàn bộ 38 labs (ticket, kỹ thuật, break & fix, link). Chỉ đọc phần của lab đang làm +
    "Quy ước chung" (§1–§7).
 3. `docs/resources.md` — link đã kiểm tra, dùng cho mục "📚 Đọc thêm" của từng lab.
 4. Chỉ mở code trong `labs/<lab-đang-làm>/` (và `solution/` của lab ngay trước) khi thật sự cần.

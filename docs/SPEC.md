@@ -170,7 +170,7 @@ Mỗi lab là **1 H2** `Lab NN – <Short title>`, dưới đó các H3:
 
 ---
 
-## 8. Danh sách labs (37 labs, 00–36)
+## 8. Danh sách labs (38 labs, 00–37)
 
 Ký hiệu: **T** = ticket · **L** = kiến thức · **B&F** = Break & Fix · **D** = sản phẩm của lab.
 
@@ -498,7 +498,7 @@ Code: solution `ShopFlow` (Clean Architecture) — Module 1 chỉ làm **Domain*
   saga lưu JSON trong PostgreSQL. B&F đã chạy: (1) quá hạn không release → 2 đỏ (khách sau không mua được); (2) release trước khi huỷ
   → 1 đỏ; (3) bỏ `NotFound` → 1 đỏ; (4) không gỡ hold hết hạn → 2 đỏ.
 
-### Module 5 — Nâng cao (Lab 32–36)
+### Module 5 — Nâng cao (Lab 32–37)
 
 **Lab 32 — `32-event-sourcing`: "Kế toán hỏi: vì sao tồn kho SKU này = 7?"**
 - L: Event Sourcing (state = fold các event), event store, stream per aggregate, optimistic concurrency theo version,
@@ -565,6 +565,17 @@ Code: solution `ShopFlow` (Clean Architecture) — Module 1 chỉ làm **Domain*
   đơn một lần; (2) Ordering đọc `LoyaltyDbContext` (shared database) → 2 architecture test đỏ; (3) CRUD event
   `LoyaltyAccountUpdated`; (4) thêm — `LoyaltyPoints` quay lại `Customer` → fitness function đỏ.
 
+**Lab 37 — `37-bulk-operations`: Bulk operations** (thêm 2026-12-26 theo câu hỏi của người học; làm sau Capstone, không bắt buộc cho Capstone)
+- **Ticket SF-3701:** import file đơn từ sàn, huỷ hàng nghìn đơn quá hạn, cất đơn đã đóng quá 2 năm. "DDD có dùng được cho bulk?"
+- **Ba mức:** (1) chunk aggregate — `GetManyAsync` + một `SaveChanges` mỗi 100 đơn, `CancelOverdueChunkCommand`, mỗi chunk một scope
+  (`IIsolatedDispatcher`), chunk xung đột thì gửi lại từng cái (`SendInChunksAsync`); (2) một câu `UPDATE` — `ExecuteUpdate` với
+  `WHERE` = specification `ArchivableOrder` (port `IOrderArchive`); (3) `COPY` vào staging `MarketplaceImportRows` rồi domain tạo đơn
+  theo chunk (`Order.ImportFromMarketplace`, event `MarketplaceOrderImported`, unique index `MarketplaceReference`).
+- **Phát hiện khi đo:** outbox Wolverine ghi mỗi message một `INSERT` ngoài EF Core → `MapWolverineEnvelopeStorage` (1.040 → 20 lệnh cho
+  1.000 đơn). Test đếm lệnh (`RoundTrips`, tracing của Npgsql), không đo thời gian; bài đo là explicit test `BulkMeasurements`.
+- **B&F:** (1) huỷ bằng `ExecuteUpdate` → hàng không được trả; (2) luật SQL lệch luật C#; (3) bỏ bước gửi lại từng cái; (4) cả job một
+  scope; (5) bỏ `MapWolverineEnvelopeStorage`.
+
 ---
 
 ## 9. Quyết định đã chốt (2026-12-09)
@@ -572,7 +583,7 @@ Code: solution `ShopFlow` (Clean Architecture) — Module 1 chỉ làm **Domain*
 | Chủ đề | Quyết định |
 |---|---|
 | Case | ShopFlow (e-commerce) |
-| Số lab | 37 (00–36), 6 module |
+| Số lab | 38 (00–37), 6 module (Lab 37 thêm 2026-12-26) |
 | Jira | project `TECH`, Epic **"DDD"**, 1 story / lab |
 | Confluence | space `TECH`, trang cha "DDD", 1 trang con / module |
 | License | không dùng MediatR ≥ 13 / MassTransit v9 trong code lab (cần license key); dùng tự viết + Wolverine/Marten (MIT) |

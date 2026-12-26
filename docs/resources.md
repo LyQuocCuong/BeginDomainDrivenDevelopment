@@ -208,6 +208,17 @@
 - [Integration Database](https://martinfowler.com/bliki/IntegrationDatabase.html) — Fowler (2004, sửa 2015): một DB nhiều ứng dụng, phải gộp các bounded context, coupling sâu → nên tránh. *(Lab 36; kiểm tra 2026-12-20)*
 - [Parallel Change](https://martinfowler.com/bliki/ParallelChange.html) — Danilo Sato (2014): expand → migrate → contract; Kerievsky 2006; cần kỷ luật để làm nốt contract. *(Lab 36; kiểm tra 2026-12-20)*
 - [Wolverine — Sticky Handler to Endpoint Assignments](https://wolverinefx.net/guide/handlers/sticky.html) — trước 7.0 các handler của một message type gộp làm một; `AddStickyHandler`, `[StickyHandler]`. Trang viết cho 7.x, lab dùng 6.68.4 (đã kiểm `MessageIdentity.IdAndDestination` bằng XML doc của 6.68.4). *(Lab 36; kiểm tra 2026-12-20)*
+- ⭐ [DDD and bulk operations](https://enterprisecraftsmanship.com/posts/ddd-bulk-operations/) — Khorikov (2019): tuần tự / SQL thuần / Specification + Command; SQL thuần có lẽ vẫn hợp với đa số dự án. *(Lab 37; kiểm tra 2026-12-26)*
+- ⭐ [Effective Aggregate Design — Reasons to Break the Rules](https://www.informit.com/articles/article.aspx?p=2020371&seqNum=6) — Vernon (2013): bốn lý do sửa nhiều aggregate trong một transaction; tạo hàng loạt là lý do đầu tiên. *(Lab 37; kiểm tra 2026-12-26)*
+- ⭐ [EF Core — ExecuteUpdate and ExecuteDelete](https://learn.microsoft.com/en-us/ef/core/saving/execute-insert-update-delete) — bỏ qua change tracker, không tự kiểm concurrency, trả số row. *(Lab 37; kiểm tra 2026-12-26)*
+- [EF Core — Efficient Updating](https://learn.microsoft.com/en-us/ef/core/performance/efficient-updating) — batching của `SaveChanges`, `MaxBatchSize`. *(Lab 37; kiểm tra 2026-12-26)*
+- [Npgsql — COPY](https://www.npgsql.org/doc/copy.html) — binary import, phải `Complete`, nên ghi rõ `NpgsqlDbType`. *(Lab 37; kiểm tra 2026-12-26)*
+- [PostgreSQL — Populating a Database](https://www.postgresql.org/docs/current/populate.html) — `COPY` gần như luôn nhanh hơn `INSERT`; index, FK, `ANALYZE`. *(Lab 37; kiểm tra 2026-12-26)*
+- [PostgreSQL — COPY](https://www.postgresql.org/docs/current/sql-copy.html) — dừng ở lỗi đầu tiên, `ON_ERROR` chỉ cho text/csv, trigger và constraint vẫn chạy. *(Lab 37; kiểm tra 2026-12-26)*
+- [PostgreSQL — Transaction Isolation](https://www.postgresql.org/docs/current/transaction-iso.html) — READ COMMITTED: chờ rồi đánh giá lại `WHERE`. *(Lab 37; kiểm tra 2026-12-26)*
+- [EF Core — DbContext Lifetime](https://learn.microsoft.com/en-us/ef/core/dbcontext-configuration/) — một unit of work, vòng đời ngắn. *(Lab 37; kiểm tra 2026-12-26)*
+- [Wolverine — Transactional Inbox and Outbox with EF Core](https://wolverinefx.net/guide/durability/efcore/outbox-and-inbox.html) — `MapWolverineEnvelopeStorage` để message đi chung batch. *(Lab 37; kiểm tra 2026-12-26)*
+- [DDD/CQRS group — Bulk update in CQRS](https://groups.google.com/g/dddcqrs/c/yZ7CnXvrBdk) — thảo luận 2010–2011, không có đồng thuận. *(Lab 37; kiểm tra 2026-12-26)*
 - [Milan Jovanović blog](https://milanjovanovic.tech/blog) — nhiều bài .NET + DDD/Clean Architecture ngắn gọn. *(tham khảo chung)*
 
 ## Link đã kiểm tra nhưng KHÔNG dùng (để khỏi kiểm lại)

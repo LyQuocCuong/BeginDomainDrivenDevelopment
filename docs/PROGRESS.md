@@ -22,7 +22,9 @@
   cần Docker), `start/` 8 test nhanh đỏ ở 4 chỗ `TODO Lab 34`. **Lab 35 Tách microservice + Aspire (2026-12-19)** đã soạn
   xong: solution 758 test xanh (700 không cần Docker), `start/` 6 test nhanh đỏ ở 5 chỗ `TODO Lab 35` (việc 5 chỉ lộ ra ở
   test Aspire). **Lab 36 Capstone Promotions & Loyalty (2026-12-20)** đã soạn xong: solution 833 test xanh (772 không cần
-  Docker), `start/` 23 test nhanh đỏ ở 5 chỗ `TODO Lab 36`. **Toàn bộ 37 lab đã soạn xong.**
+  Docker), `start/` 23 test nhanh đỏ ở 5 chỗ `TODO Lab 36`. **Lab 37 Bulk operations (2026-12-26, thêm ngoài SPEC ban đầu)** đã soạn xong:
+  solution 888 test xanh (819 không cần Docker, thêm 2 bài đo explicit), `start/` 12 test nhanh + 6 test Docker đỏ ở 8 `TODO Lab 37`.
+  **Toàn bộ 38 lab đã soạn xong.**
 - **Module 5 đã tổng kết (2026-12-20):** glossary (thuật ngữ Lab 36: god aggregate, pivotal event, hot spot, ledger, CRUD
   event, integration database, expand/contract, fitness function, sticky handler, topic exchange, message identity; UL
   Loyalty/Promotions), interview bank Lab 32–36 (56 câu), trang Confluence `224165890`.
@@ -70,6 +72,7 @@
 | 34 | Strangler Fig — refactor legacy | 🟨 |
 | 35 | Tách microservice + Aspire | 🟨 |
 | 36 | Capstone: Promotions & Loyalty | 🟨 |
+| 37 | Bulk operations | 🟨 |
 
 Ký hiệu: ⬜ chưa làm · 🟨 đã soạn (solution build/test xanh), chờ người học · ✅ người học đã học xong.
 
@@ -85,7 +88,7 @@ Jira Story (Claude chỉ tạo; **người học tự cập nhật trạng thái
 08 TECH-184 · 09 TECH-185 · 10 TECH-186 · 11 TECH-187 · 12 TECH-188 · 13 TECH-189 · 14 TECH-190 · 15 TECH-191 ·
 16 TECH-192 · 17 TECH-193 · 18 TECH-194 · 19 TECH-195 · 20 TECH-196 · 21 TECH-197 · 22 TECH-198 · 23 TECH-199 ·
 24 TECH-200 · 25 TECH-201 · 26 TECH-202 · 27 TECH-203 · 28 TECH-204 · 29 TECH-205 · 30 TECH-206 · 31 TECH-207 ·
-32 TECH-208 · 33 TECH-209 · 34 TECH-210 · 35 TECH-211 · 36 TECH-212
+32 TECH-208 · 33 TECH-209 · 34 TECH-210 · 35 TECH-211 · 36 TECH-212 · **37 TECH-254** (ngoại lệ: tạo sau)
 
 Confluence — 1 trang con / module (tạo sau khi implement xong module):
 
@@ -96,7 +99,7 @@ Confluence — 1 trang con / module (tạo sau khi implement xong module):
 | 2 | 14–20 | `223150082` "DDD Module 2 – Application Layer, Persistence & API" (https://henryit.atlassian.net/wiki/spaces/TECH/pages/223150082) |
 | 3 | 21–26 | `223248386` "DDD Module 3 – Design Patterns × DDD" (https://henryit.atlassian.net/wiki/spaces/TECH/pages/223248386) |
 | 4 | 27–31 | `223739907` "DDD Module 4 – Modules, Integration & Sagas" (https://henryit.atlassian.net/wiki/spaces/TECH/pages/223739907) |
-| 5 | 32–36 | `224165890` "DDD Module 5 – Event Sourcing, Legacy & Microservices" (https://henryit.atlassian.net/wiki/spaces/TECH/pages/224165890) |
+| 5 | 32–36 (chưa có phần SignalR Lab 33 và Lab 37) | `224165890` "DDD Module 5 – Event Sourcing, Legacy & Microservices" (https://henryit.atlassian.net/wiki/spaces/TECH/pages/224165890) |
 
 ## Phiên bản package (kiểm tra 2026-12-09, bản stable tương thích net10.0)
 
@@ -133,6 +136,7 @@ Confluence — 1 trang con / module (tạo sau khi implement xong module):
 
 | Ngày | Quyết định |
 |---|---|
+| 2026-12-26 | **Lab 37 Bulk operations** (người học hỏi về bulk create/update trong DDD). Ba mức: chunk aggregate (mặc định, 100/chunk) → `ExecuteUpdate` với Specification (chỉ khi không ai cần event) → `COPY` vào staging. Chunk xung đột thì gửi lại từng cái, mỗi lần một scope DI. `ConcurrencyConflictException` nay gồm cả vi phạm `IX_Orders_MarketplaceReference` (chỉ index này). Architecture test DbContext Ordering miễn trừ schema `wolverine` vì `MapWolverineEnvelopeStorage`. Không dùng EFCore.BulkExtensions: dual license, công ty doanh thu > 1 triệu USD phải mua (nuget.org + trang giá, 2026-12-26). |
 | 2026-12-26 | **Lab 33 bổ sung "update hàng loạt làm spam SignalR"** (người học gặp ở dự án thật). Gộp ở tầng thông báo (`ShopFlow.Bootstrapper/Realtime`), domain event và module Ordering **không đổi**. Cửa sổ 500 ms tính từ thay đổi đầu tiên (throttle, không debounce); tin chỉ chứa id; feed trong bộ nhớ, không qua outbox. Thêm 7 test, TODO 5, 💥 4–5, 🎤 12–14, thay quiz A13 và A18. **Không mang sang Lab 34–36** (start Lab 34 vì vậy thiếu `Realtime/` so với solution Lab 33). Trang Confluence Module 5 **chưa** cập nhật phần này. |
 | 2026-12-23 | **Lab 12 bổ sung "đặt tên event" và "một event, nhiều handler"** (người học hỏi). Thêm `FailingHandlerTests` ở `solution/` + `start/` (solution 177 xanh, start 22 đỏ), ⚖️, 💥 kịch bản 2, 3 câu 🎤, thay quiz A11 và A13. **Không đổi `DomainEventDispatcher`**: Lab 13–36 giữ nguyên hành vi dừng ở lỗi đầu, và không copy 3 test này sang các lab sau. Trang Confluence `222691330` đã cập nhật mục Lab 12 (version 2). |
 | 2026-12-20 | **Dọn `xUnit1051` ở Lab 05–36** (667 file test, `solution/` + `start/`): chạy code fixer của xunit.analyzers (`dotnet format analyzers --diagnostics xUnit1051`), rồi rút gọn token thành property `Ct` theo quy ước sẵn có (`private static CancellationToken Ct => TestContext.Current.CancellationToken;`) và giữ nguyên xuống dòng gốc. Kiểm: bỏ `Ct` thì file giống hệt bản cũ; fast tests mọi `solution/` xanh (Lab 36: 772), mọi `start/` build 0 lỗi. Lab mới từ nay: test async luôn truyền `Ct`. |
@@ -168,6 +172,9 @@ Confluence — 1 trang con / module (tạo sau khi implement xong module):
 
 ## Việc còn mở
 
+- [ ] Build báo `NU1903`: `YamlDotNet` 18.1.0 có lỗ hổng mức cao (GHSA-r5w3-c3gf-w53h), kéo theo qua AppHost Aspire. Đã thấy ở Lab 36
+  và 37 (Lab 35 chưa kiểm). Chỉ ảnh hưởng AppHost chạy local; cách sửa: nâng Aspire hoặc ghim bản YamlDotNet đã vá.
+- [ ] `MapWolverineEnvelopeStorage` chỉ có ở Lab 37; Lab 29–36 vẫn ghi mỗi message một `INSERT` (đúng, chỉ chậm khi bulk). Cố ý giữ.
 - [ ] `IssueRefundWhenOrderRefunded` (Lab 18–36) gọi cổng thanh toán qua dispatcher trong process, sau commit. Decorator Lab 25 chỉ thử
   lại 503 (tối đa 3 lần) trong request đó; cổng chết lâu, timeout hoặc process chết thì đơn đã ghi hoàn tiền mà tiền có thể chưa đi. README Lab 12 ⚖️ có nêu. Cách sửa: đưa qua outbox/Wolverine (từ Lab 28–29), handler idempotent theo refund id.
 - [ ] Lab 36 hot spot cố ý chưa làm: đổi điểm (saga giữ điểm), hết hạn điểm, xét/xuống hạng hằng năm, ngân sách promotion

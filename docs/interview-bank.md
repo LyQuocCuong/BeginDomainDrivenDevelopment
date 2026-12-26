@@ -232,3 +232,9 @@
 | 36 | Làm sao giữ một quyết định kiến trúc không bị "trôi" sau 6 tháng? |
 | 36 | Hai module trong một process cùng subscribe một event qua broker. Có gì phải để ý? |
 | 36 | Bạn review một PR theo DDD thế nào? |
+| 37 | DDD có hợp với bulk update không? |
+| 37 | `ExecuteUpdate` làm mất những gì so với load rồi save? |
+| 37 | "Một transaction chỉ sửa một aggregate". Chunk 100 đơn có vi phạm không? |
+| 37 | Import file 50.000 dòng, thiết kế thế nào? |
+| 37 | Đã kiểm tra trùng bằng `SELECT` rồi, còn cần unique index không? |
+| 37 | Làm sao để luật không bị viết hai lần, ở C# và SQL? |

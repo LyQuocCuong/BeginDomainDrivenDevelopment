@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Lab 35: the Inventory module's HTTP endpoints, hosted by the monolith OR by the Inventory service. -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ShopFlow.Inventory.Application\ShopFlow.Inventory.Application.csproj" />
+    <ProjectReference Include="..\ShopFlow.Inventory.Contracts\ShopFlow.Inventory.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\ShopFlow.BuildingBlocks.Web\ShopFlow.BuildingBlocks.Web.csproj" />
+  </ItemGroup>
+</Project>
