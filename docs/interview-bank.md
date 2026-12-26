@@ -195,6 +195,9 @@
 | 33 | Projection có được gửi email / gọi API ngoài không? |
 | 33 | Multi-stream projection là gì? Idempotency khác gì? |
 | 33 | Read-your-writes consistency là gì? |
+| 33 | Update 100 đơn = 100 domain event = 100 tin SignalR = màn hình query 100 lần. Sửa thế nào? |
+| 33 | Throttle và debounce khác nhau thế nào? Chọn cái nào ở server? |
+| 33 | Tin SignalR có cần đi qua outbox không? |
 | 34 | Strangler Fig pattern là gì? |
 | 34 | Vì sao không viết lại toàn bộ? |
 | 34 | Seam là gì? Seam của lab này là gì? |

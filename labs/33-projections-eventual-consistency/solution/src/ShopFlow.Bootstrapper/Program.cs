@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using ShopFlow.BuildingBlocks.Messaging;
 using ShopFlow.Bootstrapper.Endpoints;
 using ShopFlow.Bootstrapper.Errors;
+using ShopFlow.Bootstrapper.Realtime;
 using ShopFlow.Catalog;
 using ShopFlow.Inventory.Infrastructure;
 using ShopFlow.Ordering.Infrastructure;
@@ -39,10 +40,14 @@ builder.UseWolverine(opts => opts
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<UnexpectedExceptionHandler>();
 
+// Lab 33: the back-office order grids hear about changes through SignalR — a few messages, not one per order.
+builder.Services.AddOrderListUpdates();
+
 var app = builder.Build();
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();
+app.UseStaticFiles();   // Lab 33: wwwroot/orders-grid.html, a small demo grid
 
 if (app.Environment.IsDevelopment() && app.Services.GetService<IServiceScopeFactory>() is { } scopes)
 {
@@ -62,6 +67,8 @@ v1.MapCustomerEndpoints();
 v1.MapPromotionEndpoints();
 v1.MapInventoryEndpoints();
 v1.MapPaymentEndpoints();
+
+app.MapOrderListUpdates();
 
 app.Run();
 

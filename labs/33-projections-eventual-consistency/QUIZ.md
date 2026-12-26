@@ -138,15 +138,15 @@ D) 500 Internal Server Error
 **B.** 📖 🛠️ step 5; test `The_dashboard_says_processing_until_the_projection_reaches_the_position_asked_for`.
 </details>
 
-**A13.** Why is reading `max(seq_id)` AFTER the commit a safe "position" to wait for, even if another request wrote at the same time?
-A) It is exact
-B) It can only be equal to or higher than our own event; the client may wait a few milliseconds longer, but it never sees a dashboard without its own change
-C) Marten locks the table
-D) seq_id never changes
+**A13.** A job cancels 100 overdue orders while 50 people have the order grid open. Where does the lab stop the flood of reloads?
+A) In the domain: a new OrdersBulkCancelled event replaces the 100 OrderCancelled events
+B) In the notification layer: the 100 domain events stay, but OrderChangeBroadcaster collects the ids for 500 ms and sends ONE message
+C) In the use case: all 100 orders are saved in one transaction
+D) In RabbitMQ: a queue holds the messages back until the grids are idle
 
 <details><summary>Answer</summary>
 
-**B.** 📖 🛠️ step 5.
+**B.** 📖 🛠️ step 7; ⚖️ "bulk update: where to stop the SignalR spam?"; test `Cancelling_100_overdue_orders_tells_an_open_grid_once`.
 </details>
 
 **A14.** A database created in Lab 32 has streams but no StockLevelView. Why, and what does the lab do?
@@ -193,15 +193,15 @@ D) Emails are slow
 **C.** 📖 🎤 9.
 </details>
 
-**A18.** Without a host (a plain ServiceProvider in a test), how does `MartenProjectionTests` make the async projection catch up?
-A) It restarts PostgreSQL
-B) It calls the inline projection
-C) It builds a daemon (`BuildProjectionDaemonAsync`), starts it (`StartAllAsync`) and waits with `WaitForNonStaleProjectionDataAsync`
-D) It waits 10 seconds
+**A18.** Break & Fix 5 replaces the 500 ms window with a debounce ("send once it has been quiet for 500 ms"). What breaks?
+A) Nothing: both send the same messages
+B) Every order is announced twice
+C) While orders keep changing it is never quiet, so NO message is sent: the grids freeze exactly when the shop is busiest
+D) The domain events are lost
 
 <details><summary>Answer</summary>
 
-**C.** 📖 🛠️ step 7; 🧯 row 2.
+**C.** 📖 💥 scenario 5; 🎤 13; test `Changes_that_never_stop_are_still_announced`.
 </details>
 
 ## Part B — From the 📚 links

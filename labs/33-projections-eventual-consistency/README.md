@@ -1,6 +1,6 @@
 # Lab 33 — Projections & Eventual Consistency: "Dashboard tồn kho phải tính từ event"
 
-> Module 5 · ~4 giờ · Yêu cầu: Lab 32 (Inventory event-sourced bằng Marten), Lab 17 (read model / CQRS), Lab 28 (eventual
+> Module 5 · ~5 giờ · Yêu cầu: Lab 32 (Inventory event-sourced bằng Marten), Lab 17 (read model / CQRS), Lab 28 (eventual
 > consistency giữa module) · Docker chỉ cần cho test PostgreSQL · Jira: `TECH-209`
 
 ## 🎫 Ticket
@@ -21,6 +21,9 @@
 >
 > Bình luận của chị Lan (Frontend): "Hôm qua anh kho bấm 'Điều chỉnh -2', dashboard chưa đổi, anh ấy bấm thêm lần nữa thành
 > **-4**. API cần nói rõ: **'đã ghi nhận, đang cập nhật'**, và cho tôi biết khi nào dashboard đã có thay đổi đó."
+>
+> Bình luận của chị Lan (thêm 2026-12-26): "Trang **danh sách đơn** tự tải lại khi có đơn đổi (SignalR). Sáng nay job huỷ đơn quá hạn
+> chạy, 100 đơn đổi trạng thái, mỗi đơn bắn một tin. 50 người đang mở trang, mỗi người query lại 100 lần. Database **chết luôn**."
 
 **Bạn sẽ học:**
 - **Projection / read model** dựng từ event: hàm thuần `(view, event) → view`, viết một lần, Marten và bản in-memory dùng chung.
@@ -30,6 +33,7 @@
   bị ngắt rồi chạy tiếp) bị bỏ qua.
 - **Eventual consistency trên UI**: `202 Accepted` + `Location` + **polling**, trạng thái `"processing"` / `"updating"`
   (Asynchronous Request-Reply pattern). Đây là **read-your-writes** bằng *position*.
+- **Push qua SignalR mà không spam**: 100 domain event vẫn là 100 event, nhưng màn hình chỉ nhận **một** tin và query **một** lần.
 
 ## 🔍 Vì sao vấn đề này xảy ra
 
@@ -59,6 +63,16 @@ không thấy thay đổi, nghĩ là chưa ăn, bấm lại. Lệnh không idemp
 Daemon đọc một batch event, ghi view, **rồi** lưu checkpoint. Nếu view và checkpoint không cùng một transaction (projection ra một
 store khác: search index, reporting DB, cache), một lần crash giữa hai bước nghĩa là batch đó được đọc **lại**. Projection
 `Received += quantity` không nhớ gì sẽ **cộng hai lần**. Rebuild bị ngắt rồi chạy tiếp cũng vậy (💥 1).
+
+### Mỗi event một tin SignalR = tự DDoS mình
+
+`CancelOverdueOrdersHandler` (Lab 26) huỷ tới 100 đơn, **mỗi đơn một transaction** (Lab 09), nên có 100 `OrderCancelled`. Domain
+không sai: đó là 100 sự thật, email và tồn kho cần từng cái. Sai ở chỗ **dịch 1-1** ra màn hình:
+
+> 100 đơn × 50 trình duyệt đang mở = **5 000** câu query danh sách, gần như cùng một lúc
+
+Màn hình không cần biết "điều gì đã xảy ra với từng đơn". Nó chỉ cần một **gợi ý**: "danh sách của bạn có thể đã cũ". Gợi ý thì gộp
+được, mất một cái cũng không sao. Vì vậy ta gộp ở **tầng thông báo**, không đụng vào domain.
 
 ## 🛠️ Giải quyết
 
@@ -208,7 +222,55 @@ Projection inline chỉ thấy event **mới** ghi qua nó. Một database tạo
 `InventoryEventStore.PrepareAsync` (chạy lúc khởi động Development) kiểm tra: có event mà chưa có view nào → `RebuildProjectionAsync("StockLevel")`
 một lần. Ở production, đây là bước deploy ("thêm projection = rebuild projection"), không phải code khởi động.
 
-### Bước 7: Test
+### Bước 7: SignalR cho danh sách đơn: nhiều event, ít tin, ít query
+
+Tất cả nằm ở `ShopFlow.Bootstrapper/Realtime` (presentation). Không file nào của Ordering phải sửa: ta chỉ **subscribe** thêm vào domain
+event đã có.
+
+```mermaid
+flowchart LR
+    E["100 × OrderCancelled<br/>(sau commit)"] --> H["ReportOrderChange<br/>chỉ ghi lại id"]
+    H --> F[("OrderChangeFeed<br/>Channel trong bộ nhớ")]
+    F --> B["OrderChangeBroadcaster<br/>gom 500 ms, bỏ trùng"]
+    B -- "1 tin OrdersChanged" --> G["mỗi trình duyệt<br/>createReloader"]
+    G -- "1 query, trễ ngẫu nhiên 0–2 s" --> Q["GET /api/v1/orders"]
+```
+
+**Server** (`OrderChangeBroadcaster`, một `BackgroundService`):
+
+```csharp
+while (await feed.Reader.WaitToReadAsync(stoppingToken))
+{
+    await Task.Delay(Window, clock, stoppingToken);        // 500 ms, tính từ thay đổi ĐẦU TIÊN
+
+    var changed = new HashSet<Guid>();                     // một đơn đổi ba lần = một dòng cần tải lại
+    while (feed.Reader.TryRead(out var id)) changed.Add(id);
+
+    await AnnounceAsync(new OrderListChange(changed.Count, changed.Count <= MaxListedOrders ? [.. changed] : null));
+}
+```
+
+- **Tối đa 2 tin mỗi giây**, dù có bao nhiêu đơn đổi. Giá phải trả: tin đến trễ tới 500 ms.
+- Đếm từ thay đổi **đầu tiên** (throttle), không phải "đợi yên lặng 500 ms" (debounce). Lúc đơn đổi liên tục, debounce không bao giờ
+  gửi (💥 5).
+- Quá 100 đơn thì `OrderIds = null`, nghĩa là "cứ tải lại". Một trang danh sách không hiện quá 100 dòng (`MaxPageSize`).
+- Tin chỉ có **id**, không có dữ liệu đơn: không lộ gì, không phải lo tin nào đến trước. Dữ liệu vẫn đi qua API (phân quyền, lọc, sắp xếp).
+- `AnnounceAsync` bắt lỗi rồi log. Exception thoát khỏi `ExecuteAsync` sẽ **dừng cả host** (mặc định của .NET).
+- Feed nằm **trong bộ nhớ**, cố ý không qua outbox: process chết thì kết nối SignalR cũng đứt, trình duyệt nối lại và tự tải lại.
+
+**Trình duyệt** (`wwwroot/orders-grid.js`): server gửi ít tin là chưa đủ, mỗi trang còn phải biến ít tin thành ít query:
+
+1. **Mỗi lúc chỉ một query.** Có tin mới khi đang tải thì ghi nhớ, tải xong mới tải thêm **đúng một** lần.
+2. **Trễ ngẫu nhiên 0–2 giây** (jitter): 50 trình duyệt nhận tin cùng lúc nhưng không query cùng lúc.
+3. **Chỉ tự tải lại khi dòng đang hiện bị đổi.** Còn lại (đơn mới, đơn ở trang khác) thì hiện nút "New data — reload".
+4. **`onreconnected` → tải lại.** Mặc định, tin gửi lúc mất kết nối không được gửi bù.
+
+Kết quả với 100 đơn và 50 trình duyệt: từ 5 000 query xuống **tối đa khoảng 50**, rải ra trong 2 giây. Nếu 50 query đó vẫn nặng thì vấn
+đề nằm ở **câu query**: index, read model riêng (Lab 17, và chính lab này), hoặc cache 1–2 giây ở server.
+
+> Phần này là mở rộng riêng của Lab 33. Lab 34–36 **không** mang theo thư mục `Realtime/`.
+
+### Bước 8: Test
 
 | Test | Kiểm tra gì |
 |---|---|
@@ -216,17 +278,20 @@ một lần. Ở production, đây là bước deploy ("thêm projection = rebui
 | `MartenProjectionTests` (5, Docker) | inline có ngay, async chưa; daemon thật bắt kịp + `mt_event_progression`; rebuild thay view sai; Prepare rebuild cho DB Lab 32; Ordering đọc view inline, version = stream |
 | `InventoryApiTests` (+3) | 202 + Location, poll tới 200 có `writtenOff`; `?position` chưa tới → 202 + `Retry-After` + `"processing"`; `lowStock` |
 | `PostgresApiTests` (+1) | daemon của Marten trong host thật đưa điều chỉnh lên dashboard |
+| `OrderChangeBroadcasterTests` (5, nhanh) | 100 thay đổi = 1 tin; một đơn đổi 3 lần = 1 id; quá 100 → `null`; thay đổi không ngừng vẫn có tin; gửi lỗi không làm im luôn |
+| `OrderGridUpdateTests` (2, nhanh) | HTTP `cancel-overdue` 100 đơn → client SignalR thật nhận **1** tin; mọi domain event của đơn đều được báo (reflection) |
 | `MartenEventStoreTests` (sửa) | event v1 của "tháng trước" ghi **không qua** projection → view không có → rebuild → đúng 7 |
 
 ### `start/`: bạn làm gì
 
-`start/` = `solution/` bỏ 4 phần (`// TODO Lab 33`). Build xanh, **6** test nhanh đỏ.
+`start/` = `solution/` bỏ 5 phần (`// TODO Lab 33`). Build xanh, **10** test nhanh đỏ.
 
 1. `StockActivityProjection.Evolve` (`Projections.cs`): idempotency + các case (theo mẫu `StockLevelProjection`).
 2. `InventoryEventStore.Configure`: đăng ký `StockLevelMartenProjection` **Inline**, `StockActivityMartenProjection` **Async**.
    (Test Docker.)
 3. `InventoryEventStore.PrepareAsync`: rebuild `StockLevel` khi có event mà chưa có view. (Test Docker.)
 4. `InventoryEndpoints.GetDashboard`: `?position` chưa tới → 202 + `Retry-After: 1` + `"processing"`.
+5. `OrderChangeBroadcaster.ExecuteAsync`: bản có sẵn gửi mỗi thay đổi một tin. Gộp lại: tối đa một tin mỗi `Window`.
 
 ## ⚖️ So sánh phương án
 
@@ -276,6 +341,20 @@ một dòng `if`.
 Theo Asynchronous Request-Reply pattern, endpoint trạng thái có thể trả `303 See Other` về resource kết quả khi xong. Ở đây resource
 trạng thái **chính là** dashboard, nên trả 202 khi chưa tới, 200 khi đã tới: một round-trip ít hơn.
 
+### Update hàng loạt: chống spam SignalR ở đâu?
+
+| Cách | Nhận xét |
+|---|---|
+| **Gộp theo cửa sổ thời gian ở tầng thông báo** (lab này) | Domain không đổi; gộp được cả các request khác nhau; tin trễ tới 500 ms |
+| Gộp ngay sau `SaveChanges` | Đơn giản, nhưng vô dụng ở đây: mỗi đơn một `SaveChanges`, nên vẫn 100 tin |
+| Thêm event `OrdersBulkUpdated` | Chỉ đúng khi "cả lô" là khái niệm nghiệp vụ thật. Đừng sửa domain để chiều màn hình |
+| Chỉ debounce ở trình duyệt | Bớt query, nhưng server vẫn gửi 100 tin × số kết nối; client nào quên thì lại sập |
+| Gửi luôn dữ liệu của dòng đã đổi | Không cần query lại; đổi lại phải tự lo phân quyền, bộ lọc, sắp xếp và thứ tự tin |
+| Bỏ push, poll mỗi 10–30 giây | Đơn giản nhất, tải đều và đoán được; đủ dùng nếu màn hình không cần "tức thì" |
+
+**Nhiều server:** mỗi server chỉ gửi tới client đang nối với **nó**, nên cần backplane (Redis) hoặc Azure SignalR Service, và thường cần
+sticky session. Mỗi server tự gom riêng, nên trần số tin nhân theo số server.
+
 ### Marten projection hay tự viết projector?
 
 Marten cho sẵn: daemon, progression, high water mark (không bỏ sót event của transaction đang mở), retry, pause shard lỗi, rebuild,
@@ -284,7 +363,8 @@ blue/green. Tự viết (như `InMemoryProjectionDaemon`) chỉ đáng khi store
 
 ## 💥 Break & Fix
 
-Cả ba kịch bản đã chạy thật trên bản copy của `solution/` (bộ test nhanh 648; kịch bản 3 chạy bộ đầy đủ 700, có Docker).
+Cả năm kịch bản đã chạy thật trên bản copy của `solution/`. Kịch bản 1–3 chạy **trước** khi có phần SignalR (bộ nhanh lúc đó 648 test,
+bộ đầy đủ 700); kịch bản 4–5 chỉ chạy các test nhanh của `ShopFlow.Api.Tests` (39 test).
 
 **Kịch bản 1 (từ SPEC): projection không idempotent → rebuild ra số sai.** Trong `StockActivityProjection.Evolve`, xoá dòng
 `if (e.Version <= view.Version) return view;`:
@@ -331,6 +411,35 @@ Vừa nhận hàng xong, hỏi tồn kho vẫn ra số cũ (hoặc không có SK
 thể từ chối đơn hợp lệ, hoặc hứa hàng không còn. Chọn lifecycle là quyết định **nghiệp vụ** ("ai dùng con số này, trễ bao lâu thì
 chấp nhận được?"), không phải tối ưu hiệu năng.
 
+**Kịch bản 4: mỗi event một tin SignalR (đúng sự cố trong ticket).** Trong `OrderChangeBroadcaster.ExecuteAsync`, thay vòng `while` bằng:
+
+```csharp
+await foreach (var id in feed.Reader.ReadAllAsync(stoppingToken))
+    await AnnounceAsync(new OrderListChange(1, [id]));
+```
+
+```
+total: 39, failed: 4
+OrderChangeBroadcasterTests.A_burst_of_changes_is_ONE_message
+OrderChangeBroadcasterTests.An_order_that_changed_three_times_is_listed_once
+OrderChangeBroadcasterTests.Too_many_changes_to_list_just_say_reload
+OrderGridUpdateTests.Cancelling_100_overdue_orders_tells_an_open_grid_once
+```
+
+Code này trông rất hợp lý, và chạy tốt trên máy dev với một đơn, một trình duyệt. Tải tăng theo **tích** của số đơn và số người đang
+xem, nên nó chỉ sập ở production, đúng lúc job chạy.
+
+**Kịch bản 5: gộp bằng debounce ("đợi yên rồi mới gửi").** Đổi vòng lặp thành: gom, chờ `Window`, nếu trong lúc chờ có thêm thay đổi thì
+gom và chờ **tiếp**:
+
+```
+total: 39, failed: 1
+OrderChangeBroadcasterTests.Changes_that_never_stop_are_still_announced
+```
+
+Bốn test kia vẫn xanh, vì một đợt rồi im thì debounce chạy đúng. Nhưng ngày sale, cứ 100 ms lại có một đơn đổi: không bao giờ yên, nên
+**không tin nào được gửi**. Màn hình đứng im đúng lúc bận nhất. Muốn dùng debounce thì phải kèm thời gian chờ tối đa.
+
 ## 🔭 Quan sát
 
 1. Bật PostgreSQL (`docker compose up -d postgres`), chạy API (Development: tạo bảng Marten, demo stock, rebuild `StockLevel` nếu DB
@@ -375,6 +484,34 @@ chấp nhận được?"), không phải tối ưu hiệu năng.
    `last_seq_id` hiện tại, rồi chạy lại API. `StockActivity:All` tiếp tục từ mốc cũ (không chiếu lại từ đầu), `GET /dashboard`
    trả `behind: 0` sau vài trăm ms.
 
+7. **Danh sách đơn qua SignalR** (không cần Docker). Chạy API bằng adapter in-memory:
+
+   ```powershell
+   $env:ASPNETCORE_ENVIRONMENT='Testing'; dotnet run --no-launch-profile --project labs/33-projections-eventual-consistency/solution/src/ShopFlow.Bootstrapper --urls http://localhost:5099
+   ```
+
+   Mở `http://localhost:5099/orders-grid.html` (trang tải script SignalR từ unpkg nên cần mạng), rồi ở terminal khác đặt và thanh toán
+   50 đơn:
+
+   ```powershell
+   $api = "http://localhost:5099/api/v1"
+   1..50 | ForEach-Object {
+     $order = Invoke-RestMethod -Method Post -Uri "$api/orders" -ContentType application/json -Body (@{ customerId = "0193f0aa-0000-7000-8000-000000000001"; lines = @(@{ sku = "CASE-01"; quantity = 1; unitPrice = 150000 }) } | ConvertTo-Json -Depth 3)
+     $due = (Invoke-RestMethod "$api/orders/$($order.id)").amountDue
+     Invoke-RestMethod -Method Post -Uri "$api/orders/$($order.id)/payments" -ContentType application/json -Body (@{ amountReceived = $due } | ConvertTo-Json) | Out-Null
+   }
+   ```
+
+   → 100 domain event, nhưng trang ghi `orders changed: 50 · SignalR messages: 1` (máy chậm hơn thì 2–3 tin). Chưa có dòng nào đang hiện
+   bị đổi, nên trang không tự query mà hiện nút "New data — reload". Bấm nút, rồi hoàn tiền 20 đơn đang hiện:
+
+   ```powershell
+   (Invoke-RestMethod "$api/orders?pageSize=20").items | ForEach-Object { Invoke-RestMethod -Method Post -Uri "$api/orders/$($_.id)/refunds" -ContentType application/json -Body (@{ amount = $_.amountDue; reason = "Demo" } | ConvertTo-Json) | Out-Null }
+   ```
+
+   → thêm **1** tin và **1** query, 20 dòng cùng chuyển sang `Refunded`. Thử lại với code của 💥 4 để thấy số tin nhảy theo từng event.
+   Xong thì đóng terminal đó, hoặc `Remove-Item Env:ASPNETCORE_ENVIRONMENT`.
+
 ## ✅ Kiểm chứng
 
 ```powershell
@@ -385,9 +522,9 @@ dotnet test --solution labs/33-projections-eventual-consistency/solution/ShopFlo
 dotnet test --solution labs/33-projections-eventual-consistency/solution/ShopFlow.slnx
 ```
 
-- Không Docker: **648/648** xanh.
-- Có Docker (PostgreSQL + RabbitMQ qua Testcontainers): **700/700** xanh.
-- `start/`: build xanh, **6** test nhanh đỏ (4 TODO).
+- Không Docker: **655/655** xanh.
+- Có Docker (PostgreSQL + RabbitMQ qua Testcontainers): **707/707** xanh.
+- `start/`: build xanh, **10** test nhanh đỏ (5 TODO).
 
 ## 🎤 Góc phỏng vấn
 
@@ -441,6 +578,19 @@ View gom event của **nhiều** stream (vd. tổng tồn theo nhóm hàng, theo
 Người vừa ghi phải thấy được thay đổi của chính mình, dù người khác có thể thấy trễ hơn. Thực hiện bằng token (position/version)
 trả về sau lệnh: lần đọc sau mang token, server chờ hoặc trả "processing" tới khi read model đạt token.
 
+**12. Update 100 đơn thì có 100 domain event, mỗi event bắn một tin SignalR làm màn hình query 100 lần. Sửa thế nào?**
+Giữ nguyên 100 domain event, vì chúng là 100 sự thật và handler khác cần. Gộp ở tầng thông báo: handler chỉ ghi lại id, một background
+service gom trong một cửa sổ ngắn (500 ms), bỏ trùng rồi gửi **một** tin. Ở client: mỗi lúc một query, trễ ngẫu nhiên, chỉ tải lại khi
+dòng đang hiện bị đổi. Tải khi đó không còn là số đơn × số người xem.
+
+**13. Throttle và debounce khác nhau thế nào? Chọn cái nào ở server?**
+Debounce đợi đến khi **yên lặng** đủ lâu; throttle cho phép **tối đa một lần mỗi khoảng** thời gian. Với luồng thay đổi không ngừng, debounce có
+thể không bao giờ chạy. Ở server chọn throttle (hoặc debounce có thời gian chờ tối đa).
+
+**14. Tin SignalR có cần đi qua outbox không?**
+Không, nếu nó chỉ là gợi ý "hãy tải lại": mất một tin thì lần tải sau vẫn đúng, và client tự tải lại khi nối lại. Outbox dành cho thứ
+**không được mất** (integration event, email xác nhận). Nếu một nghiệp vụ phụ thuộc vào việc tin SignalR phải đến thì thiết kế đó đã sai.
+
 ## 📚 Đọc thêm
 
 - ⭐ [Projections — Marten](https://martendb.io/events/projections/) — ba lifecycle Live / Inline / Async; inline cùng unit of work,
@@ -460,6 +610,14 @@ trả về sau lệnh: lần đọc sau mang token, server chờ hoặc trả "p
   read model phải idempotent.
 - [Event Sourcing pattern — Azure](https://learn.microsoft.com/en-us/azure/architecture/patterns/event-sourcing) — (Lab 32) phần
   materialized view và handler idempotent.
+- [Host ASP.NET Core SignalR in background services](https://learn.microsoft.com/en-us/aspnet/core/signalr/background-services?view=aspnetcore-10.0)
+  — `BackgroundService` nhận `IHubContext<THub, TClient>` qua constructor và gửi tới client.
+- [SignalR HubContext](https://learn.microsoft.com/en-us/aspnet/core/signalr/hubcontext?view=aspnetcore-10.0) — gửi từ ngoài hub; không có
+  `Caller`, `Others`, `ConnectionId` vì không có ai gọi.
+- [ASP.NET Core SignalR JavaScript client](https://learn.microsoft.com/en-us/aspnet/core/signalr/javascript-client?view=aspnetcore-10.0) —
+  `withAutomaticReconnect` phải tự bật, thử lại sau 0, 2, 10, 30 giây rồi thôi; không thử lại lần `start()` đầu tiên.
+- [SignalR production hosting and scaling](https://learn.microsoft.com/en-us/aspnet/core/signalr/scale?view=aspnetcore-10.0) — sticky
+  session, Redis backplane, Azure SignalR Service, giới hạn số kết nối TCP.
 
 ## 🧯 Lỗi thường gặp
 
@@ -481,3 +639,8 @@ trả về sau lệnh: lần đọc sau mang token, server chờ hoặc trả "p
 ## 🧠 Quiz
 
 Làm [`QUIZ.md`](QUIZ.md): 30 câu (tiếng Anh), đạt **≥ 25/30**.
+| Database quá tải mỗi khi update hàng loạt | Mỗi domain event một tin SignalR, mỗi tin một lần tải lại (💥 4) | Gộp ở server theo cửa sổ thời gian; client mỗi lúc một query + jitter |
+| Lúc bận nhất thì màn hình lại không cập nhật | Debounce không có thời gian chờ tối đa (💥 5) | Đếm cửa sổ từ thay đổi đầu tiên |
+| Cả API tắt vì SignalR gửi lỗi | Exception thoát khỏi `BackgroundService.ExecuteAsync` dừng host | Bắt lỗi quanh lệnh gửi, log, chạy tiếp |
+| Test SignalR với `WebApplicationFactory` không kết nối được | Client mở socket thật, trong khi `TestServer` chạy trong bộ nhớ | `HttpMessageHandlerFactory = _ => server.CreateHandler()` + `HttpTransportType.LongPolling` |
+| Có 2 server, một nửa số người không thấy cập nhật | `Clients.All` chỉ gồm client nối với server đó | Redis backplane hoặc Azure SignalR Service |

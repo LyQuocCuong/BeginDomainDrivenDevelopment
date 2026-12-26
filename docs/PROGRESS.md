@@ -17,8 +17,8 @@
   Testcontainers PostgreSQL + RabbitMQ), `start/` 7 test nhanh đỏ (10 tính cả integration) ở 5 chỗ `TODO Lab 29`.
 - **Module 5:** **Lab 32 Event Sourcing (2026-12-19)** đã soạn xong: solution 683 test xanh (637 không cần Docker), `start/`
   8 test nhanh đỏ ở 6 chỗ `TODO Lab 32` (5 việc; việc 4–5 chỉ lộ ra ở test Docker). **Lab 33 Projections & eventual consistency
-  (2026-12-19)** đã soạn xong: solution 700 test xanh (648 không cần Docker), `start/` 6 test nhanh đỏ ở 4 chỗ `TODO Lab 33`
-  (việc 2–3 chỉ lộ ra ở test Docker). **Lab 34 Strangler Fig (2026-12-19)** đã soạn xong: solution 739 test xanh (687 không
+  (2026-12-19, bổ sung SignalR 2026-12-26)** đã soạn xong: solution 707 test xanh (655 không cần Docker), `start/` 10 test nhanh đỏ
+  ở 5 chỗ `TODO Lab 33` (việc 2–3 chỉ lộ ra ở test Docker). **Lab 34 Strangler Fig (2026-12-19)** đã soạn xong: solution 739 test xanh (687 không
   cần Docker), `start/` 8 test nhanh đỏ ở 4 chỗ `TODO Lab 34`. **Lab 35 Tách microservice + Aspire (2026-12-19)** đã soạn
   xong: solution 758 test xanh (700 không cần Docker), `start/` 6 test nhanh đỏ ở 5 chỗ `TODO Lab 35` (việc 5 chỉ lộ ra ở
   test Aspire). **Lab 36 Capstone Promotions & Loyalty (2026-12-20)** đã soạn xong: solution 833 test xanh (772 không cần
@@ -109,6 +109,7 @@ Confluence — 1 trang con / module (tạo sau khi implement xong module):
 | Microsoft.AspNetCore.Mvc.Testing / OpenApi | 10.0.16 |
 | Microsoft.Extensions.DependencyInjection (+ .Abstractions, Logging.Abstractions, Hosting.Abstractions — Lab 28 BackgroundService; Lab 29 không dùng Hosting.Abstractions nữa) | 10.0.16 |
 | Microsoft.Extensions.Http (Lab 30: typed `HttpClient` cho adapter SaoPay, chỉ Ordering.Infrastructure) | 10.0.16 |
+| Microsoft.AspNetCore.SignalR.Client | 10.0.16 (MIT, kiểm tra NuGet 2026-12-26; chỉ test Lab 33 — phần server có sẵn trong ASP.NET Core). Trang demo dùng `@microsoft/signalr` 10.0.11 từ unpkg, có SRI |
 | Microsoft.Extensions.TimeProvider.Testing | 10.11.1 (dòng 10.x cho .NET 10; bản mới nhất 11.1.0) |
 | xunit.v3 | 4.0.4 |
 | xunit.runner.visualstudio | 4.0.2 |
@@ -132,6 +133,7 @@ Confluence — 1 trang con / module (tạo sau khi implement xong module):
 
 | Ngày | Quyết định |
 |---|---|
+| 2026-12-26 | **Lab 33 bổ sung "update hàng loạt làm spam SignalR"** (người học gặp ở dự án thật). Gộp ở tầng thông báo (`ShopFlow.Bootstrapper/Realtime`), domain event và module Ordering **không đổi**. Cửa sổ 500 ms tính từ thay đổi đầu tiên (throttle, không debounce); tin chỉ chứa id; feed trong bộ nhớ, không qua outbox. Thêm 7 test, TODO 5, 💥 4–5, 🎤 12–14, thay quiz A13 và A18. **Không mang sang Lab 34–36** (start Lab 34 vì vậy thiếu `Realtime/` so với solution Lab 33). Trang Confluence Module 5 **chưa** cập nhật phần này. |
 | 2026-12-23 | **Lab 12 bổ sung "đặt tên event" và "một event, nhiều handler"** (người học hỏi). Thêm `FailingHandlerTests` ở `solution/` + `start/` (solution 177 xanh, start 22 đỏ), ⚖️, 💥 kịch bản 2, 3 câu 🎤, thay quiz A11 và A13. **Không đổi `DomainEventDispatcher`**: Lab 13–36 giữ nguyên hành vi dừng ở lỗi đầu, và không copy 3 test này sang các lab sau. Trang Confluence `222691330` đã cập nhật mục Lab 12 (version 2). |
 | 2026-12-20 | **Dọn `xUnit1051` ở Lab 05–36** (667 file test, `solution/` + `start/`): chạy code fixer của xunit.analyzers (`dotnet format analyzers --diagnostics xUnit1051`), rồi rút gọn token thành property `Ct` theo quy ước sẵn có (`private static CancellationToken Ct => TestContext.Current.CancellationToken;`) và giữ nguyên xuống dòng gốc. Kiểm: bỏ `Ct` thì file giống hệt bản cũ; fast tests mọi `solution/` xanh (Lab 36: 772), mọi `start/` build 0 lỗi. Lab mới từ nay: test async luôn truyền `Ct`. |
 | 2026-12-20 | Lab 31–34 — **sửa test chập chờn** `Inventory_handles_a_command_delivered_twice_only_once`: `TrackActivity()` mặc định 5s → hằng `Tracking` = 30s (như Lab 35), ở cả `solution/` và `start/`; thêm dòng 🧯 vào README. Kiểm: outbox tests 3 lần/lab xanh; cả suite xanh 657 / 683 / 700 / 739. |

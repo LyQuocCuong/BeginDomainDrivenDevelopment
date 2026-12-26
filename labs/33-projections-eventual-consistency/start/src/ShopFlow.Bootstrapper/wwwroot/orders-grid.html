@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>ShopFlow back office — orders (Lab 33)</title>
+  <style>
+    body { font: 14px system-ui; margin: 2rem; }
+    td, th { padding: .25rem .75rem; border-bottom: 1px solid #ddd; text-align: left; }
+    #counters { font-weight: 600; margin: 1rem 0; }
+  </style>
+</head>
+<body>
+  <h1>Orders</h1>
+  <div id="counters">
+    orders changed: <span id="changed">0</span> · SignalR messages: <span id="messages">0</span> · grid queries: <span id="queries">0</span>
+  </div>
+  <button id="reload" hidden>New data — reload</button>
+  <table>
+    <thead><tr><th>Order</th><th>Customer</th><th>Status</th><th>Amount due</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+
+  <script src="https://unpkg.com/@microsoft/signalr@10.0.11/dist/browser/signalr.min.js"
+          integrity="sha384-N+pL/4qXZHZcvsa6hVMd5/7cdF3lC59ZMNHeQyRo5q9jmC7yw0hcJILPjUDSU7ZS" crossorigin="anonymous"></script>
+  <script type="module">
+    import { createReloader, concernsVisibleRows } from "./orders-grid.js";
+
+    const $ = id => document.getElementById(id);
+    const add = (id, n) => $(id).textContent = Number($(id).textContent) + n;
+    let visible = new Set();
+
+    async function load() {
+      add("queries", 1);
+      $("reload").hidden = true;
+      const response = await fetch("/api/v1/orders?pageSize=20");
+      if (!response.ok) throw new Error(`GET /orders: ${response.status}`);
+      const { items } = await response.json();
+      visible = new Set(items.map(o => o.id));
+      $("rows").replaceChildren(...items.map(o => {
+        const row = document.createElement("tr");
+        for (const value of [o.id, o.customerEmail, o.status, `${o.amountDue.toLocaleString()} ${o.currency}`])
+          row.insertCell().textContent = value;
+        return row;
+      }));
+    }
+
+    const reloader = createReloader(load);
+    $("reload").onclick = () => reloader.request();
+
+    const connection = new signalR.HubConnectionBuilder().withUrl("/hubs/orders").withAutomaticReconnect().build();
+    connection.on("OrdersChanged", change => {
+      add("messages", 1);
+      add("changed", change.count);
+      if (concernsVisibleRows(change, visible)) reloader.request();
+      else $("reload").hidden = false;   // new orders, or orders on another page: the user decides
+    });
+    connection.onreconnected(() => reloader.request());   // messages sent while we were away are gone
+
+    await connection.start();   // connect FIRST, then load: a change in between is announced, not missed
+    await load();
+  </script>
+</body>
+</html>

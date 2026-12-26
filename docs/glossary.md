@@ -129,6 +129,7 @@
 | Rebuild (projection) | Xoá view + checkpoint, chiếu lại mọi event từ đầu; cần projection tất định và idempotent | 33 |
 | Idempotent projection | Event đến lần hai không đổi kết quả (Lab 33: view nhớ version đã áp dụng) | 33 |
 | Read-your-writes | Người vừa ghi thấy thay đổi của mình; Lab 33: token `position` + `GET /dashboard?position=N` | 33 |
+| Throttle · Debounce | Throttle: tối đa một lần mỗi khoảng thời gian. Debounce: chờ yên lặng đủ lâu, có thể không bao giờ chạy nếu luồng không ngừng (Lab 33: `OrderChangeBroadcaster`) | 33 |
 | Asynchronous Request-Reply | `202 Accepted` + `Location` + `Retry-After`, client poll tới khi xong (Azure pattern) | 33 |
 | Microservice | Một service deploy độc lập, sở hữu một capability và dữ liệu của nó (Lewis & Fowler); Lab 35: Inventory | 35 |
 | MicroservicePremium · Monolith First | Chi phí của hệ phân tán (mạng, vận hành, consistency); vì vậy bắt đầu bằng monolith (modular) rồi tách khi có lý do (Fowler) | 35 |

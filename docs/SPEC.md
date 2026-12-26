@@ -524,6 +524,10 @@ Code: solution `ShopFlow` (Clean Architecture) — Module 1 chỉ làm **Domain*
   `GET /inventory/dashboard` (+ `lowStock`, + `position` = read-your-writes token), điều chỉnh trả 202 + `Location`, endpoint
   rebuild. `PrepareAsync` rebuild view inline cho DB cũ. B&F đã chạy: (1) bỏ idempotency → crash/rebuild bị ngắt đếm đôi;
   (2) projection đọc đồng hồ → rebuild ≠ live; (3) view tồn kho để async → Ordering đọc số trễ (Docker).
+- **Bổ sung (2026-12-26):** push danh sách đơn qua SignalR mà không spam. `ShopFlow.Bootstrapper/Realtime`: `ReportOrderChange` (nghe mọi
+  domain event của đơn) → `OrderChangeFeed` (Channel) → `OrderChangeBroadcaster` (tối đa một tin mỗi 500 ms, bỏ trùng, > 100 id thì
+  `null`); trang demo `wwwroot/orders-grid.html` + `.js` (một query mỗi lúc, jitter). TODO 5, B&F (4) mỗi event một tin, (5) debounce
+  không bao giờ gửi. Chỉ có ở Lab 33, không mang sang Lab 34–36.
 
 **Lab 34 — `34-strangler-fig-legacy`: "Refactor app CRUD cũ (Lab 00) mà không dừng bán hàng"**
 - L: Strangler Fig, tìm seam, characterization tests, branch by abstraction, routing dần endpoint sang code mới (YARP
